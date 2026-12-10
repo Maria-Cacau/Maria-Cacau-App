@@ -70,7 +70,6 @@
   "103": "payments/response/schema.json",
   "107": "Maria-Cacau-Contagem/maria_cacau/features/cpf_validation/domain/use_case.py",
   "108": "DeliveryView",
-  "110": "PaymentsRepository",
   "114": "Maria-Cacau-Contagem/maria_cacau/backend/data_source/_normalizer.py",
   "118": "SheetCreateView",
   "123": "Maria-Cacau-Contagem/maria_cacau/core/network/_errors.py",
