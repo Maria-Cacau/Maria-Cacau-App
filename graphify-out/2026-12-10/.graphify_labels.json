@@ -61,7 +61,6 @@
   "65": "Serializa o resultado do OrdersService para dict JSON-ready.",
   "66": "Busca e monta os pedidos de um período.",
   "67": "Retorna todos os pedidos do período informado.",
-  "69": "tokens/__init__.py",
   "70": "deliveries/response/schema.json",
   "73": "ErrorModel",
   "74": "DSButton",
