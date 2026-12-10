@@ -1,0 +1,19 @@
+name: evidence-check
+
+# Draft PRs get a neutral check; a Notion automation re-runs this through workflow_dispatch when an
+# evidence's Status changes.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled, ready_for_review, converted_to_draft]
+  workflow_dispatch:
+
+permissions:
+  checks: write
+  pull-requests: read
+  contents: read
+
+jobs:
+  evidence:
+    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/evidence-check.yml@v2
+    secrets:
+      notion-token: ${{ secrets.NOTION_EVIDENCE_TOKEN }}
