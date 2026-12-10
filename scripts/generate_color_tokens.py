@@ -99,6 +99,10 @@ def render() -> str:
         "    result.setAlphaF(alpha)",
         "    return result",
         "",
+        "",
+        "def qss_color(color: QColor) -> str:",
+        '    return f"rgba({color.red()}, {color.green()}, {color.blue()}, {color.alpha()})"',
+        "",
     ]
     return "\n".join(lines)
 
