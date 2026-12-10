@@ -15,11 +15,13 @@ Quando o usuário pedir "finalizar a demanda" (ou variações), executar sempre:
 1. Rodar `isort` no projeto todo (via `source .envrc && python3 -m isort`) -- SEMPRE
 2. Atualizar os arquivos em `.ai/` que forem afetados pelas mudanças da sessão (só o que é específico deste repo — setup, build, packaging; arquitetura/decisão de projeto vai em `Maria-Cacau-Study`)
 3. Entregar a descrição do PR em bloco ```md para copy/paste``` — comparar com `develop` (`main` se for a develop)
-   Seguir o modelo de `.github/pull_request_template.md`: `## Card` (`closes KTK-xx` + link), `## Overview` com 1–2 parágrafos focados na motivação/impacto (não técnico), `## Ajustes feitos` com bullets contextuais, `## Evidências` só com o link da EVD (o check `evidence-approved` lê essa seção; sem evidência verificável, label `no-evidence`). Sem checklist, sem referências a arquivos nos bullets.
+   Seguir o modelo de `.github/pull_request_template.md`: `## Infos` com a tabela do card (`[KTK-xx](link do card no Notion)`, sem `closes`), `## Overview` com 1–3 frases sobre o que muda e por quê, `## Ajustes feitos` com bullets contextuais, `## Evidências` só com os links das EVD, um por linha (o workflow `pre-merge` lê essa seção; sem evidência verificável, label `no-evidence`). `## Como testar` e `## Notas para o review` são opcionais. Título do PR: `[KTK-xx] …`. Sem checklist, sem referências a arquivos nos bullets.
 4. Verificar se há perguntas pertinentes para atualizar no CBL (`Maria-Cacau-Study/CBL.md`) — regra completa no `CLAUDE.md` da pasta que contém este repo.
 
 Atualização do grafo (`graphify update .`) não é mais manual — o workflow `code-standardize` roda
 automaticamente a cada push na `develop` e nas branches de épico `epic/**` (ver `Maria-Cacau-Study/demandas/ci-cd/`).
+
+O workflow `pre-merge` (`.github/workflows/pre-merge.yml`) substitui o antigo `evidence-check`: exige a evidência do Notion aprovada e preenche o PR na evidência.
 
 Nunca trazer código de outras branches, nunca abrir PR automaticamente.
 
