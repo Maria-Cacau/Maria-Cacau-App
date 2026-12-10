@@ -50,7 +50,6 @@
   "55": "Faz cast numérico de uma coluna se ela existir no DataFrame.",
   "56": "Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/deliveries/__init__.py",
   "57": "Maria-Cacau-Contagem/maria_cacau/assets/__init__.py",
-  "58": "maria_cacau/backend/data_source/errors/_errors.py",
   "59": "Converte uma linha do DataFrame (vinda do SheetsRepository) em um Order.",
   "60": "Monta um Order completo a partir de uma linha do DataFrame.",
   "61": "Normaliza uma data para DD/MM/YYYY aceitando os formatos DD/MM/YY e DD/MM/YYYY.",
