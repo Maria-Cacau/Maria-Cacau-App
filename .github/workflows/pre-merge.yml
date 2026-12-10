@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   pre-merge:
-    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/pre-merge.yml@feature/pre-merge
+    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/pre-merge.yml@v2
     with:
       pr-title: false
     secrets:
