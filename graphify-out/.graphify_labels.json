@@ -22,7 +22,6 @@
   "32": "Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/__init__.py",
   "33": "Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/delivery/__init__.py",
   "34": "Lê o JSON do backend; cai em http_error genérico se o corpo não for JSON válido.",
-  "35": "maria_cacau/features/cpf_validation/presentation/controller.py",
   "36": "Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/summary/domain/__init__.py",
   "37": "Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/summary/presentation/__init__.py",
   "38": "Maria-Cacau-Contagem/maria_cacau/features/sheets/__init__.py",

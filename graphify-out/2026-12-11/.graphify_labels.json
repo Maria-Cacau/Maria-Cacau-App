@@ -69,8 +69,6 @@
   "114": "Maria-Cacau-Contagem/maria_cacau/backend/data_source/_normalizer.py",
   "118": "SheetCreateView",
   "126": "SheetsUseCase",
-  "145": "GoogleSheetsDataSource",
-  "162": "_SheetsViewModel",
   "171": "Maria Cacau — App",
   "175": "deliveries/response/example.json",
   "177": "payments/response/example.json",
