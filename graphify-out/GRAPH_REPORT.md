@@ -6,12 +6,12 @@
 - Unclassified: 9 file(s) not represented in the graph (top: (none) 7, .icns 1, .ico 1)
 
 ## Summary
-- 2689 nodes · 5452 edges · 199 communities (85 shown, 114 thin omitted)
+- 2689 nodes · 5452 edges · 202 communities (86 shown, 116 thin omitted)
 - Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 554 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b75c4dcd`
+- Built from commit: `751e38b3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -34,7 +34,7 @@
 - AuthController
 - DSChart
 - SecurityStorage
-- typing
+- DeliveryController
 - AppSession
 - Maria-Cacau-Contagem/maria_cacau/backend/utils/numbers.py
 - API
@@ -56,7 +56,7 @@
 - DSSelectInput
 - DSChart
 - attributes
-- HTTPRequest
+- maria_cacau/core/network/_observability.py
 - policies
 - DSBlinkAnimation
 - DSButton
@@ -64,7 +64,7 @@
 - GoogleSheetsDataSource
 - DataSourceProtocol
 - maria_cacau/core/network/__init__.py
-- _Band
+- _DSBand
 - maria_cacau/backend/_server.py
 - DSSelectable
 - DeliveryView
@@ -78,7 +78,7 @@
 - maria_cacau/design_system/components/__init__.py
 - payments/response/schema.json
 - ErrorModel
-- DSTableColumn
+- _DSTableModel
 - BackendError
 - DSInputBase
 - DeliveryView
@@ -92,12 +92,12 @@
 - maria_cacau/features/home/sub_features/summary/data/repository.py
 - SummaryView
 - SheetCreateView
-- maria_cacau/features/home/sub_features/summary/presentation/viewmodel.py
+- SummaryController
 - unexpected_error
 - DSSegmented
 - StatusBarController
-- ErrorModel
-- maria_cacau/features/home/sub_features/summary/presentation/controller.py
+- SheetsRepository
+- DSStatusType
 - maria_cacau/backend/data_source/__init__.py
 - SheetsUseCase
 - NetworkError
@@ -109,7 +109,7 @@
 - DSTextInput
 - Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/payments/repository.py
 - StatusBarController
-- SummaryController
+- NetworkError
 - Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/summary/data/repository.py
 - Maria-Cacau-Contagem/maria_cacau/core/storage/handler.py
 - DSStatCard
@@ -119,12 +119,12 @@
 - MenuHandler
 - GoogleSheetsDataSource
 - Maria-Cacau-Contagem/maria_cacau/core/network/_config.py
-- maria_cacau/__init__.py
+- dataclasses
 - DSSelectorOption
 - Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/deliveries/service.py
 - DSSectionHeader
 - DSGroupBox
-- _NavItemButton
+- _DSNavItemButton
 - .get_by_date
 - Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/delivery/domain/models.py
 - DSDateInput
@@ -151,7 +151,10 @@
 - HomeFeaturesModel
 - Delivery
 - maria-cacau
+- SecurityStorage
 - maria_cacau/features/__init__.py
+- ._compute_widths
+- _DSTableView
 
 ## God Nodes (most connected - your core abstractions)
 1. `DSSelectorBase` - 48 edges
@@ -166,6 +169,8 @@
 10. `OrderMapper` - 24 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Como funciona` --references--> `BackendServer`  [INFERRED]
+  maria_cacau/backend/README.md → maria_cacau/backend/_server.py
 - `Responsabilidade das classes` --references--> `ErrorModel`  [INFERRED]
   maria_cacau/features/home/sub_features/delivery/README.md → maria_cacau/core/error/models.py
 - `Responsabilidade das classes` --references--> `ErrorModel`  [INFERRED]
@@ -174,8 +179,6 @@
   maria_cacau/features/home/sub_features/delivery/README.md → maria_cacau/features/home/sub_features/delivery/data/apis.py
 - `Responsabilidade das classes` --references--> `PaymentsPendentAPI`  [INFERRED]
   maria_cacau/features/home/sub_features/delivery/README.md → maria_cacau/features/home/sub_features/delivery/data/apis.py
-- `Responsabilidade das classes` --references--> `OrdersRepository`  [INFERRED]
-  maria_cacau/features/home/sub_features/delivery/README.md → maria_cacau/features/home/sub_features/delivery/data/repository.py
 
 ## Import Cycles
 - 2-file cycle: `maria_cacau/core/network/__init__.py -> maria_cacau/core/network/_client.py -> maria_cacau/core/network/__init__.py`
@@ -183,7 +186,7 @@
 - 3-file cycle: `maria_cacau/backend/data_source/__init__.py -> maria_cacau/backend/data_source/_google_sheets.py -> maria_cacau/backend/data_source/_viewmodel.py -> maria_cacau/backend/data_source/__init__.py`
 - 3-file cycle: `/Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/backend/data_source/__init__.py -> /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/backend/data_source/_google_sheets.py -> /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/backend/data_source/_viewmodel.py -> /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/backend/data_source/__init__.py`
 
-## Communities (199 total, 114 thin omitted)
+## Communities (202 total, 116 thin omitted)
 
 ### Community 0 - "Maria-Cacau-Contagem/maria_cacau/backend/data_source/errors/_errors.py"
 Cohesion: 0.10
@@ -237,13 +240,17 @@ Nodes (3): FeatureEvents, AuthController, AuthView
 Cohesion: 0.21
 Nodes (3): DSChartType, DSChart, _short_label()
 
+### Community 18 - "DeliveryController"
+Cohesion: 0.12
+Nodes (3): FeatureEvents, DeliverySignals, DeliveryController
+
 ### Community 27 - "API"
-Cohesion: 0.11
-Nodes (4): API, HTTPMethod, ConnectAuthAPI, DisconnectAuthAPI
+Cohesion: 0.14
+Nodes (3): API, HTTPMethod, DisconnectAuthAPI
 
 ### Community 28 - "maria_cacau/features/home/sub_features/delivery/data/repository.py"
-Cohesion: 0.14
-Nodes (10): Services, DeliveriesAPI, PaymentsPendentAPI, DeliveriesMapper, ErrorMapper, PaymentsMapper, OrdersRepository, DeliveriesSummary (+2 more)
+Cohesion: 0.17
+Nodes (9): DeliveriesAPI, PaymentsPendentAPI, DeliveriesMapper, ErrorMapper, PaymentsMapper, OrdersRepository, DeliveriesSummary, DeliveryCount (+1 more)
 
 ### Community 35 - "CpfValidationController"
 Cohesion: 0.08
@@ -258,8 +265,8 @@ Cohesion: 0.07
 Nodes (23): ApiQuotaExceededError, ApiUnexpectedResponseError, CredentialsFileCorruptedError, CredentialsFileNotFoundError, CredentialsFormatError, CredentialsSaveError, DataSourceError, DataSourceNotReadyError (+15 more)
 
 ### Community 69 - "tokens/__init__.py"
-Cohesion: 0.09
-Nodes (16): DSContainerStyle, _make_divider(), ColorTokens, _Palette, with_alpha(), FontFamily, FontFamilyToken, load_fonts() (+8 more)
+Cohesion: 0.14
+Nodes (9): DSContainerStyle, DSIconLabel, _make_divider(), with_alpha(), DSIconSize, DSIconStyle, DSShadowConfig, DSShadows (+1 more)
 
 ### Community 70 - "deliveries/response/schema.json"
 Cohesion: 0.08
@@ -270,8 +277,8 @@ Cohesion: 0.11
 Nodes (17): jobs, pre-merge, name, on, pull_request, workflow_dispatch, permissions, actions (+9 more)
 
 ### Community 72 - "flask"
-Cohesion: 0.10
-Nodes (6): connect(), disconnect(), AuthService, remove_sheet(), select_sheet(), SheetService
+Cohesion: 0.09
+Nodes (7): connect(), disconnect(), AuthService, check_connection(), remove_sheet(), select_sheet(), SheetService
 
 ### Community 73 - "_DSCheckboxItem"
 Cohesion: 0.08
@@ -279,27 +286,27 @@ Nodes (3): DSCheckbox, _DSCheckboxItem, DSCheckboxStyle
 
 ### Community 74 - "DSInputGroup"
 Cohesion: 0.06
-Nodes (7): DSLoadingHandler, _ButtonPalette, DSButton, DSButtonState, DSButtonType, DSButtonWidth, DSInputGroup
+Nodes (7): DSLoadingHandler, DSButton, _DSButtonPalette, DSButtonState, DSButtonType, DSButtonWidth, DSInputGroup
 
 ### Community 75 - "_handler.py"
 Cohesion: 0.08
-Nodes (10): UnexpectedSheetStructureError, handle_api(), _is_valid_date(), date_range(), DateFormat, normalize_date(), to_datetime(), to_dicts() (+2 more)
+Nodes (9): handle_api(), _is_valid_date(), date_range(), DateFormat, normalize_date(), to_datetime(), to_dicts(), to_ranges() (+1 more)
 
 ### Community 76 - "maria_cacau/features/home/sub_features/delivery/presentation/viewmodel.py"
-Cohesion: 0.10
-Nodes (7): FeatureEvents, DeliveryModel, DeliveryViewData, DeliveryUseCase, DeliveryController, DeliveryViewModel, Responsabilidade das classes
+Cohesion: 0.22
+Nodes (5): DeliveryModel, DeliveryViewData, DeliveryUseCase, DeliveryViewModel, Responsabilidade das classes
 
 ### Community 77 - "maria_cacau/backend/features/orders/subfeatures/deliveries/service.py"
 Cohesion: 0.15
 Nodes (6): DeliveriesSummary, DeliveryTypeCount, DeliveriesRepository, get_deliveries(), DeliveriesMapper, DeliveriesService
 
 ### Community 78 - "maria_cacau/backend/features/orders/subfeatures/payments/service.py"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (4): PaymentsRepository, get_payments_pendent(), PaymentsMapper, PaymentsService
 
 ### Community 79 - "DSSelectInput"
 Cohesion: 0.20
-Nodes (3): _Combo, DSSelectInput, DSSelectOption
+Nodes (3): _DSCombo, DSSelectInput, DSSelectOption
 
 ### Community 80 - "DSChart"
 Cohesion: 0.16
@@ -308,10 +315,6 @@ Nodes (3): DSChartType, DSChart, _short_label()
 ### Community 81 - "attributes"
 Cohesion: 0.12
 Nodes (16): description, label, options, placeholder, value, body, attributes, id (+8 more)
-
-### Community 82 - "HTTPRequest"
-Cohesion: 0.14
-Nodes (8): Como funciona, BackendServer, HTTPClientContract, LocalClient, NetworkEvent, track(), HTTPRequest, HTTPResponse
 
 ### Community 83 - "policies"
 Cohesion: 0.25
@@ -323,11 +326,7 @@ Nodes (6): PaymentCols, ProductCols, SheetCols, SheetTabs, ErrorMessages, HTTPMe
 
 ### Community 89 - "maria_cacau/core/network/__init__.py"
 Cohesion: 0.11
-Nodes (9): clear_override(), configure(), get_client(), override(), ErrorMessages, HTTPRequestError, HTTPResponseError, NetworkError (+1 more)
-
-### Community 90 - "_Band"
-Cohesion: 0.15
-Nodes (3): _Band, _Header, _pad_left()
+Nodes (10): Como funciona, HTTPClientContract, LocalClient, clear_override(), configure(), override(), ErrorMessages, HTTPResponseError (+2 more)
 
 ### Community 91 - "maria_cacau/backend/_server.py"
 Cohesion: 0.29
@@ -335,7 +334,7 @@ Nodes (6): BackendError, generic_mapper(), translate(), handle_backend_error(), 
 
 ### Community 94 - "DSContainer"
 Cohesion: 0.07
-Nodes (6): DSContainer, DSEmptyState, _style_for(), _glyph(), IconLabel, Icon
+Nodes (5): DSContainer, DSEmptyState, _style_for(), _glyph(), DSIcon
 
 ### Community 95 - "OrderMapper"
 Cohesion: 0.08
@@ -358,12 +357,8 @@ Cohesion: 0.15
 Nodes (12): $ref, items, type, properties, orders, total, required, $schema (+4 more)
 
 ### Community 104 - "ErrorModel"
-Cohesion: 0.22
-Nodes (6): AppError, certificado_limpo(), certificado_ok(), http_error(), planilha_conectada(), planilha_ok()
-
-### Community 105 - "DSTableColumn"
-Cohesion: 0.15
-Nodes (3): _RowDelegate, _TableModel, DSTableColumn
+Cohesion: 0.11
+Nodes (7): AppError, certificado_limpo(), certificado_ok(), http_error(), planilha_conectada(), planilha_ok(), ErrorModel
 
 ### Community 106 - "BackendError"
 Cohesion: 0.26
@@ -375,15 +370,11 @@ Nodes (8): DSInputBase, _DSInputFrame, _calendar_qss(), DSDateInput, _to_qdate()
 
 ### Community 110 - "AppCoordinator"
 Cohesion: 0.14
-Nodes (4): AppCoordinator, AppEvent, _Observability, main()
-
-### Community 111 - "DSStatusType"
-Cohesion: 0.07
-Nodes (4): DSNotice, DSDot, DSStatusBar, DSStatusType
+Nodes (5): AppCoordinator, BackendServer, AppEvent, _Observability, main()
 
 ### Community 113 - "sheets/presentation/controller.py"
-Cohesion: 0.18
-Nodes (4): _EventBus, AppSession, FeatureEvents, SheetsSignals
+Cohesion: 0.25
+Nodes (3): _EventBus, FeatureEvents, SheetsSignals
 
 ### Community 114 - "Maria-Cacau-Contagem/maria_cacau/backend/data_source/_normalizer.py"
 Cohesion: 0.21
@@ -394,20 +385,24 @@ Cohesion: 0.13
 Nodes (3): AuthSignals, AuthUseCase, AuthViewModel
 
 ### Community 116 - "maria_cacau/features/home/sub_features/summary/data/repository.py"
-Cohesion: 0.18
-Nodes (9): OrdersSummaryAPI, ErrorMapper, OrdersSummaryMapper, SummaryRepository, DaySummary, OrderDetail, ProductCount, SummaryUseCase (+1 more)
+Cohesion: 0.17
+Nodes (9): Services, OrdersSummaryAPI, ErrorMapper, OrdersSummaryMapper, SummaryRepository, DaySummary, OrderDetail, ProductCount (+1 more)
 
-### Community 119 - "maria_cacau/features/home/sub_features/summary/presentation/viewmodel.py"
-Cohesion: 0.35
-Nodes (5): ProductsSummary, ProductsViewData, _products_lines(), SummaryViewModel, Responsabilidade das classes
+### Community 119 - "SummaryController"
+Cohesion: 0.11
+Nodes (9): FeatureEvents, ProductsSummary, ProductsViewData, SummarySignals, SummaryUseCase, SummaryController, _products_lines(), SummaryViewModel (+1 more)
 
 ### Community 120 - "unexpected_error"
-Cohesion: 0.18
-Nodes (6): RemoveSheetAPI, SelectSheetAPI, _extract_sheet_id(), SheetsRepository, SheetModel, SheetsUseCase
+Cohesion: 0.24
+Nodes (3): _extract_sheet_id(), SheetModel, SheetsUseCase
 
 ### Community 122 - "StatusBarController"
 Cohesion: 0.08
 Nodes (5): MainWindow, StatusBarState, DSLabel, StatusBarController, StatusBarView
+
+### Community 123 - "SheetsRepository"
+Cohesion: 0.16
+Nodes (5): AppSession, AppInitUseCase, RemoveSheetAPI, SelectSheetAPI, SheetsRepository
 
 ### Community 125 - "maria_cacau/backend/data_source/__init__.py"
 Cohesion: 0.13
@@ -445,6 +440,10 @@ Nodes (5): _cast_numeric(), PaymentsRepository, _to_dataframe(), PaymentsMapper,
 Cohesion: 0.16
 Nodes (3): StatusBarState, StatusBarController, StatusBarView
 
+### Community 136 - "NetworkError"
+Cohesion: 0.14
+Nodes (4): get_client(), HTTPRequestError, NetworkError, NetworkNotConfiguredError
+
 ### Community 137 - "Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/summary/data/repository.py"
 Cohesion: 0.10
 Nodes (8): DeliveriesAPI, DisconnectAuthAPI, OrdersSummaryAPI, path(), PaymentsPendentAPI, OrdersRepository, SummaryRepository, NoCachedCredentialsError
@@ -460,6 +459,10 @@ Nodes (3): _cast_numeric(), OrdersSummaryRepository, _to_dataframe()
 ### Community 147 - "Maria-Cacau-Contagem/maria_cacau/core/network/_config.py"
 Cohesion: 0.20
 Nodes (4): clear_override(), configure(), get_client(), override()
+
+### Community 148 - "dataclasses"
+Cohesion: 0.09
+Nodes (10): DSColorTokens, _DSPalette, DSFontFamily, DSFontFamilyToken, load_fonts(), DSLayoutTokens, DSTextStyle, DSTypographyToken (+2 more)
 
 ### Community 150 - "Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/deliveries/service.py"
 Cohesion: 0.10
@@ -478,20 +481,24 @@ Cohesion: 0.29
 Nodes (6): Auth — `/auth`, Backend, Erros, Orders — `/orders`, Rotas disponíveis, Sheet — `/sheet`
 
 ### Community 159 - "AuthRepository"
-Cohesion: 0.10
-Nodes (4): SecurityStorage, AuthRepository, NoCachedCredentialsError, AppInitUseCase
+Cohesion: 0.15
+Nodes (3): ConnectAuthAPI, AuthRepository, NoCachedCredentialsError
 
 ### Community 160 - "call"
 Cohesion: 0.11
 Nodes (4): ConnectAuthAPI, AuthRepository, AppInitUseCase, CacheStorage
 
 ### Community 162 - "v6/components/__init__.py"
-Cohesion: 0.19
-Nodes (9): _band_style(), _header_font(), _header_height(), _line_height(), _text_width(), _wrapped_height(), DSCellKind, DSTableCell (+1 more)
+Cohesion: 0.23
+Nodes (6): _band_style(), _DSRowDelegate, DSCellKind, DSTableCell, DSTableColumn, DSTableRow
+
+### Community 163 - "._build_view"
+Cohesion: 0.16
+Nodes (6): _DSHeader, _header_font(), _header_height(), _line_height(), _row_height(), _wrapped_height()
 
 ### Community 164 - "DSBadge"
 Cohesion: 0.19
-Nodes (5): _CapCenteredLabel, DSBadge, DSBadgeStyle, DSBadgeSize, TypographyToken
+Nodes (4): DSBadge, _DSCapCenteredLabel, DSBadgeStyle, DSBadgeSize
 
 ### Community 165 - ".json"
 Cohesion: 0.33
@@ -499,7 +506,7 @@ Nodes (3): BackendServer, entity(), HTTPResponse
 
 ### Community 168 - "DSInputMask"
 Cohesion: 0.08
-Nodes (9): DSMaskHandler, DSMaskable, ComposedSpec, CurrencySpec, DigitSpec, DSInputMask, _format_currency(), _format_pattern() (+1 more)
+Nodes (9): DSMaskHandler, DSMaskable, DSComposedSpec, DSCurrencySpec, DSDigitSpec, DSInputMask, _format_currency(), _format_pattern() (+1 more)
 
 ### Community 171 - "Maria Cacau — App"
 Cohesion: 0.33
@@ -522,28 +529,28 @@ Cohesion: 0.40
 Nodes (4): Arquitetura, Delivery, Fluxo de erro, Fluxo principal
 
 ### Community 199 - "maria_cacau/features/__init__.py"
-Cohesion: 0.32
+Cohesion: 0.29
 Nodes (3): HomeController, HomeFeaturesModel, HomeView
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `maria-cacau`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 827 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **114 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **116 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `call()` connect `SheetsRepository` to `call`, `.json`, `Maria-Cacau-Contagem/maria_cacau/core/network/api.py`, `Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/summary/data/repository.py`, `Maria-Cacau-Contagem/maria_cacau/core/network/_config.py`, `NetworkError`?**
-  _High betweenness centrality (0.066) - this node is a cross-community bridge._
+- **Why does `DSSelectorBase` connect `DSSelectorBase` to `v6/components/__init__.py`, `.keyPressEvent`, `.paintEvent`, `._index_at`, `DSTabs`, `DSSelectorOption`, `DSSegmented`?**
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **What connects `maria-cacau` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Maria-Cacau-Contagem/maria_cacau/backend/data_source/errors/_errors.py` be split into smaller, more focused modules?**
   _Cohesion score 0.10099573257467995 - nodes in this community are weakly interconnected._
-- **Why does `DSSelectorBase` connect `DSSelectorBase` to `v6/components/__init__.py`, `.keyPressEvent`, `.paintEvent`, `._index_at`, `DSTabs`, `DSSelectorOption`, `DSSegmented`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+- **Why does `DataSourceProtocol` connect `DataSourceProtocol` to `Maria-Cacau-Contagem/maria_cacau/backend/features/auth/route.py`, `Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/deliveries/service.py`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Should `.log` be split into smaller, more focused modules?**
   _Cohesion score 0.12 - nodes in this community are weakly interconnected._
-- **Why does `_DSCheckboxItem` connect `_DSCheckboxItem` to `tokens/__init__.py`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Why does `call()` connect `SheetsRepository` to `call`, `.json`, `Maria-Cacau-Contagem/maria_cacau/core/network/api.py`, `Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/summary/data/repository.py`, `Maria-Cacau-Contagem/maria_cacau/core/network/_config.py`, `NetworkError`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Should `from_response` be split into smaller, more focused modules?**
   _Cohesion score 0.11 - nodes in this community are weakly interconnected._
