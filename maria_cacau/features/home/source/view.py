@@ -1,17 +1,15 @@
-from PyQt6.QtGui import QPainter, QPixmap
+from PyQt6.QtGui import QPainter
 from PyQt6.QtWidgets import QHBoxLayout, QWidget
 
-from maria_cacau import asset
+from maria_cacau.design_system.v6.components import DSImage, DSImageAsset
 
 from .models import HomeFeaturesModel
-
-_IMAGE_PATH = asset("images/background.png")
 
 
 class HomeView(QWidget):
     def __init__(self) -> None:
         super().__init__()
-        self._pixmap = QPixmap(_IMAGE_PATH)
+        self._pixmap = DSImage.from_asset(DSImageAsset.BACKGROUND).pixmap
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
