@@ -1,14 +1,13 @@
 """View da feature Summary: resumo de produtos por período."""
 
+from mc_designsystem.components import (DSButton, DSButtonState, DSChart,
+                                        DSChartType, DSComboBox, DSDateInput,
+                                        DSDialog, DSGroupBox, DSLabel,
+                                        DSTextView)
 from PyQt6.QtCore import QDate, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from maria_cacau.assets import strings
-from maria_cacau.design_system.components import (DSButton, DSButtonState,
-                                                  DSChart, DSChartType,
-                                                  DSComboBox, DSDateInput,
-                                                  DSDialog, DSGroupBox,
-                                                  DSLabel, DSTextView)
 
 from ..domain.models import ProductsViewData
 

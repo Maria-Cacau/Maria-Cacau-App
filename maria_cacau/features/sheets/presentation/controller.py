@@ -1,3 +1,4 @@
+from mc_designsystem.components import DSDialog
 from PyQt6.QtWidgets import QDialog, QInputDialog, QMessageBox
 
 from maria_cacau.assets import strings
@@ -5,7 +6,6 @@ from maria_cacau.core import session
 from maria_cacau.core.bus import bus
 from maria_cacau.core.error import ErrorModel
 from maria_cacau.core.observability import observability
-from maria_cacau.design_system.components import DSDialog
 
 from ..domain.events import FeatureEvents as ObsEv
 from ..domain.models import SheetModel

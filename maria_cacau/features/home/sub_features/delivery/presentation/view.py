@@ -1,13 +1,12 @@
 """View da feature Delivery: resumo diário de entregas e pagamentos pendentes."""
 
+from mc_designsystem.components import (DSButton, DSButtonState, DSChart,
+                                        DSChartType, DSDateInput, DSDialog,
+                                        DSGroupBox, DSTextView)
 from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from maria_cacau.assets import strings
-from maria_cacau.design_system.components import (DSButton, DSButtonState,
-                                                  DSChart, DSChartType,
-                                                  DSDateInput, DSDialog,
-                                                  DSGroupBox, DSTextView)
 
 from ..domain.models import DeliveryViewData
 

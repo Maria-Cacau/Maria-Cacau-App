@@ -82,5 +82,13 @@ from keyring.backends.Windows import WinVaultKeyring
 keyring.set_keyring(WinVaultKeyring())
 ```
 
+O design system vem do pacote `mc-designsystem` (PyPI, versão fixa no `pyproject.toml`), que carrega
+dados próprios (ícone do dialog em `mc_designsystem/assets`). Por isso `include-package-data` na
+chamada da action precisa listar os dois pacotes, separados por espaço:
+
+```yaml
+include-package-data: tzdata mc_designsystem
+```
+
 Ao adicionar uma dependência que lê dados do próprio pacote ou descobre plugins dinamicamente,
 conferir se ela precisa de flag de inclusão no Nuitka.
