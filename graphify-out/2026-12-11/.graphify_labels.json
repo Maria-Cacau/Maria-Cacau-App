@@ -54,7 +54,6 @@
   "66": "Busca e monta os pedidos de um período.",
   "67": "Retorna todos os pedidos do período informado.",
   "70": "deliveries/response/schema.json",
-  "74": "DSButton",
   "80": "DSChart",
   "85": "DSButton",
   "86": "Maria-Cacau-Contagem/maria_cacau/backend/data_source/sheet_mapper.py",
