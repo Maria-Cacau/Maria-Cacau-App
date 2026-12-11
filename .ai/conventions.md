@@ -11,15 +11,15 @@ absoluto pra tudo. Regra completa e exemplos em
 `../Maria-Cacau-Study/style-guide/code/conventions.md`.
 
 ```python
-# correto — cruza pra outro pacote (feature → design_system)
-from maria_cacau.design_system.components import DSButton
+# correto — cruza pra outro pacote (feature → core)
+from mc_designsystem.components import DSButton
 from maria_cacau.core.error import ErrorModel
 
 # correto — módulos irmãos, mesmo pacote (core/network/_client.py)
 from ._request import HTTPRequest
 
 # evitar
-from ..design_system.components import DSButton    # relativo cruzando pra outro pacote
+from ..core.error import ErrorModel                 # relativo cruzando pra outro pacote
 from maria_cacau.core.network._request import HTTPRequest  # absoluto dentro do mesmo pacote
 import sys; sys.path.insert(...)                    # gambiarra
 ```
