@@ -1,14 +1,13 @@
 from concurrent.futures import ThreadPoolExecutor
 
 from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication
 
-from maria_cacau import __icon_mac__, __icon_win__
 from maria_cacau.backend._server import BackendServer
 from maria_cacau.core.bus import bus
 from maria_cacau.core.network import LocalClient, configure
 from maria_cacau.core.observability import AppEvent, observability
+from maria_cacau.design_system.v6.components import DSImage, DSImageAsset
 from maria_cacau.design_system.v6.tokens import load_fonts
 from maria_cacau.features import AppInitUseCase
 
@@ -30,8 +29,8 @@ class AppCoordinator:
 
     def _configure_app(self, app: QApplication) -> None:
         app.styleHints().setColorScheme(Qt.ColorScheme.Light)
-        icon_path = __icon_win__ if app.platformName() == 'windows' else __icon_mac__
-        app.setWindowIcon(QIcon(icon_path))
+        icon_asset = DSImageAsset.APP_ICON_WINDOWS if app.platformName() == 'windows' else DSImageAsset.APP_ICON_MAC
+        app.setWindowIcon(DSImage.from_asset(icon_asset).icon)
         load_fonts()
 
     def _on_launch(self) -> None:
