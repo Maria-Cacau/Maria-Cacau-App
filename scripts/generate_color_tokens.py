@@ -75,20 +75,20 @@ def render() -> str:
         "",
         "",
         "@unique",
-        "class _Palette(StrEnum):",
+        "class _DSPalette(StrEnum):",
     ]
     lines += [f'    {member_name(path)} = "{hex_}"' for path, hex_ in hexes.items()]
     lines += [
         "",
         "",
         "@dataclass(frozen=True)",
-        "class ColorTokens:",
+        "class DSColorTokens:",
         '    """Único ponto de acesso a cores no app. Instanciado uma vez como COLORS."""',
         "",
     ]
     lines += [f"    {member_name(path).lower()}: QColor" for path in fields]
-    lines += ["", "", "COLORS = ColorTokens("]
-    lines += [f"    {member_name(path).lower()}=QColor(_Palette.{member_name(target)})," for path, target in fields.items()]
+    lines += ["", "", "COLORS = DSColorTokens("]
+    lines += [f"    {member_name(path).lower()}=QColor(_DSPalette.{member_name(target)})," for path, target in fields.items()]
     lines += [
         ")",
         "",
