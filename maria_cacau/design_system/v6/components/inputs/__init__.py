@@ -1,3 +1,4 @@
+from .area_input import DSAreaInput
 from .base import DSInputBase
 from .date_input import DSDateInput
 from .style import DSInputStyle
