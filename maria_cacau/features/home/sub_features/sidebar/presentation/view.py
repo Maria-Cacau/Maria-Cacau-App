@@ -1,5 +1,5 @@
-from mc_designsystem.components import (DSAvatarProfile, DSImage, DSNavGroup,
-                                        DSNavItem, DSSidebar)
+from mc_designsystem.components import (DSAvatarProfile, DSImage, DSNavItem,
+                                        DSSidebar)
 
 from maria_cacau.assets import strings
 
