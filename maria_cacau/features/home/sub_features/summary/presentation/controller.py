@@ -4,7 +4,7 @@ import time
 
 from maria_cacau.assets import strings
 from maria_cacau.core.observability import observability
-from maria_cacau.core.report import ReportControllerMixin
+from maria_cacau.shared.report import ReportControllerMixin
 
 from ..domain.events import FeatureEvents as ObsEv
 from ..domain.models import ProductsSummaryModel
