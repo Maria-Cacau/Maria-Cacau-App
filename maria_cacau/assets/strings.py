@@ -1,8 +1,6 @@
-from maria_cacau import __app_name__, __company__, __version__, __year__
+from maria_cacau import __app_name__
 
 APP_TITLE = __app_name__
-
-_ver_short = __version__
 
 # ── Botões ────────────────────────────────────────────────────────────────────
 
@@ -111,4 +109,14 @@ SB_SEM_PLANILHA    = "Credenciais: configuradas     Nenhuma planilha selecionada
 SB_PLANILHA        = "Credenciais: configuradas     Planilha selecionada: {nome} — {id}"
 SB_CARREGANDO      = "Realizando consulta..."
 SB_SUCESSO         = "Consulta realizada"
-SB_COPYRIGHT       = f"v{_ver_short}  ·  © {__year__} {__company__}"
+
+# ── Shell ─────────────────────────────────────────────────────────────────────
+
+SHELL_PROFILE_TITLE    = "Maria Cacau"
+SHELL_PROFILE_SUBTITLE = "Consultas"
+SHELL_PROFILE_INITIALS = "MC"
+SHELL_GROUP_QUERIES    = "Consultas"
+SHELL_NAV_PRODUCTS     = "Produtos"
+SHELL_NAV_DELIVERIES   = "Entregas"
+SHELL_PLACEHOLDER_ONE  = "Tela 1"
+SHELL_PLACEHOLDER_TWO  = "Tela 2"
