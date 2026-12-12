@@ -55,8 +55,10 @@ class DeliveryView(QWidget):
         self._show_result(False)
 
     def _setup_components(self) -> None:
+        # Diálogo
         self.popup = DSDialog()
 
+        # Input group (filtro)
         self._date = DSDateInput(strings.DELIVERIES_DATE, date.today())
 
         self._but_query = DSButton(
@@ -69,34 +71,20 @@ class DeliveryView(QWidget):
         self._but_clear = DSButton(strings.DELIVERIES_CLEAR, DSButtonType.SECONDARY)
         self._but_clear.set_action(self.clear_report.emit)
 
-        self._but_save = DSButton(
-            strings.BTN_SALVAR,
-            DSButtonType.SECONDARY,
-            DSButtonWidth.AUTO,
-            image=DSImage.from_icon(DSIcon.SAVE),
-        )
-        self._but_save.set_action(self.save_report.emit)
-
-        self._but_copy = DSButton(
-            strings.BTN_COPIAR,
-            DSButtonType.SECONDARY,
-            DSButtonWidth.AUTO,
-            image=DSImage.from_icon(DSIcon.COPY),
-        )
-        self._but_copy.set_action(self.copy_report.emit)
-
         self._filters = DSInputGroup(
             inputs=[self._date],
             actions=[self._but_query, self._but_clear],
         )
         self._filters.set_submit_action(self._but_query)
 
+        # Estado vazio
         self._empty_state = DSEmptyState(
             strings.DELIVERIES_EMPTY_TITLE,
             strings.DELIVERIES_EMPTY_MESSAGE,
             image=DSImage.from_icon(DSIcon.SEARCH),
         )
 
+        # Cards de estatística
         self._stat_total = DSStatCard(
             strings.DELIVERIES_STAT_TOTAL, "0", strings.DELIVERIES_STAT_TOTAL_SUB
         )
@@ -113,10 +101,28 @@ class DeliveryView(QWidget):
             accent=DSStatusType.INFO.color,
         )
 
+        # Seção de pagamentos pendentes
+        self._but_save = DSButton(
+            strings.BTN_SALVAR,
+            DSButtonType.SECONDARY,
+            DSButtonWidth.AUTO,
+            image=DSImage.from_icon(DSIcon.SAVE),
+        )
+        self._but_save.set_action(self.save_report.emit)
+
+        self._but_copy = DSButton(
+            strings.BTN_COPIAR,
+            DSButtonType.SECONDARY,
+            DSButtonWidth.AUTO,
+            image=DSImage.from_icon(DSIcon.COPY),
+        )
+        self._but_copy.set_action(self.copy_report.emit)
+
         self._section = DSSectionHeader(strings.DELIVERIES_SECTION_PENDENT)
         self._section.add_action(self._but_copy)
         self._section.add_action(self._but_save)
 
+        # Tabela
         self._table = DSTable([
             DSTableColumn(strings.DELIVERIES_COLUMN_NUMBER, kind=DSCellKind.MONO, width=140),
             DSTableColumn(strings.DELIVERIES_COLUMN_NAME, stretch=True),
