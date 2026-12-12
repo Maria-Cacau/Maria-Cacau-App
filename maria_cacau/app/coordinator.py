@@ -1,7 +1,8 @@
 from concurrent.futures import ThreadPoolExecutor
 
+from mc_designsystem.components import DSImage
+from mc_designsystem.tokens import load_fonts
 from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication
 
 from maria_cacau import __icon_mac__, __icon_win__
@@ -28,9 +29,10 @@ class AppCoordinator:
         QTimer.singleShot(0, self._on_launch)
 
     def _configure_app(self, app: QApplication) -> None:
+        load_fonts()
         app.styleHints().setColorScheme(Qt.ColorScheme.Light)
         icon_path = __icon_win__ if app.platformName() == 'windows' else __icon_mac__
-        app.setWindowIcon(QIcon(icon_path))
+        app.setWindowIcon(DSImage.from_file(icon_path).icon)
 
     def _on_launch(self) -> None:
         self._executor.submit(self._initialize)
