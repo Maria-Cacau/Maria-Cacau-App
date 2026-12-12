@@ -32,8 +32,6 @@ dev   = ["isort"]
 where = ["."]
 include = ["maria_cacau*"]
 
-[tool.setuptools.package-data]
-"maria_cacau.design_system_legacy" = ["py.typed", "assets/images/*.png"]
 
 [tool.maria-cacau]
 year    = "2026"
