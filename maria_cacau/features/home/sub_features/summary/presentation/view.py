@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import (QHBoxLayout, QSizePolicy, QStackedWidget,
                              QVBoxLayout, QWidget)
 
 from maria_cacau.assets import strings
+from maria_cacau.core.ids import ProductsId
 
 from ..domain.models import (DayModel, OrderModel, ProductRowModel,
                              ProductsSummaryModel)
@@ -51,17 +52,24 @@ class SummaryView(QWidget):
     def _setup_components(self) -> None:
         # Input group (filtro)
         week_start, week_end = _current_week()
-        self._date_start = DSDateInput(strings.PRODUCTS_DATE_START, week_start)
-        self._date_end   = DSDateInput(strings.PRODUCTS_DATE_END, week_end)
+        self._date_start = DSDateInput(
+            strings.PRODUCTS_DATE_START, week_start, identifier=ProductsId.DATE_START
+        )
+        self._date_end   = DSDateInput(
+            strings.PRODUCTS_DATE_END, week_end, identifier=ProductsId.DATE_END
+        )
 
         self._but_query = DSButton(
             strings.PRODUCTS_QUERY,
             DSButtonType.PRIMARY,
             image=DSImage.from_icon(DSIcon.SEARCH),
+            identifier=ProductsId.QUERY,
         )
         self._but_query.set_action(self.generate_report.emit)
 
-        self._but_clear = DSButton(strings.PRODUCTS_CLEAR, DSButtonType.SECONDARY)
+        self._but_clear = DSButton(
+            strings.PRODUCTS_CLEAR, DSButtonType.SECONDARY, identifier=ProductsId.CLEAR
+        )
         self._but_clear.set_action(self.clear_report.emit)
 
         self._but_save = DSButton(
@@ -90,23 +98,29 @@ class SummaryView(QWidget):
         self._empty_state = DSEmptyState(
             strings.PRODUCTS_EMPTY,
             image=DSImage.from_icon(DSIcon.MONITOR),
+            identifier=ProductsId.EMPTY_STATE,
         )
 
         # Stat cards
         self._stat_orders = DSStatCard(
-            strings.PRODUCTS_STAT_ORDERS, "0", strings.PRODUCTS_STAT_ORDERS_SUB
+            strings.PRODUCTS_STAT_ORDERS,
+            "0",
+            strings.PRODUCTS_STAT_ORDERS_SUB,
+            identifier=ProductsId.STAT_ORDERS,
         )
         self._stat_items = DSStatCard(
             strings.PRODUCTS_STAT_ITEMS,
             "0",
             strings.PRODUCTS_STAT_ITEMS_SUB,
             accent=DSStatusType.SUCCESS.color,
+            identifier=ProductsId.STAT_ITEMS,
         )
         self._stat_unique = DSStatCard(
             strings.PRODUCTS_STAT_UNIQUE,
             "0",
             strings.PRODUCTS_STAT_UNIQUE_SUB,
             accent=DSStatusType.INFO.color,
+            identifier=ProductsId.STAT_UNIQUE,
         )
 
         # Cabeçalho da seção
