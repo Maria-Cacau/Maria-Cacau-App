@@ -3,15 +3,14 @@
 from datetime import date, timedelta
 
 from mc_designsystem.components import (DSButton, DSButtonState, DSButtonType,
-                                        DSButtonWidth, DSDateInput,
+                                        DSButtonWidth, DSCellKind, DSDateInput,
                                         DSEmptyState, DSImage, DSInputGroup,
                                         DSLabel, DSPalette, DSSectionHeader,
-                                        DSStatCard, DSTable, DSTableColumn,
-                                        DSCellKind)
+                                        DSStatCard, DSTable, DSTableColumn)
 from mc_designsystem.helpers.scrollbar import (ds_scrollbar_setup,
                                                ds_scrollbar_style)
-from mc_designsystem.tokens import (LAYOUT, DSIcon, DSLabelStyle,
-                                    DSStatusType, qss_color)
+from mc_designsystem.tokens import (LAYOUT, DSIcon, DSLabelStyle, DSStatusType,
+                                    qss_color)
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (QFrame, QHBoxLayout, QScrollArea, QVBoxLayout,
                              QWidget)
