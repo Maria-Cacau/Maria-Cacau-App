@@ -1,0 +1,94 @@
+"""Pedidos fixos do modo de teste, no formato de texto brasileiro que a planilha usa."""
+
+from dataclasses import dataclass
+
+from maria_cacau.backend.data_source.sheet_mapper import (PaymentCols,
+                                                          ProductCols,
+                                                          SheetCols)
+
+from ._header import HEADER
+
+
+@dataclass(frozen=True)
+class _Item:
+    name:  str
+    qty:   int
+    price: float
+
+
+@dataclass(frozen=True)
+class _Order:
+    number:    str
+    customer:  int
+    date:      str
+    delivery:  str
+    items:     tuple[_Item, ...]
+    shipping:  float
+    paid:      float
+
+
+_ORDINALS = {1: "Um", 2: "Dois", 3: "Três", 4: "Quatro"}
+
+_PIRULITO   = 2.50
+_TRUFA      = 4.00
+_BOMBOM     = 3.00
+_PAO_DE_MEL = 6.50
+
+
+def _money(value: float) -> str:
+    return f"{value:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def _row(order: _Order) -> list[str]:
+    subtotal = sum(i.qty * i.price for i in order.items)
+    total    = subtotal + order.shipping
+    n        = order.customer
+    cells: dict[str, str] = {
+        SheetCols.ORDER:                 order.number,
+        SheetCols.SOURCE:                "Instagram",
+        SheetCols.CUSTOMER_NAME:         f"Cliente {_ORDINALS[n]}",
+        SheetCols.CUSTOMER_RELATIONSHIP: "Amigo",
+        SheetCols.CUSTOMER_PHONE:        f"11 90000-000{n}",
+        SheetCols.CUSTOMER_EMAIL:        f"cliente{n}@example.com",
+        SheetCols.RECEIVER_NAME:         f"Presenteado {_ORDINALS[n]}",
+        SheetCols.EVENT_TYPE:            "-",
+        SheetCols.DISCOUNT:              "0,00",
+        SheetCols.SHIPPING:              _money(order.shipping),
+        SheetCols.TOTAL:                 _money(total),
+        SheetCols.AMOUNT_PENDENT:        _money(total - order.paid),
+        SheetCols.PAY_ON_PICKUP:         "0",
+        SheetCols.DELIVERY_DATE:         order.date,
+        SheetCols.DELIVERY_TYPE:         order.delivery,
+        SheetCols.DELIVERY_RECEIVER_NAME: f"Presenteado {_ORDINALS[n]}",
+    }
+    if order.delivery != "Retirada":
+        cells |= {
+            SheetCols.ADDRESS_STREET:       f"Rua Exemplo, {n}00",
+            SheetCols.ADDRESS_NEIGHBORHOOD: "Bairro Teste",
+            SheetCols.ADDRESS_CITY:         "Cidade Exemplo",
+            SheetCols.ADDRESS_ZIP:          "01000-000",
+        }
+    for slot, item in enumerate(order.items, start=1):
+        cells |= {
+            ProductCols.NAME.slot(slot):  item.name,
+            ProductCols.QTY.slot(slot):   str(item.qty),
+            ProductCols.PRICE.slot(slot): _money(item.price),
+            ProductCols.TOTAL.slot(slot): _money(item.qty * item.price),
+        }
+    cells |= {
+        PaymentCols.DATE.slot(1):      "01/12/2026",
+        PaymentCols.AMOUNT.slot(1):    _money(order.paid),
+        PaymentCols.TYPE.slot(1):      "Pix",
+        PaymentCols.CONFIRMED.slot(1): "1",
+    }
+    return [cells.get(col, "") for col in HEADER]
+
+
+_ORDERS = (
+    _Order("90001,0", 1, "07/12/2026", "Retirada", (_Item("Pirulito", 20, _PIRULITO), _Item("Trufa", 10, _TRUFA)), 0.0, 90.0),
+    _Order("90002,0", 2, "08/12/2026", "Motoboy", (_Item("Pirulito", 5, _PIRULITO), _Item("Bombom", 30, _BOMBOM)), 15.0, 67.5),
+    _Order("90003,0", 3, "08/12/2026", "Correio", (_Item("Trufa", 15, _TRUFA),), 25.0, 85.0),
+    _Order("90004,0", 4, "15/12/2026", "Motoboy", (_Item("Pão de Mel", 12, _PAO_DE_MEL),), 15.0, 13.0),
+)
+
+ROWS: list[list[str]] = [_row(order) for order in _ORDERS]

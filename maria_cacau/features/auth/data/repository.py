@@ -1,22 +1,20 @@
 """Repository da feature Auth: gerencia storage seguro e chamadas ao backend."""
 
 import json
-from pathlib import Path
 
+from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
 
 from ..domain.errors import (InvalidMetaCredentialsError,
                              NoCachedCredentialsError)
 from .apis import ConnectAuthAPI, DisconnectAuthAPI
 
-_CREDENTIALS_KEY = "google-credentials"
-
 # Bloco próprio do app dentro do JSON da service account — sai antes de salvar, para a credencial
 # do Google guardada continuar idêntica ao arquivo original.
 _APP_BLOCK = "maria_cacau"
 
 _security = SecurityStorage()
-_cache    = CacheStorage(Path.home() / ".mariacacau")
+_cache    = CacheStorage(DATA_DIR)
 
 
 class AuthRepository:
@@ -28,7 +26,7 @@ class AuthRepository:
         meta = self._parse_meta(credentials.pop(_APP_BLOCK, None))
 
         ConnectAuthAPI().with_credentials(credentials).call()
-        _security.save(json.dumps(credentials), _CREDENTIALS_KEY)
+        _security.save(json.dumps(credentials), StorageKey.GOOGLE_CREDENTIALS)
 
         if meta:
             _security.save(meta["access_token"], StorageKey.META_ACCESS_TOKEN)
@@ -46,12 +44,12 @@ class AuthRepository:
 
     def read_credentials(self) -> dict | None:
         """Lê credenciais do storage sem fazer chamada HTTP."""
-        raw = _security.retrieve(_CREDENTIALS_KEY)
+        raw = _security.retrieve(StorageKey.GOOGLE_CREDENTIALS)
         return json.loads(raw) if raw else None
 
     def clear(self) -> bool:
         """Remove credenciais do storage e desautentica o backend."""
-        removed = _security.delete(_CREDENTIALS_KEY)
+        removed = _security.delete(StorageKey.GOOGLE_CREDENTIALS)
         _security.delete(StorageKey.META_ACCESS_TOKEN)
         _cache.delete(StorageKey.META_SETTINGS)
         if removed:

@@ -4,6 +4,7 @@ from typing import Final
 import gspread
 from google.oauth2.service_account import Credentials
 
+from ...core.environment import is_test_mode
 from . import _utils as utils
 from ._normalizer import SheetNormalizer
 from ._usage import track_api_usage
@@ -11,6 +12,16 @@ from ._viewmodel import _SheetsViewModel
 from .errors._handler import _guard
 
 _SCOPES = ["https://www.googleapis.com/auth/spreadsheets"] # Leitura e escrita: a conversão grava Meta Status e Meta Dt Envio.
+
+
+def _create_client(credentials: dict) -> gspread.Client:
+    if is_test_mode():
+        from maria_cacau.testing import create_sheets_client
+        return create_sheets_client()
+    creds  = Credentials.from_service_account_info(credentials, scopes=_SCOPES)
+    client = gspread.authorize(creds)
+    track_api_usage(client.http_client)
+    return client
 
 
 class GoogleSheetsDataSource:
@@ -30,9 +41,7 @@ class GoogleSheetsDataSource:
     def set_credentials(self, credentials: dict) -> None:
         _guard.validate_credentials(credentials)
         with _guard.authentication():
-            creds        = Credentials.from_service_account_info(credentials, scopes=_SCOPES)
-            self._client = gspread.authorize(creds)
-            track_api_usage(self._client.http_client)
+            self._client = _create_client(credentials)
         if self._sheet_id is not None:
             self._setup_vm()
 

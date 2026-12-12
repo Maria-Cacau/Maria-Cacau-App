@@ -12,12 +12,17 @@ import sys
 import keyring
 import keyring.errors
 
+from ..environment import is_test_mode
 from ._handler import StorageHandler
 
 _SERVICE = "maria-cacau"
 
 
 def _set_platform_backend() -> None:
+    if is_test_mode():
+        from maria_cacau.testing import memory_keyring
+        keyring.set_keyring(memory_keyring)
+        return
     if sys.platform == "win32":
         from keyring.backends.Windows import WinVaultKeyring
         keyring.set_keyring(WinVaultKeyring())

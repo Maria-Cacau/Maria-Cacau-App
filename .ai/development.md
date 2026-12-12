@@ -25,6 +25,17 @@ Faz o mesmo sem direnv — o VS Code detecta o venv automaticamente.
 python -m maria_cacau
 ```
 
+## Modo de teste
+```bash
+MC_TEST_MODE=1 python -m maria_cacau
+```
+Abre o app completo, já autenticado e com a planilha "Planilha de teste", sem rede, sem Keychain
+real e sem ler nem gravar `~/.mariacacau` (o diretório de dados vira uma pasta temporária). A
+planilha é falsa e fixa, com pedidos em dezembro de 2026: nos filtros de data, usar 07/12/2026 a
+13/12/2026 (3 pedidos, 80 itens, 3 produtos) ou o dia 08/12/2026 para entregas e pagamento
+pendente. Tudo o que o app grava (planilha, credenciais, cache, log) é descartado ao fechar. Sem a
+variável, o comportamento é o de sempre.
+
 ## Instalar dependências de build
 ```bash
 scripts/build.sh build   # ou scripts\build.bat build no Windows

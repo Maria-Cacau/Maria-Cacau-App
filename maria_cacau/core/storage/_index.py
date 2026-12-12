@@ -14,9 +14,10 @@ import json
 import threading
 from pathlib import Path
 
+from ..environment import DATA_DIR
 from ._location import StorageLocation
 
-_INDEX_PATH = Path.home() / '.mariacacau' / 'storage-index'
+_INDEX_PATH = DATA_DIR / 'storage-index'
 
 
 class StorageIndex:

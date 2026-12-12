@@ -1,15 +1,13 @@
 import re
-from pathlib import Path
 
 from maria_cacau.core import session
-from maria_cacau.core.storage import CacheStorage
+from maria_cacau.core.environment import DATA_DIR
+from maria_cacau.core.storage import CacheStorage, StorageKey
 
 from ..domain.models import SheetModel
 from .apis import RemoveSheetAPI, SelectSheetAPI
 
-_SHEETS_KEY = "sheets"
-
-_cache = CacheStorage(Path.home() / ".mariacacau")
+_cache = CacheStorage(DATA_DIR)
 
 _SHEET_ID_RE = re.compile(r"/spreadsheets/d/([a-zA-Z0-9_-]+)")
 
@@ -31,7 +29,7 @@ class SheetsRepository:
             existing["nome"] = name
         else:
             sheets.append({"nome": name, "sheet_id": sheet_id})
-        _cache.save(sheets, _SHEETS_KEY)
+        _cache.save(sheets, StorageKey.SHEETS)
 
         if session.is_authenticated:
             SelectSheetAPI(sheet_id).call()
@@ -58,7 +56,7 @@ class SheetsRepository:
     def remove(self, sheet_id: str) -> SheetModel:
         sheets = self._load_raw()
         raw    = next((s for s in sheets if s["sheet_id"] == sheet_id), None)
-        _cache.save([s for s in sheets if s["sheet_id"] != sheet_id], _SHEETS_KEY)
+        _cache.save([s for s in sheets if s["sheet_id"] != sheet_id], StorageKey.SHEETS)
 
         if session.active_sheet_id == sheet_id:
             RemoveSheetAPI().call()
@@ -71,7 +69,7 @@ class SheetsRepository:
             if s["sheet_id"] == sheet_id:
                 s["nome"] = new_name
                 break
-        _cache.save(sheets, _SHEETS_KEY)
+        _cache.save(sheets, StorageKey.SHEETS)
         return SheetModel(name=new_name, sheet_id=sheet_id)
 
     def last_sheet_id_from_cache(self) -> str | None:
@@ -80,4 +78,4 @@ class SheetsRepository:
         return sheets[-1]["sheet_id"] if sheets else None
 
     def _load_raw(self) -> list[dict]:
-        return _cache.retrieve(_SHEETS_KEY) or []
+        return _cache.retrieve(StorageKey.SHEETS) or []
