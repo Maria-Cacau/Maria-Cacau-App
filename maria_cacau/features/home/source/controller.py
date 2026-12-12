@@ -1,8 +1,8 @@
 from maria_cacau.assets import strings
+from maria_cacau.features.status_bar import StatusBarController
 
-from ...status_bar import StatusBarController
 from .models import HomeFeaturesModel, HomeScreen
-from .placeholder import PlaceholderScreen
+from ._placeholder import PlaceholderScreen
 from .view import HomeView
 
 
