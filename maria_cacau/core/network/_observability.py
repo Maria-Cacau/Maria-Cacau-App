@@ -2,7 +2,8 @@
 
 import time
 from enum import Enum
-from typing import Callable, TypeVar
+from typing import TypeVar
+from collections.abc import Callable
 
 from ..observability import observability
 from ._request import HTTPRequest

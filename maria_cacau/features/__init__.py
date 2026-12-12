@@ -5,8 +5,8 @@ from .sheets import SheetsController
 from .status_bar import StatusBarController
 
 __all__ = [
-    "AuthController",
     "AppInitUseCase",
+    "AuthController",
     "HomeController",
     "SheetsController",
     "StatusBarController",

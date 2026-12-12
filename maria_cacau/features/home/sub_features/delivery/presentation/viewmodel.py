@@ -9,7 +9,7 @@ from ..domain.signals import signals
 from ..domain.use_case import DeliveryUseCase
 
 
-class DeliveryViewModel():
+class DeliveryViewModel:
     def __init__(self) -> None:
         self.use_case = DeliveryUseCase()
         self.executor = ThreadPoolExecutor(max_workers=1)

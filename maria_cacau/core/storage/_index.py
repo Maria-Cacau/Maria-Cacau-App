@@ -54,7 +54,7 @@ class StorageIndex:
             return {}
         try:
             return json.loads(self._path.read_text(encoding='utf-8'))
-        except Exception:
+        except (OSError, ValueError):
             return {}
 
     def _save(self) -> None:

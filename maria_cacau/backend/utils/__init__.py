@@ -5,6 +5,7 @@ from .phone import normalize_phone
 from .text import strip_accents
 
 __all__ = [
+    "TIMEZONE",
     "DateFormat",
     "normalize_decimal",
     "normalize_phone",
@@ -12,6 +13,5 @@ __all__ = [
     "split_city_state",
     "state_from_zip",
     "strip_accents",
-    "TIMEZONE",
     "to_datetime",
 ]

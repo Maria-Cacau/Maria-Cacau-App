@@ -35,6 +35,15 @@ include = ["maria_cacau*"]
 [tool.setuptools.package-data]
 "maria_cacau.design_system_legacy" = ["py.typed", "assets/images/*.png"]
 
+[tool.ruff.lint]
+# A ordem dos imports é do isort (rodado pelo CI na develop e nas épicas); o formato dele difere do ruff.
+ignore = ["I"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+# ViewModels rodam no ThreadPoolExecutor: todo erro precisa virar signal de erro para a UI.
+"**/viewmodel.py" = ["BLE001"]
+
 [tool.maria-cacau]
 year    = "2026"
 company = "KINGS"

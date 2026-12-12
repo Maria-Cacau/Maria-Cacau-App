@@ -20,7 +20,7 @@ class SecurityStorage(StorageHandler[str]):
         self._index = StorageIndex()
         try:
             self._keychain: KeychainStorage | None = KeychainStorage()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - a inicialização do keyring varia por plataforma; sem ele cai no arquivo.
             self._keychain = None
             observability.log(StorageEvent.KEYCHAIN_UNAVAILABLE, error=str(exc))
 
