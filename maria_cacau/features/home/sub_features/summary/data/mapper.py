@@ -2,7 +2,7 @@
 
 from maria_cacau.core.network import HTTPResponse
 
-from ..domain.models import OrderDetail, ProductCount
+from ..domain.models import OrderDetail, ProductRowModel
 
 
 class OrdersSummaryMapper:
@@ -16,7 +16,7 @@ class OrdersSummaryMapper:
                 delivery_type=order["delivery"]["type"],
                 delivery_date=order["delivery"]["date"],
                 products=[
-                    ProductCount(name=p["name"], quantity=p["quantity"])
+                    ProductRowModel(name=p["name"], quantity=p["quantity"])
                     for p in order["products"]
                 ],
             )

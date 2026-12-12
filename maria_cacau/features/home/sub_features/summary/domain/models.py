@@ -3,8 +3,8 @@
 from dataclasses import dataclass, field
 
 
-@dataclass
-class ProductCount:
+@dataclass(frozen=True)
+class ProductRowModel:
     name: str
     quantity: int
 
@@ -15,26 +15,28 @@ class OrderDetail:
     phone: str
     delivery_type: str
     delivery_date: str
-    products: list[ProductCount] = field(default_factory=list)
+    products: list[ProductRowModel] = field(default_factory=list)
 
 
 @dataclass
 class DaySummary:
     date: str
     orders: list[OrderDetail]
-    products: list[ProductCount]
+    products: list[ProductRowModel]
+
+
+@dataclass(frozen=True)
+class SummaryStatsModel:
+    orders: int
+    items: int
+    unique_products: int
 
 
 @dataclass
-class ProductsSummary:
+class ProductsSummaryModel:
     start: str
     end: str
-    total_orders: int
-    products: list[ProductCount]
+    stats: SummaryStatsModel
+    products: list[ProductRowModel]
     days: list[DaySummary]
-
-
-@dataclass
-class ProductsViewData:
     report: str
-    chart_data: dict[str, int]
