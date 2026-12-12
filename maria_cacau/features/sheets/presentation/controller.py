@@ -2,7 +2,6 @@ from mc_designsystem.components import (DSDialog, DSDialogAction,
                                         DSDialogActionRole, DSDialogModel,
                                         DSTextInput)
 from mc_designsystem.tokens import DSStatusType
-from PyQt6.QtWidgets import QDialog
 
 from maria_cacau.assets import strings
 from maria_cacau.core import session
@@ -13,7 +12,7 @@ from maria_cacau.core.observability import observability
 from ..domain.events import FeatureEvents as ObsEv
 from ..domain.models import SheetModel
 from ..domain.signals import signals
-from .view import SheetCreateView, SheetsMenuView
+from .view import SheetsMenuView
 from .viewmodel import SheetsViewModel
 
 
@@ -40,13 +39,10 @@ class SheetsController:
             self.view.add_or_update_sheet(sheet.name, sheet.sheet_id)
 
     def _on_connect(self) -> None:
-        dialog = SheetCreateView()
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
+        raise NotImplementedError("Sheet creation returns with its DS screen")
 
-        link = dialog.link
-        name = dialog.name
-
+    def _connect(self, link: str, name: str) -> None:
+        """Conecta a planilha do link ou atualiza o nome de uma já conectada."""
         model = self.viewmodel.find_by_link(link)
         if model:
             return self._update_sheet_name_if_needed(model)
