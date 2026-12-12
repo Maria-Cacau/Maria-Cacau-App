@@ -22,3 +22,5 @@ jobs:
     with:
       branch: develop
       bump: ${{ inputs.bump }}
+    secrets:
+      actions-bot-private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}

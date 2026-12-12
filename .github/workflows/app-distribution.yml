@@ -22,3 +22,5 @@ jobs:
     uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-distribution.yml@v2
     with:
       clear-cache: ${{ inputs.clear-cache || false }}
+    secrets:
+      actions-bot-private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}
