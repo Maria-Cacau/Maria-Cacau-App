@@ -110,13 +110,16 @@ SB_PLANILHA        = "Credenciais: configuradas     Planilha selecionada: {nome}
 SB_CARREGANDO      = "Realizando consulta..."
 SB_SUCESSO         = "Consulta realizada"
 
+# ── Sidebar ───────────────────────────────────────────────────────────────────
+
+SIDEBAR_PROFILE_TITLE    = "Maria Cacau"
+SIDEBAR_PROFILE_SUBTITLE = "Consultas"
+SIDEBAR_PROFILE_INITIALS = "MC"
+SIDEBAR_GROUP_QUERIES    = "Consultas"
+SIDEBAR_NAV_PRODUCTS     = "Produtos"
+SIDEBAR_NAV_DELIVERIES   = "Entregas"
+
 # ── Home ──────────────────────────────────────────────────────────────────────
 
-HOME_PROFILE_TITLE    = "Maria Cacau"
-HOME_PROFILE_SUBTITLE = "Consultas"
-HOME_PROFILE_INITIALS = "MC"
-HOME_GROUP_QUERIES    = "Consultas"
-HOME_NAV_PRODUCTS     = "Produtos"
-HOME_NAV_DELIVERIES   = "Entregas"
-HOME_PLACEHOLDER_ONE  = "Tela 1"
-HOME_PLACEHOLDER_TWO  = "Tela 2"
+HOME_PLACEHOLDER_ONE = "Tela 1"
+HOME_PLACEHOLDER_TWO = "Tela 2"

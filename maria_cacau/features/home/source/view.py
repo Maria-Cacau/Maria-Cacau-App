@@ -1,34 +1,24 @@
-from mc_designsystem.components import (DSAvatarProfile, DSImage, DSNavGroup,
-                                        DSNavItem, DSSidebar)
-from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QStackedWidget, QVBoxLayout, QWidget
 
-from maria_cacau.assets import strings
-
-from .models import HomeFeaturesModel, HomeScreenModel, SidebarItem
+from ..sub_features.sidebar.domain import SidebarItem
+from .models import HomeFeaturesModel
 
 
 class HomeView(QWidget):
-    item_selected = pyqtSignal(SidebarItem)
-
     def __init__(self) -> None:
         super().__init__()
         self._pages: dict[SidebarItem, QWidget] = {}
         self._stack = QStackedWidget()
 
     def setup_layout(self, features: HomeFeaturesModel) -> None:
-        sidebar = self._make_sidebar(features.screens)
-        sidebar.item_selected.connect(self.item_selected.emit)
-        self._sidebar = sidebar
-
-        for screen in features.screens:
-            self._pages[screen.item] = screen.widget
-            self._stack.addWidget(screen.widget)
+        for item in features.items:
+            self._pages[item.item] = item.screen
+            self._stack.addWidget(item.screen)
 
         body = QHBoxLayout()
         body.setContentsMargins(0, 0, 0, 0)
         body.setSpacing(0)
-        body.addWidget(sidebar)
+        body.addWidget(features.sidebar)
         body.addWidget(self._stack, stretch=1)
 
         main_layout = QVBoxLayout(self)
@@ -38,14 +28,4 @@ class HomeView(QWidget):
         main_layout.addWidget(features.status_bar)
 
     def show_screen(self, item: SidebarItem) -> None:
-        self._sidebar.set_current(item)
         self._stack.setCurrentWidget(self._pages[item])
-
-    def _make_sidebar(self, screens: list[HomeScreenModel]) -> DSSidebar:
-        header = DSAvatarProfile(
-            strings.HOME_PROFILE_TITLE,
-            strings.HOME_PROFILE_SUBTITLE,
-            initials=strings.HOME_PROFILE_INITIALS,
-        )
-        items = [DSNavItem(s.item, s.title, DSImage.from_icon(s.icon)) for s in screens]
-        return DSSidebar(header=header, groups=[DSNavGroup(strings.HOME_GROUP_QUERIES, items)])

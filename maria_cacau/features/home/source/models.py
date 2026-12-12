@@ -1,24 +1,12 @@
 from dataclasses import dataclass
-from enum import Enum
 
-from mc_designsystem.tokens import DSIcon
 from PyQt6.QtWidgets import QWidget
 
-
-class SidebarItem(Enum):
-    PRODUCTS   = 'products'
-    DELIVERIES = 'deliveries'
-
-
-@dataclass(frozen=True)
-class HomeScreenModel:
-    item: SidebarItem
-    title: str
-    icon: DSIcon
-    widget: QWidget
+from ..sub_features.sidebar.domain import SidebarItemModel
 
 
 @dataclass
 class HomeFeaturesModel:
-    screens: list[HomeScreenModel]
+    sidebar: QWidget
+    items: list[SidebarItemModel]
     status_bar: QWidget
