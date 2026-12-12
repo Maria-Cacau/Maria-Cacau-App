@@ -43,7 +43,7 @@ class _SheetsGuard:
             raise CredentialsFormatError()
         except google.auth.exceptions.TransportError:
             raise NetworkUnavailableError()
-        except Exception:
+        except Exception:  # noqa: BLE001 - erro de autenticação não mapeado acima vira credencial inválida.
             raise InvalidCredentialsError()
 
     # ── Validações ────────────────────────────────────────────────────────

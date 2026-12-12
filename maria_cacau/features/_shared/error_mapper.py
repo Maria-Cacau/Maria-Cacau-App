@@ -10,7 +10,7 @@ class ErrorMapper:
         """Lê o JSON do backend; cai em http_error genérico se o corpo não for JSON válido."""
         try:
             data = e.response.json()
-        except Exception:
+        except ValueError:
             return http_error(e.status_code)
         return ErrorModel(
             code=data.get("code", "NET"),
