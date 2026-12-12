@@ -2,6 +2,15 @@ from maria_cacau import __app_name__
 
 APP_TITLE = __app_name__
 
+# ── Formatos ──────────────────────────────────────────────────────────────────
+
+CURRENCY_BRL = "R$ {value}"
+
+# ── Relatórios ────────────────────────────────────────────────────────────────
+
+SAVE_REPORT_TITLE  = "Salvar resumo"
+SAVE_REPORT_FILTER = "Texto (*.txt)"
+
 # ── Botões ────────────────────────────────────────────────────────────────────
 
 BTN_LER_PLANILHA = "Ler planilha"
@@ -14,17 +23,13 @@ BTN_DOWNLOAD     = "Download"
 BTN_SALVAR       = "Salvar"
 BTN_BUSCAR       = "Buscar"
 BTN_FECHAR       = "Fechar"
+BTN_CANCELAR     = "Cancelar"
 BTN_ENVIAR_META  = "Enviar para a Meta"
-
-CHART_TYPE_BAR = "Barras"
-CHART_TYPE_PIE = "Pizza"
 
 # ── Estados das áreas de texto ────────────────────────────────────────────────
 
 TXT_SEM_PLANILHA         = "Nenhuma planilha foi selecionada."
 TXT_ATIVAR_INSTRUCAO     = 'Pressiona "ativar" para desbloquear essa área.'
-TXT_OK_INSTRUCAO_ENTREGAS = 'Selecione uma data e pressione "OK" para gerar o resumo.'
-TXT_OK_INSTRUCAO_PRODUTOS = 'Selecione o intervalo de datas e pressione "OK" para gerar o resumo dos produtos.'
 
 # ── Menus ─────────────────────────────────────────────────────────────────────
 
@@ -60,7 +65,12 @@ DLG_PLANILHA_EXISTENTE_MSG     = 'Esta planilha já está salva com o nome "{nom
 DLG_REMOVER_PLANILHA_TITULO    = "Remover planilha"
 DLG_REMOVER_PLANILHA_MSG       = 'Deseja remover a planilha "{nome}"? Esta ação não pode ser desfeita.'
 DLG_RENOMEAR_TITULO            = "Renomear planilha"
+DLG_RENOMEAR_DESC              = "Escolha como a planilha aparece no app."
 DLG_RENOMEAR_MSG               = "Novo nome:"
+DLG_RENOMEAR_VAZIO             = "Informe um nome para a planilha"
+DLG_ACAO_LIMPAR                = "Limpar"
+DLG_ACAO_REMOVER               = "Remover"
+DLG_ACAO_RENOMEAR              = "Renomear"
 
 DLG_CPF_TITULO                 = "Validador de CPF"
 DLG_CPF_LBL_CPF               = "CPF:"
@@ -91,7 +101,6 @@ DLG_CONECTAR_PLACEHOLDER_NOME  = "Ex: Maria Cacau"
 
 LBL_CPF_INSTRUCAO  = "INSIRA O CPF NO CAMPO ACIMA"
 LBL_EM_BREVE       = "Em breve..."
-LBL_PERIODO       = "Período:"
 LBL_NAO_INFORMADO = "não informado"
 
 LBL_META_INSTRUCAO  = "Digite o número do pedido e clique em Buscar."
@@ -119,7 +128,56 @@ SIDEBAR_GROUP_QUERIES    = "Consultas"
 SIDEBAR_NAV_PRODUCTS     = "Produtos"
 SIDEBAR_NAV_DELIVERIES   = "Entregas"
 
-# ── Home ──────────────────────────────────────────────────────────────────────
+# ── Produtos ──────────────────────────────────────────────────────────────────
 
-HOME_PLACEHOLDER_ONE = "Tela 1"
-HOME_PLACEHOLDER_TWO = "Tela 2"
+PRODUCTS_TITLE            = "Resumo de Produtos"
+PRODUCTS_SUBTITLE         = "Itens a expedir no período — visão consolidada, por dia e por pedido"
+PRODUCTS_DATE_START       = "Data inicial"
+PRODUCTS_DATE_END         = "Data final"
+PRODUCTS_QUERY            = "Consultar"
+PRODUCTS_CLEAR            = "Limpar"
+PRODUCTS_EMPTY            = "Selecione um intervalo de datas e clique em <b>Consultar</b>"
+PRODUCTS_STAT_ORDERS      = "Pedidos"
+PRODUCTS_STAT_ORDERS_SUB  = "no período"
+PRODUCTS_STAT_ITEMS       = "Itens a expedir"
+PRODUCTS_STAT_ITEMS_SUB   = "unidades / kits"
+PRODUCTS_STAT_UNIQUE      = "SKUs únicos"
+PRODUCTS_STAT_UNIQUE_SUB  = "produtos diferentes"
+PRODUCTS_SECTION_ALL      = "Produtos do período"
+PRODUCTS_COLUMN_PRODUCT   = "Produto"
+PRODUCTS_COLUMN_TOTAL     = "Total"
+PRODUCTS_QUANTITY         = "{quantity} un"
+PRODUCTS_TOTAL_LABEL      = "Total geral"
+PRODUCTS_TOTAL_QUANTITY   = "{quantity} un/kits"
+PRODUCTS_TAB_PERIOD       = "Resumo do Período"
+PRODUCTS_TAB_DAY          = "Por Dia"
+PRODUCTS_TAB_ORDER        = "Por Pedido"
+PRODUCTS_COLUMN_QUANTITY  = "Qtd"
+PRODUCTS_ORDERS_COUNT     = "{count} pedido(s)"
+PRODUCTS_DAY_SUMMARY      = "{orders} · {items} itens"
+PRODUCTS_ORDER_NUMBER     = "#{number}"
+PRODUCTS_SAVE_FILENAME    = "resumo-produtos_{start}_{end}.txt"
+
+# ── Entregas ──────────────────────────────────────────────────────────────────
+
+DELIVERIES_TITLE            = "Resumo de Entregas"
+DELIVERIES_SUBTITLE         = "Entregas previstas a partir de uma data, com indicação de pendências"
+DELIVERIES_DATE             = "A partir de"
+DELIVERIES_QUERY            = "Consultar"
+DELIVERIES_CLEAR            = "Limpar"
+DELIVERIES_EMPTY_TITLE      = "Nenhuma consulta realizada"
+DELIVERIES_EMPTY_MESSAGE    = "Selecione uma data e clique em Consultar"
+DELIVERIES_STAT_TOTAL       = "Total de entregas"
+DELIVERIES_STAT_TOTAL_SUB   = "a partir de {date}"
+DELIVERIES_STAT_PENDENT     = "Pag. pendentes"
+DELIVERIES_STAT_PENDENT_SUB = "pagamentos em aberto"
+DELIVERIES_STAT_CARRIERS    = "Transportadoras"
+DELIVERIES_STAT_CARRIERS_SUB = "no período"
+DELIVERIES_SECTION_PENDENT  = "Pagamentos pendentes"
+DELIVERIES_COLUMN_NUMBER    = "Nº pedido"
+DELIVERIES_COLUMN_NAME      = "Nome"
+DELIVERIES_COLUMN_CARRIER   = "Transportadora"
+DELIVERIES_COLUMN_PHONE     = "Contato"
+DELIVERIES_COLUMN_AMOUNT    = "Valor pendente"
+DELIVERIES_NO_PENDENT       = "Sem nenhuma pendência"
+DELIVERIES_SAVE_FILENAME    = "resumo-entregas_{date}.txt"

@@ -2,7 +2,7 @@ from collections.abc import Callable
 
 from PyQt6.QtWidgets import QHBoxLayout, QStackedWidget, QVBoxLayout, QWidget
 
-from ..sub_features.sidebar.domain import SidebarItem
+from ..sub_features.sidebar.domain import SidebarItem, SidebarScreen
 from .models import HomeFeaturesModel
 
 
@@ -11,8 +11,8 @@ class HomeView(QWidget):
 
     def __init__(self) -> None:
         super().__init__()
-        self._factories: dict[SidebarItem, Callable[[], QWidget]] = {}
-        self._pages: dict[SidebarItem, QWidget] = {}
+        self._factories: dict[SidebarItem, Callable[[], SidebarScreen]] = {}
+        self._screens: dict[SidebarItem, SidebarScreen] = {}
         self._stack = QStackedWidget()
 
     def setup_layout(self, features: HomeFeaturesModel) -> None:
@@ -31,7 +31,7 @@ class HomeView(QWidget):
         main_layout.addWidget(features.status_bar)
 
     def show_screen(self, item: SidebarItem) -> None:
-        if item not in self._pages:
-            self._pages[item] = self._factories[item]()
-            self._stack.addWidget(self._pages[item])
-        self._stack.setCurrentWidget(self._pages[item])
+        if item not in self._screens:
+            self._screens[item] = self._factories[item]()
+            self._stack.addWidget(self._screens[item].view)
+        self._stack.setCurrentWidget(self._screens[item].view)

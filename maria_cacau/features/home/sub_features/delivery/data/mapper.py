@@ -2,7 +2,7 @@
 
 from maria_cacau.core.network import HTTPResponse
 
-from ..domain.models import DeliveriesSummary, DeliveryCount, PendentOrder
+from ..domain.models import DeliveriesSummary, DeliveryCount, PendentRowModel
 
 
 class DeliveriesMapper:
@@ -19,10 +19,10 @@ class DeliveriesMapper:
 
 class PaymentsMapper:
     @staticmethod
-    def from_response(response: HTTPResponse) -> list[PendentOrder]:
+    def from_response(response: HTTPResponse) -> list[PendentRowModel]:
         data = response.json()
         return [
-            PendentOrder(
+            PendentRowModel(
                 number=order["number"],
                 name=order["customer"]["name"],
                 phone=order["customer"]["phone"],

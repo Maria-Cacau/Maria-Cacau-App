@@ -1,8 +1,14 @@
-name: app-snapshot
+name: app-dev-release
 
 on:
   workflow_dispatch:
     inputs:
+      bump:
+        description: "Próxima versão a partir da última release (major para dev release de épica)"
+        required: false
+        type: choice
+        options: [patch, minor, major]
+        default: patch
       clear-cache:
         description: "Limpar o cache do Nuitka antes de rodar (rebuild limpo)"
         required: false
@@ -14,9 +20,10 @@ permissions:
   actions: write
 
 jobs:
-  app-snapshot:
-    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-snapshot.yml@v2
+  app-dev-release:
+    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-dev-release.yml@v2
     with:
+      bump: ${{ inputs.bump }}
       clear-cache: ${{ inputs.clear-cache }}
     secrets:
       actions-bot-private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}

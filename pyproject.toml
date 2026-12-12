@@ -8,7 +8,7 @@ version = "5.1.0"
 description = "Ferramenta de consultas operacionais Maria Cacau"
 authors = [{name = "Gui Reis", email = "gui.sreis25@gmail.com"}]
 dependencies = [
-    "mc-designsystem @ https://github.com/Maria-Cacau/MC-DesignSystem/releases/download/1.0.1-dev.1/mc_designsystem-1.0.1.dev1-py3-none-any.whl",
+    "mc-designsystem @ https://github.com/Maria-Cacau/MC-DesignSystem/releases/download/2.0.0-dev.3/mc_designsystem-2.0.0.dev3-py3-none-any.whl",
     "PyQt6",
     "pandas",
     "openpyxl",
@@ -32,8 +32,6 @@ dev   = ["isort"]
 where = ["."]
 include = ["maria_cacau*"]
 
-[tool.setuptools.package-data]
-"maria_cacau.design_system_legacy" = ["py.typed", "assets/images/*.png"]
 
 [tool.ruff.lint]
 # A ordem dos imports é do isort (rodado pelo CI na develop e nas épicas); o formato dele difere do ruff.

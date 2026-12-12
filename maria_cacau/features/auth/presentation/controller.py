@@ -1,12 +1,13 @@
 """Controller da feature Auth: conecta signals da view ao ViewModel e atualiza status bar."""
 
-from PyQt6.QtWidgets import QFileDialog, QMessageBox
+from mc_designsystem.components import DSDialog, DSDialogModel
+from mc_designsystem.tokens import DSStatusType
+from PyQt6.QtWidgets import QFileDialog
 
 from maria_cacau.assets import strings
 from maria_cacau.core.bus import bus
 from maria_cacau.core.error import ErrorModel
 from maria_cacau.core.observability import observability
-from maria_cacau.design_system_legacy.components import DSDialog
 
 from ..domain.events import FeatureEvents as ObsEv
 from ..domain.signals import signals
@@ -18,7 +19,6 @@ class AuthController:
     def __init__(self) -> None:
         self.view      = AuthView()
         self.viewmodel = AuthViewModel()
-        self._popup    = DSDialog()
         self._setup_actions()
 
     def _setup_actions(self) -> None:
@@ -37,13 +37,12 @@ class AuthController:
             self.viewmodel.configure(path)
 
     def _on_clear(self) -> None:
-        confirm = QMessageBox.question(
-            None,
+        model = DSDialogModel(
             strings.DLG_LIMPAR_CERT_TITULO,
             strings.DLG_LIMPAR_CERT_MSG,
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            DSStatusType.WARNING,
         )
-        if confirm == QMessageBox.StandardButton.Yes:
+        if DSDialog.confirm(None, model, strings.DLG_ACAO_LIMPAR, destructive=True):
             self.viewmodel.clear()
 
     def _on_configured(self) -> None:
@@ -53,5 +52,5 @@ class AuthController:
         observability.log(ObsEv.CERT_CLEAR)
 
     def _on_error(self, error: ErrorModel) -> None:
-        self._popup.show(error.to_popup())
+        DSDialog.message(None, error.to_popup())
         observability.log(ObsEv.CERT_ERROR)
