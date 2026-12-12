@@ -27,8 +27,7 @@ class SummaryUseCase:
         global_totals: dict[str, int] = defaultdict(int)
         days: list[DaySummary] = []
 
-        for date in by_day:
-            day_orders = by_day[date]
+        for date, day_orders in by_day.items():
             day_totals: dict[str, int] = defaultdict(int)
 
             for order in day_orders:
@@ -71,6 +70,11 @@ def _build_report(
     products: list[ProductRowModel],
     days: list[DaySummary],
 ) -> str:
+    """Relatório em texto usado no Copiar e no Salvar: o período, os totais de cada dia e os produtos de cada pedido.
+
+    Fica no caso de uso porque o conteúdo e a ordem das seções são regra da operação (é o que a
+    expedição usa para separar os itens), não um detalhe de tela.
+    """
     header = (
         f"Entre {start} e {end} há {total_orders} pedido(s)\n"
         + _products_lines(products)

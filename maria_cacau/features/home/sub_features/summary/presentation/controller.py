@@ -22,8 +22,6 @@ class SummaryController:
         self.viewmodel = SummaryViewModel()
         self._summary: ProductsSummaryModel | None = None
         self._start_time: float | None = None
-        self._last_start = ""
-        self._last_end = ""
         self._setup_actions()
 
     def _setup_actions(self) -> None:
@@ -38,8 +36,8 @@ class SummaryController:
     ## Ações de botões
 
     def on_generate_report(self) -> None:
-        self._last_start, self._last_end = self.view.get_date_range()
-        self.viewmodel.on_generate(self._last_start, self._last_end)
+        start, end = self.view.get_date_range()
+        self.viewmodel.on_generate(start, end)
         self.view.prepare_to_fetch()
         self._start_time = time.time()
         observability.log(ObsEv.GENERATE_REPORT_ACTION)
@@ -49,14 +47,10 @@ class SummaryController:
         self.view.clear_content()
 
     def on_copy_report(self) -> None:
-        if self._summary is None:
-            return
         QApplication.clipboard().setText(self._summary.report)
         observability.log(ObsEv.COPY_REPORT_ACTION)
 
     def on_save_report(self) -> None:
-        if self._summary is None:
-            return
         path, _ = QFileDialog.getSaveFileName(
             self.view,
             strings.PRODUCTS_SAVE_TITLE,
@@ -82,7 +76,7 @@ class SummaryController:
         self._summary = data
         self.view.update_data(data)
         duration_s = round(time.time() - self._start_time, 1)
-        observability.log(ObsEv.QUERY, start=self._last_start, end=self._last_end, duration_s=duration_s)
+        observability.log(ObsEv.QUERY, start=data.start, end=data.end, duration_s=duration_s)
         self._start_time = None
 
     ## Privado
