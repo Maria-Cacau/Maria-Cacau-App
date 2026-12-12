@@ -31,7 +31,6 @@ from maria_cacau.design_system_legacy.components import DSDialog
 from ..domain.models import DeliverySummaryModel
 
 _DATE_FORMAT = "%d/%m/%y"
-_CAPTION_DATE_LENGTH = 5
 _CONTENT_NAME = "deliveryContent"
 
 
@@ -213,22 +212,22 @@ class DeliveryView(QWidget):
         stats = data.stats
         self._stat_total.set_value(
             str(stats.total),
-            strings.DELIVERIES_STAT_TOTAL_SUB.format(date=data.date[:_CAPTION_DATE_LENGTH]),
+            strings.DELIVERIES_STAT_TOTAL_SUB.format(date=data.date_label),
         )
         self._stat_pendent.set_value(str(stats.pendent), strings.DELIVERIES_STAT_PENDENT_SUB)
         self._stat_carriers.set_value(str(stats.carriers), strings.DELIVERIES_STAT_CARRIERS_SUB)
 
         self._table.set_rows([
             (
-                o.number,
-                o.name,
-                DSTableBadge(o.delivery_type),
-                o.phone,
-                _currency(o.amount_pendent),
+                row.number,
+                row.name,
+                DSTableBadge(row.carrier),
+                row.phone,
+                row.amount,
             )
-            for o in data.pendent_orders
+            for row in data.pendent_rows
         ])
-        has_pendent = bool(data.pendent_orders)
+        has_pendent = bool(data.pendent_rows)
         self._table.setVisible(has_pendent)
         self._no_pendent.setVisible(not has_pendent)
 
@@ -247,7 +246,3 @@ class DeliveryView(QWidget):
         self._show_result(False)
         self._update_buttons_state(False)
 
-
-def _currency(value: float) -> str:
-    formatted = f"{value:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
-    return strings.DELIVERIES_CURRENCY.format(value=formatted)
