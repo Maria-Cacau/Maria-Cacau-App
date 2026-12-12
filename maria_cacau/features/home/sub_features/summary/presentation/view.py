@@ -4,12 +4,12 @@ from dataclasses import replace
 from datetime import date, timedelta
 
 from mc_designsystem.components import (DSBadge, DSButton, DSButtonState,
-                                        DSButtonType, DSButtonWidth, DSCellKind,
-                                        DSDateInput, DSEmptyState, DSImage,
-                                        DSInputGroup, DSLabel, DSOption,
-                                        DSPalette, DSSectionHeader,
-                                        DSStatCard, DSTable, DSTabs,
-                                        DSTableColumn)
+                                        DSButtonType, DSButtonWidth,
+                                        DSCellKind, DSDateInput, DSEmptyState,
+                                        DSImage, DSInputGroup, DSLabel,
+                                        DSOption, DSPalette, DSSectionHeader,
+                                        DSStatCard, DSTable, DSTableColumn,
+                                        DSTabs)
 from mc_designsystem.helpers.scrollbar import (ds_scrollbar_setup,
                                                ds_scrollbar_style)
 from mc_designsystem.tokens import (LAYOUT, DSIcon, DSLabelStyle, DSStatusType,
