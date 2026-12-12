@@ -185,6 +185,7 @@ class DeliveryView(QWidget):
         self._empty_state.setVisible(not visible)
 
     def _set_chart(self, data: DeliverySummaryModel) -> None:
+        self._chart.maximum = data.stats.total
         self._chart.set_items(
             [DSBarChartItem(r.label, r.value, r.text) for r in data.carrier_rows]
         )

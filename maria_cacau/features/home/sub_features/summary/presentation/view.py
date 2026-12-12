@@ -233,6 +233,7 @@ class SummaryView(QWidget):
         self._pages.setCurrentIndex(index)
 
     def _set_chart(self, data: ProductsSummaryModel) -> None:
+        self._chart.maximum = data.stats.items
         self._chart.set_items(
             [DSBarChartItem(p.name, p.quantity, p.total_label) for p in data.chart_products]
         )
