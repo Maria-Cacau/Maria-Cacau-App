@@ -1,9 +1,7 @@
-from maria_cacau.assets import strings
 from maria_cacau.features.status_bar import StatusBarController
 
 from ..sub_features import SidebarController
 from ..sub_features.sidebar.domain import SidebarItem
-from ._placeholder import PlaceholderScreen
 from .models import HomeFeaturesModel
 from .view import HomeView
 
@@ -11,10 +9,7 @@ from .view import HomeView
 class HomeController:
     def __init__(self) -> None:
         self._status_bar = StatusBarController()
-        self._sidebar    = SidebarController(
-            products   = PlaceholderScreen(strings.HOME_PLACEHOLDER_ONE),
-            deliveries = PlaceholderScreen(strings.HOME_PLACEHOLDER_TWO),
-        )
+        self._sidebar    = SidebarController()
 
         self.view = HomeView()
         self.setup_view()

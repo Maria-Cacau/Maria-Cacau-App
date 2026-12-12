@@ -1,24 +1,24 @@
 from mc_designsystem.tokens import DSIcon
-from PyQt6.QtWidgets import QWidget
 
 from maria_cacau.assets import strings
 
-from .models import SidebarItem, SidebarItemModel
+from ..domain.models import SidebarItem, SidebarItemModel
+from ._placeholder import PlaceholderScreen
 
 
-def make_sidebar_items(products: QWidget, deliveries: QWidget) -> list[SidebarItemModel]:
-    """Itens da sidebar, na ordem em que aparecem; cada um aponta para a tela que exibe."""
+def make_sidebar_items() -> list[SidebarItemModel]:
+    """Itens da sidebar, na ordem em que aparecem, cada um já com a tela que exibe."""
     return [
         SidebarItemModel(
             item   = SidebarItem.PRODUCTS,
             title  = strings.SIDEBAR_NAV_PRODUCTS,
             icon   = DSIcon.PRODUCTS,
-            screen = products,
+            screen = PlaceholderScreen(strings.HOME_PLACEHOLDER_ONE),
         ),
         SidebarItemModel(
             item   = SidebarItem.DELIVERIES,
             title  = strings.SIDEBAR_NAV_DELIVERIES,
             icon   = DSIcon.DELIVERY,
-            screen = deliveries,
+            screen = PlaceholderScreen(strings.HOME_PLACEHOLDER_TWO),
         ),
     ]
