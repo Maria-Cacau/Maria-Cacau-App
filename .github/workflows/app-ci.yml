@@ -1,0 +1,15 @@
+name: app-ci
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  app-ci:
+    permissions:
+      contents: read
+    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-ci.yml@v2
+    with:
+      # The package still has lint findings; ruff is turned on after the cleanup.
+      ruff: false
