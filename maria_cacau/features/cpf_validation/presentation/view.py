@@ -1,12 +1,12 @@
 """View da feature CPF Validation: dialog para validação de CPF."""
 
-from mc_designsystem.components import DSButton, DSTextInput
-from mc_designsystem.constants import DIALOG_MIN_WIDTH
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (QDialog, QFormLayout, QHBoxLayout, QLabel,
                              QVBoxLayout)
 
 from maria_cacau.assets import strings
+from maria_cacau.design_system_legacy.components import DSButton, DSTextInput
+from maria_cacau.design_system_legacy.constants import DIALOG_MIN_WIDTH
 
 from ..domain.models import CpfValidationResult
 

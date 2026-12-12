@@ -8,7 +8,7 @@ version = "5.1.0"
 description = "Ferramenta de consultas operacionais Maria Cacau"
 authors = [{name = "Gui Reis", email = "gui.sreis25@gmail.com"}]
 dependencies = [
-    "mc-designsystem==1.0.0",
+    "mc-designsystem @ https://github.com/Maria-Cacau/MC-DesignSystem/releases/download/1.0.1-dev.1/mc_designsystem-1.0.1.dev1-py3-none-any.whl",
     "PyQt6",
     "pandas",
     "openpyxl",
@@ -31,6 +31,9 @@ dev   = ["isort"]
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["maria_cacau*"]
+
+[tool.setuptools.package-data]
+"maria_cacau.design_system_legacy" = ["py.typed", "assets/images/*.png"]
 
 [tool.maria-cacau]
 year    = "2026"
