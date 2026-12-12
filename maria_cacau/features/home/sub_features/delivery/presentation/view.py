@@ -2,28 +2,19 @@
 
 from datetime import date
 
-from mc_designsystem.components import (
-    DSButton,
-    DSButtonState,
-    DSButtonType,
-    DSButtonWidth,
-    DSCellKind,
-    DSDateInput,
-    DSEmptyState,
-    DSImage,
-    DSInputGroup,
-    DSLabel,
-    DSPalette,
-    DSSectionHeader,
-    DSStatCard,
-    DSTable,
-    DSTableBadge,
-    DSTableColumn,
-)
-from mc_designsystem.helpers.scrollbar import ds_scrollbar_setup, ds_scrollbar_style
-from mc_designsystem.tokens import LAYOUT, DSIcon, DSLabelStyle, DSStatusType, qss_color
+from mc_designsystem.components import (DSButton, DSButtonState, DSButtonType,
+                                        DSButtonWidth, DSCellKind, DSDateInput,
+                                        DSEmptyState, DSImage, DSInputGroup,
+                                        DSLabel, DSPalette, DSSectionHeader,
+                                        DSStatCard, DSTable, DSTableBadge,
+                                        DSTableColumn)
+from mc_designsystem.helpers.scrollbar import (ds_scrollbar_setup,
+                                               ds_scrollbar_style)
+from mc_designsystem.tokens import (LAYOUT, DSIcon, DSLabelStyle, DSStatusType,
+                                    qss_color)
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import QFrame, QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (QFrame, QHBoxLayout, QScrollArea, QVBoxLayout,
+                             QWidget)
 
 from maria_cacau.assets import strings
 from maria_cacau.design_system_legacy.components import DSDialog

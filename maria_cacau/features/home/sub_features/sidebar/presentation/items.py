@@ -1,9 +1,8 @@
 from mc_designsystem.tokens import DSIcon
 
 from maria_cacau.assets import strings
-from maria_cacau.features.home.sub_features.delivery.presentation import (
-    DeliveryController,
-)
+from maria_cacau.features.home.sub_features.delivery.presentation import \
+    DeliveryController
 from maria_cacau.features.home.sub_features.summary import SummaryController
 
 from ..domain.models import SidebarItem, SidebarItemModel

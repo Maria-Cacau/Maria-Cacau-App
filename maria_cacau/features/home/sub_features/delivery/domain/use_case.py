@@ -6,13 +6,8 @@ from datetime import datetime
 from maria_cacau.core.helpers import format_brl
 
 from ..data import OrdersRepository
-from .models import (
-    DeliveryModel,
-    DeliveryStatsModel,
-    DeliverySummaryModel,
-    PendentRowModel,
-    PendentTableRowModel,
-)
+from .models import (DeliveryModel, DeliveryStatsModel, DeliverySummaryModel,
+                     PendentRowModel, PendentTableRowModel)
 
 _API_DATE_FORMAT = "%d/%m/%y"
 _LABEL_DATE_FORMAT = "%d/%m"
