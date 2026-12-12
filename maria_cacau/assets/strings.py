@@ -2,6 +2,10 @@ from maria_cacau import __app_name__
 
 APP_TITLE = __app_name__
 
+# ── Formatos ──────────────────────────────────────────────────────────────────
+
+CURRENCY_BRL = "R$ {value}"
+
 # ── Botões ────────────────────────────────────────────────────────────────────
 
 BTN_LER_PLANILHA = "Ler planilha"
@@ -20,7 +24,6 @@ BTN_ENVIAR_META  = "Enviar para a Meta"
 
 TXT_SEM_PLANILHA         = "Nenhuma planilha foi selecionada."
 TXT_ATIVAR_INSTRUCAO     = 'Pressiona "ativar" para desbloquear essa área.'
-TXT_OK_INSTRUCAO_ENTREGAS = 'Selecione uma data e pressione "OK" para gerar o resumo.'
 
 # ── Menus ─────────────────────────────────────────────────────────────────────
 
@@ -114,10 +117,6 @@ SIDEBAR_GROUP_QUERIES    = "Consultas"
 SIDEBAR_NAV_PRODUCTS     = "Produtos"
 SIDEBAR_NAV_DELIVERIES   = "Entregas"
 
-# ── Home ──────────────────────────────────────────────────────────────────────
-
-HOME_PLACEHOLDER_TWO = "Tela 2"
-
 # ── Produtos ──────────────────────────────────────────────────────────────────
 
 PRODUCTS_TITLE            = "Resumo de Produtos"
@@ -142,3 +141,29 @@ PRODUCTS_TOTAL_QUANTITY   = "{quantity} un/kits"
 PRODUCTS_SAVE_TITLE       = "Salvar resumo"
 PRODUCTS_SAVE_FILTER      = "Texto (*.txt)"
 PRODUCTS_SAVE_FILENAME    = "resumo-produtos_{start}_{end}.txt"
+
+# ── Entregas ──────────────────────────────────────────────────────────────────
+
+DELIVERIES_TITLE            = "Resumo de Entregas"
+DELIVERIES_SUBTITLE         = "Entregas previstas a partir de uma data, com indicação de pendências"
+DELIVERIES_DATE             = "A partir de"
+DELIVERIES_QUERY            = "Consultar"
+DELIVERIES_CLEAR            = "Limpar"
+DELIVERIES_EMPTY_TITLE      = "Nenhuma consulta realizada"
+DELIVERIES_EMPTY_MESSAGE    = "Selecione uma data e clique em Consultar"
+DELIVERIES_STAT_TOTAL       = "Total de entregas"
+DELIVERIES_STAT_TOTAL_SUB   = "a partir de {date}"
+DELIVERIES_STAT_PENDENT     = "Pag. pendentes"
+DELIVERIES_STAT_PENDENT_SUB = "pagamentos em aberto"
+DELIVERIES_STAT_CARRIERS    = "Transportadoras"
+DELIVERIES_STAT_CARRIERS_SUB = "no período"
+DELIVERIES_SECTION_PENDENT  = "Pagamentos pendentes"
+DELIVERIES_COLUMN_NUMBER    = "Nº pedido"
+DELIVERIES_COLUMN_NAME      = "Nome"
+DELIVERIES_COLUMN_CARRIER   = "Transportadora"
+DELIVERIES_COLUMN_PHONE     = "Contato"
+DELIVERIES_COLUMN_AMOUNT    = "Valor pendente"
+DELIVERIES_NO_PENDENT       = "Sem nenhuma pendência"
+DELIVERIES_SAVE_TITLE       = "Salvar resumo"
+DELIVERIES_SAVE_FILTER      = "Texto (*.txt)"
+DELIVERIES_SAVE_FILENAME    = "resumo-entregas_{date}.txt"
