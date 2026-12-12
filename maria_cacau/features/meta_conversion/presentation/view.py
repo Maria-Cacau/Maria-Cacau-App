@@ -1,13 +1,15 @@
 """View da feature Meta Conversion: dialog para buscar um pedido e enviá-lo à Meta."""
 
-from mc_designsystem.components import (DSButton, DSButtonState, DSDialog,
-                                        DSGroupBox, DSLabel, DSTextInput)
-from mc_designsystem.constants import DIALOG_MIN_WIDTH
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (QDialog, QFormLayout, QFrame, QHBoxLayout,
                              QVBoxLayout, QWidget)
 
 from maria_cacau.assets import strings
+from maria_cacau.design_system_legacy.components import (DSButton,
+                                                         DSButtonState,
+                                                         DSDialog, DSGroupBox,
+                                                         DSLabel, DSTextInput)
+from maria_cacau.design_system_legacy.constants import DIALOG_MIN_WIDTH
 
 from ..domain.models import (META_STATUS_SENT, ConversionOrderModel,
                              ConversionState)

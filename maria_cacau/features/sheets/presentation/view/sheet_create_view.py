@@ -1,8 +1,8 @@
-from mc_designsystem.constants import DIALOG_MIN_WIDTH
 from PyQt6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QLineEdit,
                              QVBoxLayout)
 
 from maria_cacau.assets import strings
+from maria_cacau.design_system_legacy.constants import DIALOG_MIN_WIDTH
 
 
 class SheetCreateView(QDialog):
