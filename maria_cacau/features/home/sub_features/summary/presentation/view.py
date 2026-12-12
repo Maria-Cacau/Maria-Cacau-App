@@ -2,41 +2,24 @@
 
 from datetime import date, timedelta
 
-from mc_designsystem.components import (
-    DSBadge,
-    DSButton,
-    DSButtonState,
-    DSButtonType,
-    DSButtonWidth,
-    DSCellKind,
-    DSDateInput,
-    DSEmptyState,
-    DSImage,
-    DSInputGroup,
-    DSLabel,
-    DSOption,
-    DSPalette,
-    DSScrollArea,
-    DSSectionHeader,
-    DSStatCard,
-    DSTable,
-    DSTableColumn,
-    DSTabs,
-)
-from mc_designsystem.tokens import LAYOUT, DSIcon, DSLabelStyle, DSStatusType, qss_color
+from mc_designsystem.components import (DSBadge, DSButton, DSButtonState,
+                                        DSButtonType, DSButtonWidth,
+                                        DSCellKind, DSDateInput, DSEmptyState,
+                                        DSImage, DSInputGroup, DSLabel,
+                                        DSOption, DSPalette, DSScrollArea,
+                                        DSSectionHeader, DSStatCard, DSTable,
+                                        DSTableColumn, DSTabs)
+from mc_designsystem.tokens import (LAYOUT, DSIcon, DSLabelStyle, DSStatusType,
+                                    qss_color)
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (
-    QHBoxLayout,
-    QSizePolicy,
-    QStackedWidget,
-    QVBoxLayout,
-    QWidget,
-)
+from PyQt6.QtWidgets import (QHBoxLayout, QSizePolicy, QStackedWidget,
+                             QVBoxLayout, QWidget)
 
 from maria_cacau.assets import strings
 from maria_cacau.design_system_legacy.components import DSDialog
 
-from ..domain.models import DayModel, OrderModel, ProductRowModel, ProductsSummaryModel
+from ..domain.models import (DayModel, OrderModel, ProductRowModel,
+                             ProductsSummaryModel)
 
 _DATE_FORMAT = "%d/%m/%Y"
 _GROUP_HEADER_NAME = "summaryGroupHeader"
