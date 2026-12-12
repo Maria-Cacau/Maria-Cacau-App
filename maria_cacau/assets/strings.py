@@ -6,6 +6,11 @@ APP_TITLE = __app_name__
 
 CURRENCY_BRL = "R$ {value}"
 
+# ── Relatórios ────────────────────────────────────────────────────────────────
+
+SAVE_REPORT_TITLE  = "Salvar resumo"
+SAVE_REPORT_FILTER = "Texto (*.txt)"
+
 # ── Botões ────────────────────────────────────────────────────────────────────
 
 BTN_LER_PLANILHA = "Ler planilha"
@@ -145,8 +150,6 @@ PRODUCTS_COLUMN_QUANTITY  = "Qtd"
 PRODUCTS_ORDERS_COUNT     = "{count} pedido(s)"
 PRODUCTS_DAY_SUMMARY      = "{orders} · {items} itens"
 PRODUCTS_ORDER_NUMBER     = "#{number}"
-PRODUCTS_SAVE_TITLE       = "Salvar resumo"
-PRODUCTS_SAVE_FILTER      = "Texto (*.txt)"
 PRODUCTS_SAVE_FILENAME    = "resumo-produtos_{start}_{end}.txt"
 
 # ── Entregas ──────────────────────────────────────────────────────────────────
@@ -171,6 +174,4 @@ DELIVERIES_COLUMN_CARRIER   = "Transportadora"
 DELIVERIES_COLUMN_PHONE     = "Contato"
 DELIVERIES_COLUMN_AMOUNT    = "Valor pendente"
 DELIVERIES_NO_PENDENT       = "Sem nenhuma pendência"
-DELIVERIES_SAVE_TITLE       = "Salvar resumo"
-DELIVERIES_SAVE_FILTER      = "Texto (*.txt)"
 DELIVERIES_SAVE_FILENAME    = "resumo-entregas_{date}.txt"

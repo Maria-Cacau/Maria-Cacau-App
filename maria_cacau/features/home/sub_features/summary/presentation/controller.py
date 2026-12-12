@@ -1,13 +1,10 @@
 """Controller da feature Summary: conecta signals da view ao ViewModel e trata respostas."""
 
 import time
-from pathlib import Path
-
-from PyQt6.QtWidgets import QApplication, QFileDialog
 
 from maria_cacau.assets import strings
-from maria_cacau.core.error import ErrorModel, unexpected_error
 from maria_cacau.core.observability import observability
+from maria_cacau.core.report import ReportControllerMixin
 
 from ..domain.events import FeatureEvents as ObsEv
 from ..domain.models import ProductsSummaryModel
@@ -16,7 +13,10 @@ from .view import SummaryView
 from .viewmodel import SummaryViewModel
 
 
-class SummaryController:
+class SummaryController(ReportControllerMixin):
+    _copy_event = ObsEv.COPY_REPORT_ACTION
+    _save_event = ObsEv.SAVE_REPORT_ACTION
+
     def __init__(self) -> None:
         self.view = SummaryView()
         self.viewmodel = SummaryViewModel()
@@ -42,35 +42,7 @@ class SummaryController:
         self._start_time = time.time()
         observability.log(ObsEv.GENERATE_REPORT_ACTION)
 
-    def on_clear_report(self) -> None:
-        self._summary = None
-        self.view.clear_content()
-
-    def on_copy_report(self) -> None:
-        QApplication.clipboard().setText(self._summary.report)
-        observability.log(ObsEv.COPY_REPORT_ACTION)
-
-    def on_save_report(self) -> None:
-        path, _ = QFileDialog.getSaveFileName(
-            self.view,
-            strings.PRODUCTS_SAVE_TITLE,
-            self._default_file_name(self._summary),
-            strings.PRODUCTS_SAVE_FILTER,
-        )
-        if not path:
-            return
-        try:
-            Path(path).write_text(self._summary.report, encoding="utf-8")
-        except OSError as e:
-            self.view.popup.show(unexpected_error(e).to_popup())
-            return
-        observability.log(ObsEv.SAVE_REPORT_ACTION)
-
     ## Respostas
-
-    def handle_error(self, error: ErrorModel) -> None:
-        self.view.popup.show(error.to_popup())
-        self.view.activate_button_state()
 
     def handle_report_generated(self, data: ProductsSummaryModel) -> None:
         self._summary = data
