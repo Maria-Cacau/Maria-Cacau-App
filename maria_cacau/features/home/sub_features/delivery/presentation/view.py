@@ -2,12 +2,15 @@
 
 from datetime import date
 
-from mc_designsystem.components import (DSButton, DSButtonState, DSButtonType,
-                                        DSButtonWidth, DSCellKind, DSDateInput,
-                                        DSEmptyState, DSImage, DSInputGroup,
-                                        DSLabel, DSPalette, DSScrollArea,
-                                        DSSectionHeader, DSStatCard, DSTable,
-                                        DSTableBadge, DSTableColumn)
+from mc_designsystem.components import (DSBarChart, DSBarChartItem,
+                                        DSBarChartStyle, DSButton,
+                                        DSButtonState, DSButtonType,
+                                        DSButtonWidth, DSCellKind, DSContainer,
+                                        DSDateInput, DSEmptyState, DSImage,
+                                        DSInputGroup, DSLabel, DSPalette,
+                                        DSScrollArea, DSSectionHeader,
+                                        DSStatCard, DSTable, DSTableBadge,
+                                        DSTableColumn)
 from mc_designsystem.tokens import LAYOUT, DSIcon, DSLabelStyle, DSStatusType
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
@@ -82,6 +85,14 @@ class DeliveryView(QWidget):
             accent=DSStatusType.INFO.color,
         )
 
+        # Gráfico por transportadora
+        self._section_carriers = DSSectionHeader(strings.DELIVERIES_SECTION_CARRIERS)
+        self._chart_panel = DSContainer(shadow=False)
+        self._chart_layout = QVBoxLayout(self._chart_panel)
+        self._chart_layout.setContentsMargins(*[self._chart_panel.padding] * 4)
+        self._chart = DSBarChart(style=DSBarChartStyle.ROUNDED, highlight_max=True)
+        self._chart_layout.addWidget(self._chart)
+
         # Seção de pagamentos pendentes
         self._but_save = DSButton(
             strings.BTN_SALVAR,
@@ -130,6 +141,8 @@ class DeliveryView(QWidget):
         result_layout.setContentsMargins(0, 0, 0, 0)
         result_layout.setSpacing(LAYOUT.space16)
         result_layout.addLayout(stats)
+        result_layout.addWidget(self._section_carriers)
+        result_layout.addWidget(self._chart_panel)
         result_layout.addWidget(self._section)
         result_layout.addWidget(self._table)
         result_layout.addWidget(self._no_pendent)
@@ -171,6 +184,14 @@ class DeliveryView(QWidget):
         self._result.setVisible(visible)
         self._empty_state.setVisible(not visible)
 
+    def _set_chart(self, data: DeliverySummaryModel) -> None:
+        self._chart.set_items(
+            [DSBarChartItem(r.label, r.value, r.text) for r in data.carrier_rows]
+        )
+        has_carriers = bool(data.carrier_rows)
+        self._section_carriers.setVisible(has_carriers)
+        self._chart_panel.setVisible(has_carriers)
+
     ## MARK: - Public
 
     def get_date(self) -> str:
@@ -185,6 +206,7 @@ class DeliveryView(QWidget):
         self._stat_pendent.set_value(str(stats.pendent), strings.DELIVERIES_STAT_PENDENT_SUB)
         self._stat_carriers.set_value(str(stats.carriers), strings.DELIVERIES_STAT_CARRIERS_SUB)
 
+        self._set_chart(data)
         self._table.set_rows([
             (
                 row.number,
