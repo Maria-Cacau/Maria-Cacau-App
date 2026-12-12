@@ -1,5 +1,6 @@
 """View da feature Summary: resumo de produtos por período."""
 
+from dataclasses import replace
 from datetime import date, timedelta
 
 from mc_designsystem.components import (DSBadge, DSButton, DSButtonState,
@@ -25,6 +26,7 @@ from ..domain.models import (DayModel, OrderModel, ProductRowModel,
 
 _DATE_FORMAT = "%d/%m/%Y"
 _CONTENT_NAME = "summaryContent"
+_GROUP_HEADER_NAME = "summaryGroupHeader"
 _QUANTITY_WIDTH = 96
 _TAB_PERIOD = "period"
 _TAB_DAY = "day"
@@ -231,7 +233,7 @@ class SummaryView(QWidget):
             self._pages.widget(i).setSizePolicy(QSizePolicy.Policy.Preferred, vertical)
         self._pages.setCurrentIndex(index)
 
-    def _fill_groups(self, layout: QVBoxLayout, groups: list[DSTable]) -> None:
+    def _fill_groups(self, layout: QVBoxLayout, groups: list[QWidget]) -> None:
         while layout.count():
             widget = layout.takeAt(0).widget()
             if widget:
@@ -258,10 +260,17 @@ class SummaryView(QWidget):
         self._table.set_rows([(p.name, p.total_label) for p in data.products])
         self._table.footer_row = (strings.PRODUCTS_TOTAL_LABEL, stats.total_items_label)
 
-        self._fill_groups(self._days_layout, [_make_day_group(day) for day in data.days])
+        self._fill_groups(self._days_layout, [_make_day_group(day, self._palette) for day in data.days])
         self._fill_groups(
             self._orders_layout,
-            [_make_order_group(order) for day in data.days for order in day.orders],
+            [
+                group
+                for day in data.days
+                for group in (
+                    _make_day_band(day, self._palette),
+                    *(_make_order_group(order, self._palette) for order in day.orders),
+                )
+            ],
         )
         self._reset_tab()
 
@@ -319,8 +328,15 @@ def _make_group_table(products: list[ProductRowModel], show_header: bool) -> DST
     return table
 
 
-def _make_group_header(*widgets: QWidget, trailing: QWidget | None = None) -> QWidget:
+def _make_group_header(
+    palette: DSPalette, *widgets: QWidget, trailing: QWidget | None = None
+) -> QWidget:
     header = QWidget()
+    header.setObjectName(_GROUP_HEADER_NAME)
+    header.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+    header.setStyleSheet(
+        f"#{_GROUP_HEADER_NAME} {{ background: {qss_color(palette.surface_subtle)}; }}"
+    )
     layout = QHBoxLayout(header)
     layout.setContentsMargins(LAYOUT.space16, LAYOUT.space8, LAYOUT.space16, LAYOUT.space8)
     layout.setSpacing(LAYOUT.space12)
@@ -332,20 +348,35 @@ def _make_group_header(*widgets: QWidget, trailing: QWidget | None = None) -> QW
     return header
 
 
-def _make_day_group(day: DayModel) -> DSTable:
+def _make_day_group(day: DayModel, palette: DSPalette) -> DSTable:
     table = _make_group_table(day.products, show_header=True)
     table.custom_header = _make_group_header(
+        palette,
         DSLabel(day.date, DSLabelStyle.mono_bold),
-        DSLabel(day.orders_label, DSLabelStyle.body_muted),
+        DSLabel(day.summary_label, DSLabelStyle.body_muted),
     )
     return table
 
 
-def _make_order_group(order: OrderModel) -> DSTable:
+def _make_day_band(day: DayModel, palette: DSPalette) -> QWidget:
+    band = _make_group_header(
+        palette,
+        DSLabel(day.date, DSLabelStyle.mono_bold),
+        DSLabel(day.orders_label, DSLabelStyle.body_muted),
+    )
+    band.setStyleSheet(
+        f"#{_GROUP_HEADER_NAME} {{ background: {qss_color(palette.surface_subtle)};"
+        f" border: 1px solid {qss_color(palette.border_subtle)}; border-radius: {LAYOUT.radius8}px; }}"
+    )
+    return band
+
+
+def _make_order_group(order: OrderModel, palette: DSPalette) -> DSTable:
     table = _make_group_table(order.products, show_header=False)
     table.custom_header = _make_group_header(
-        DSLabel(order.number, DSLabelStyle.mono_bold),
-        DSBadge(order.delivery_type, dot=False),
+        palette,
+        DSLabel(order.number_label, DSLabelStyle.mono_bold),
+        DSBadge(order.delivery_type, dot=False, palette=replace(palette, tint=palette.canvas)),
         trailing=DSLabel(order.phone, DSLabelStyle.mono_muted),
     )
     return table

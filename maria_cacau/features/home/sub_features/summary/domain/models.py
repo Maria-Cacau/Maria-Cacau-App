@@ -30,6 +30,11 @@ class OrderModel:
     delivery_date: str
     products: list[ProductRowModel] = field(default_factory=list)
 
+    @property
+    def number_label(self) -> str:
+        """Número do pedido para exibição: "#26766"."""
+        return strings.PRODUCTS_ORDER_NUMBER.format(number=self.number)
+
 
 @dataclass
 class DayModel:
@@ -41,6 +46,12 @@ class DayModel:
     def orders_label(self) -> str:
         """Contagem de pedidos do dia: "3 pedido(s)"."""
         return strings.PRODUCTS_ORDERS_COUNT.format(count=len(self.orders))
+
+    @property
+    def summary_label(self) -> str:
+        """Pedidos e itens do dia: "3 pedido(s) · 120 itens"."""
+        items = format_int(sum(p.quantity for p in self.products))
+        return strings.PRODUCTS_DAY_SUMMARY.format(orders=self.orders_label, items=items)
 
 
 @dataclass(frozen=True)
