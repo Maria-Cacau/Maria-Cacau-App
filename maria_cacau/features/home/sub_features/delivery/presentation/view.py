@@ -90,7 +90,8 @@ class DeliveryView(QWidget):
         self._chart_panel = DSContainer(shadow=False)
         self._chart_layout = QVBoxLayout(self._chart_panel)
         self._chart_layout.setContentsMargins(*[self._chart_panel.padding] * 4)
-        self._chart = None
+        self._chart = DSBarChart(style=DSBarChartStyle.ROUNDED, highlight_max=True)
+        self._chart_layout.addWidget(self._chart)
 
         # Seção de pagamentos pendentes
         self._but_save = DSButton(
@@ -184,16 +185,9 @@ class DeliveryView(QWidget):
         self._empty_state.setVisible(not visible)
 
     def _set_chart(self, data: DeliverySummaryModel) -> None:
-        if self._chart:
-            self._chart_layout.removeWidget(self._chart)
-            self._chart.hide()
-            self._chart.deleteLater()
-        self._chart = DSBarChart(
-            [DSBarChartItem(r.label, r.value, r.text) for r in data.carrier_rows],
-            style=DSBarChartStyle.ROUNDED,
-            highlight_max=True,
+        self._chart.set_items(
+            [DSBarChartItem(r.label, r.value, r.text) for r in data.carrier_rows]
         )
-        self._chart_layout.addWidget(self._chart)
         has_carriers = bool(data.carrier_rows)
         self._section_carriers.setVisible(has_carriers)
         self._chart_panel.setVisible(has_carriers)

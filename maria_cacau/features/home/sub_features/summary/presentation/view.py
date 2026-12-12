@@ -144,7 +144,10 @@ class SummaryView(QWidget):
         self._chart_panel = DSContainer(shadow=False)
         self._chart_layout = QVBoxLayout(self._chart_panel)
         self._chart_layout.setContentsMargins(*[self._chart_panel.padding] * 4)
-        self._chart = None
+        self._chart = DSBarChart(
+            color=_CHART_COLOR, style=DSBarChartStyle.SQUARE, height_mode=DSSizeMode.FIT
+        )
+        self._chart_layout.addWidget(self._chart)
 
         # Páginas por dia e por pedido
         self._days_layout = _make_groups_layout()
@@ -230,17 +233,9 @@ class SummaryView(QWidget):
         self._pages.setCurrentIndex(index)
 
     def _set_chart(self, data: ProductsSummaryModel) -> None:
-        if self._chart:
-            self._chart_layout.removeWidget(self._chart)
-            self._chart.hide()
-            self._chart.deleteLater()
-        self._chart = DSBarChart(
-            [DSBarChartItem(p.name, p.quantity, p.total_label) for p in data.chart_products],
-            color=_CHART_COLOR,
-            style=DSBarChartStyle.SQUARE,
-            height_mode=DSSizeMode.FIT,
+        self._chart.set_items(
+            [DSBarChartItem(p.name, p.quantity, p.total_label) for p in data.chart_products]
         )
-        self._chart_layout.addWidget(self._chart)
         self._chart_panel.setVisible(bool(data.products))
 
     def _fill_groups(self, layout: QVBoxLayout, groups: list[QWidget]) -> None:
