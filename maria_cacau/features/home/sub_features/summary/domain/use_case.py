@@ -24,8 +24,7 @@ class SummaryUseCase:
         global_totals: dict[str, int] = defaultdict(int)
         days: list[DaySummary] = []
 
-        for date in by_day:
-            day_orders = by_day[date]
+        for date, day_orders in by_day.items():
             day_totals: dict[str, int] = defaultdict(int)
 
             for order in day_orders:

@@ -13,6 +13,7 @@ _DATE_FMT = '%Y-%m-%d %H:%M:%S'
 class AppEvent(Enum):
     APP_START = 'APP_START'
     APP_CLOSE = 'APP_CLOSE'
+    ERROR     = 'ERROR'
 
 
 class _Observability:

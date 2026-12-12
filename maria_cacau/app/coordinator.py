@@ -39,8 +39,8 @@ class AppCoordinator:
         observability.log(AppEvent.APP_START)
         try:
             AppInitUseCase().initialize()
-        except Exception:
-            pass
+        except Exception as e:  # noqa: BLE001 - falha de init nunca derruba o app: a UI segue com o estado padrão.
+            observability.log(AppEvent.ERROR, msg=str(e), where='AppInitUseCase.initialize')
         bus.app_init_finished.emit()
 
     def _on_quit(self) -> None:

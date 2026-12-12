@@ -24,7 +24,7 @@ class CacheStorage(StorageHandler[Any]):
             return None
         try:
             return json.loads(p.read_text(encoding='utf-8'))
-        except Exception:
+        except (OSError, ValueError):
             return None
 
     def delete(self, key: str) -> bool:

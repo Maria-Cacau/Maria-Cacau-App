@@ -12,7 +12,7 @@ from .view import DeliveryView
 from .viewmodel import DeliveryViewModel
 
 
-class DeliveryController():
+class DeliveryController:
     def __init__(self) -> None:
         self.view = DeliveryView()
         self.viewmodel = DeliveryViewModel()
