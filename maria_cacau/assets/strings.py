@@ -110,13 +110,13 @@ SB_PLANILHA        = "Credenciais: configuradas     Planilha selecionada: {nome}
 SB_CARREGANDO      = "Realizando consulta..."
 SB_SUCESSO         = "Consulta realizada"
 
-# ── Shell ─────────────────────────────────────────────────────────────────────
+# ── Home ──────────────────────────────────────────────────────────────────────
 
-SHELL_PROFILE_TITLE    = "Maria Cacau"
-SHELL_PROFILE_SUBTITLE = "Consultas"
-SHELL_PROFILE_INITIALS = "MC"
-SHELL_GROUP_QUERIES    = "Consultas"
-SHELL_NAV_PRODUCTS     = "Produtos"
-SHELL_NAV_DELIVERIES   = "Entregas"
-SHELL_PLACEHOLDER_ONE  = "Tela 1"
-SHELL_PLACEHOLDER_TWO  = "Tela 2"
+HOME_PROFILE_TITLE    = "Maria Cacau"
+HOME_PROFILE_SUBTITLE = "Consultas"
+HOME_PROFILE_INITIALS = "MC"
+HOME_GROUP_QUERIES    = "Consultas"
+HOME_NAV_PRODUCTS     = "Produtos"
+HOME_NAV_DELIVERIES   = "Entregas"
+HOME_PLACEHOLDER_ONE  = "Tela 1"
+HOME_PLACEHOLDER_TWO  = "Tela 2"
