@@ -1,32 +1,34 @@
 from mc_designsystem.components import (DSAvatarProfile, DSImage, DSNavGroup,
                                         DSNavItem, DSSidebar)
-from mc_designsystem.tokens import DSIcon
 from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QStackedWidget, QVBoxLayout, QWidget
 
 from maria_cacau.assets import strings
 
-from .models import HomeFeaturesModel, HomeScreen
+from .models import HomeFeaturesModel, HomeScreenModel, SidebarItem
 
 
 class HomeView(QWidget):
-    screen_selected = pyqtSignal(HomeScreen)
+    item_selected = pyqtSignal(SidebarItem)
 
     def __init__(self) -> None:
         super().__init__()
-        self._pages: dict[HomeScreen, QWidget] = {}
-        self._stack   = QStackedWidget()
-        self._sidebar = self._make_sidebar()
-        self._sidebar.item_selected.connect(self.screen_selected.emit)
+        self._pages: dict[SidebarItem, QWidget] = {}
+        self._stack = QStackedWidget()
 
     def setup_layout(self, features: HomeFeaturesModel) -> None:
-        self._add_screen(HomeScreen.PRODUCTS,   features.products)
-        self._add_screen(HomeScreen.DELIVERIES, features.deliveries)
+        sidebar = self._make_sidebar(features.screens)
+        sidebar.item_selected.connect(self.item_selected.emit)
+        self._sidebar = sidebar
+
+        for screen in features.screens:
+            self._pages[screen.item] = screen.widget
+            self._stack.addWidget(screen.widget)
 
         body = QHBoxLayout()
         body.setContentsMargins(0, 0, 0, 0)
         body.setSpacing(0)
-        body.addWidget(self._sidebar)
+        body.addWidget(sidebar)
         body.addWidget(self._stack, stretch=1)
 
         main_layout = QVBoxLayout(self)
@@ -35,22 +37,15 @@ class HomeView(QWidget):
         main_layout.addLayout(body, stretch=1)
         main_layout.addWidget(features.status_bar)
 
-    def show_screen(self, screen: HomeScreen) -> None:
-        self._sidebar.set_current(screen)
-        self._stack.setCurrentWidget(self._pages[screen])
+    def show_screen(self, item: SidebarItem) -> None:
+        self._sidebar.set_current(item)
+        self._stack.setCurrentWidget(self._pages[item])
 
-    def _add_screen(self, screen: HomeScreen, widget: QWidget) -> None:
-        self._pages[screen] = widget
-        self._stack.addWidget(widget)
-
-    def _make_sidebar(self) -> DSSidebar:
+    def _make_sidebar(self, screens: list[HomeScreenModel]) -> DSSidebar:
         header = DSAvatarProfile(
             strings.HOME_PROFILE_TITLE,
             strings.HOME_PROFILE_SUBTITLE,
             initials=strings.HOME_PROFILE_INITIALS,
         )
-        group = DSNavGroup(strings.HOME_GROUP_QUERIES, [
-            DSNavItem(HomeScreen.PRODUCTS,   strings.HOME_NAV_PRODUCTS,   DSImage.from_icon(DSIcon.PRODUCTS)),
-            DSNavItem(HomeScreen.DELIVERIES, strings.HOME_NAV_DELIVERIES, DSImage.from_icon(DSIcon.DELIVERY)),
-        ])
-        return DSSidebar(header=header, groups=[group])
+        items = [DSNavItem(s.item, s.title, DSImage.from_icon(s.icon)) for s in screens]
+        return DSSidebar(header=header, groups=[DSNavGroup(strings.HOME_GROUP_QUERIES, items)])
