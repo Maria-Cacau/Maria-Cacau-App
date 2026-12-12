@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 
@@ -12,7 +13,9 @@ class SidebarItem(Enum):
 
 @dataclass(frozen=True)
 class SidebarItemModel:
+    """`make_screen` cria a tela do item; só é chamada na primeira vez que o item é aberto."""
+
     item: SidebarItem
     title: str
     icon: DSIcon
-    screen: QWidget
+    make_screen: Callable[[], QWidget]
