@@ -3,7 +3,7 @@
 from collections import defaultdict
 
 from ..data.repository import SummaryRepository
-from .models import (DaySummary, OrderDetail, ProductRowModel,
+from .models import (DayModel, OrderModel, ProductRowModel,
                      ProductsSummaryModel, SummaryStatsModel)
 
 _DIVIDER = "\n\n" + "-" * 55
@@ -18,14 +18,14 @@ class SummaryUseCase:
         return self._build_summary(orders, start, end)
 
     def _build_summary(
-        self, orders: list[OrderDetail], start: str, end: str
+        self, orders: list[OrderModel], start: str, end: str
     ) -> ProductsSummaryModel:
-        by_day: dict[str, list[OrderDetail]] = defaultdict(list)
+        by_day: dict[str, list[OrderModel]] = defaultdict(list)
         for order in orders:
             by_day[order.delivery_date].append(order)
 
         global_totals: dict[str, int] = defaultdict(int)
-        days: list[DaySummary] = []
+        days: list[DayModel] = []
 
         for date, day_orders in by_day.items():
             day_totals: dict[str, int] = defaultdict(int)
@@ -35,7 +35,7 @@ class SummaryUseCase:
                     day_totals[product.name] += product.quantity
                     global_totals[product.name] += product.quantity
 
-            days.append(DaySummary(
+            days.append(DayModel(
                 date=date,
                 orders=day_orders,
                 products=_to_sorted_counts(day_totals),
@@ -68,7 +68,7 @@ def _build_report(
     end: str,
     total_orders: int,
     products: list[ProductRowModel],
-    days: list[DaySummary],
+    days: list[DayModel],
 ) -> str:
     """Relatório em texto usado no Copiar e no Salvar: o período, os totais de cada dia e os produtos de cada pedido.
 

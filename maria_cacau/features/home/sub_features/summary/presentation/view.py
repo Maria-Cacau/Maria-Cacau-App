@@ -1,27 +1,37 @@
 """View da feature Summary: resumo de produtos por período."""
 
+from dataclasses import replace
 from datetime import date, timedelta
 
-from mc_designsystem.components import (DSButton, DSButtonState, DSButtonType,
-                                        DSButtonWidth, DSCellKind, DSDateInput,
-                                        DSEmptyState, DSImage, DSInputGroup,
-                                        DSLabel, DSPalette, DSSectionHeader,
-                                        DSStatCard, DSTable, DSTableColumn)
+from mc_designsystem.components import (DSBadge, DSButton, DSButtonState,
+                                        DSButtonType, DSButtonWidth, DSCellKind,
+                                        DSDateInput, DSEmptyState, DSImage,
+                                        DSInputGroup, DSLabel, DSOption,
+                                        DSPalette, DSSectionHeader,
+                                        DSStatCard, DSTable, DSTabs,
+                                        DSTableColumn)
 from mc_designsystem.helpers.scrollbar import (ds_scrollbar_setup,
                                                ds_scrollbar_style)
 from mc_designsystem.tokens import (LAYOUT, DSIcon, DSLabelStyle, DSStatusType,
                                     qss_color)
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (QFrame, QHBoxLayout, QScrollArea, QVBoxLayout,
-                             QWidget)
+from PyQt6.QtWidgets import (QFrame, QHBoxLayout, QScrollArea, QSizePolicy,
+                             QStackedWidget, QVBoxLayout, QWidget)
 
 from maria_cacau.assets import strings
 from maria_cacau.design_system_legacy.components import DSDialog
 
-from ..domain.models import ProductsSummaryModel
+from ..domain.models import (DayModel, OrderModel, ProductRowModel,
+                             ProductsSummaryModel)
 
 _DATE_FORMAT = "%d/%m/%Y"
 _CONTENT_NAME = "summaryContent"
+_GROUP_HEADER_NAME = "summaryGroupHeader"
+_QUANTITY_WIDTH = 96
+_TAB_PERIOD = "period"
+_TAB_DAY = "day"
+_TAB_ORDER = "order"
+_TABS = (_TAB_PERIOD, _TAB_DAY, _TAB_ORDER)
 
 
 class SummaryView(QWidget):
@@ -44,8 +54,10 @@ class SummaryView(QWidget):
         self._show_result(False)
 
     def _setup_components(self) -> None:
+        # Diálogo
         self.popup = DSDialog()
 
+        # Input group (filtro)
         week_start, week_end = _current_week()
         self._date_start = DSDateInput(strings.PRODUCTS_DATE_START, week_start)
         self._date_end   = DSDateInput(strings.PRODUCTS_DATE_END, week_end)
@@ -82,11 +94,13 @@ class SummaryView(QWidget):
         )
         self._filters.set_submit_action(self._but_query)
 
+        # Estado vazio
         self._empty_state = DSEmptyState(
             strings.PRODUCTS_EMPTY,
             image=DSImage.from_icon(DSIcon.MONITOR),
         )
 
+        # Stat cards
         self._stat_orders = DSStatCard(
             strings.PRODUCTS_STAT_ORDERS, "0", strings.PRODUCTS_STAT_ORDERS_SUB
         )
@@ -103,9 +117,22 @@ class SummaryView(QWidget):
             accent=DSStatusType.INFO.color,
         )
 
+        # Cabeçalho da seção
         self._section = DSSectionHeader(strings.PRODUCTS_SECTION_ALL)
         self._section.add_action(self._but_copy)
 
+        # Abas do resultado
+        self._tabs = DSTabs(
+            [
+                DSOption(_TAB_PERIOD, strings.PRODUCTS_TAB_PERIOD),
+                DSOption(_TAB_DAY, strings.PRODUCTS_TAB_DAY),
+                DSOption(_TAB_ORDER, strings.PRODUCTS_TAB_ORDER),
+            ],
+            current=_TAB_PERIOD,
+        )
+        self._tabs.current_changed.connect(self._on_tab_changed)
+
+        # Tabela do período
         self._table = DSTable([
             DSTableColumn(strings.PRODUCTS_COLUMN_PRODUCT, stretch=True),
             DSTableColumn(
@@ -115,6 +142,15 @@ class SummaryView(QWidget):
                 width=160,
             ),
         ])
+
+        # Páginas por dia e por pedido
+        self._days_layout = _make_groups_layout()
+        self._orders_layout = _make_groups_layout()
+
+        self._pages = QStackedWidget()
+        self._pages.addWidget(self._table)
+        self._pages.addWidget(_make_groups_page(self._days_layout))
+        self._pages.addWidget(_make_groups_page(self._orders_layout))
 
     def _setup_layout(self) -> None:
         self._result = QWidget()
@@ -128,7 +164,8 @@ class SummaryView(QWidget):
         result_layout.setSpacing(LAYOUT.space16)
         result_layout.addLayout(stats)
         result_layout.addWidget(self._section)
-        result_layout.addWidget(self._table)
+        result_layout.addWidget(self._tabs)
+        result_layout.addWidget(self._pages)
 
         content = QWidget()
         content.setObjectName(_CONTENT_NAME)
@@ -181,6 +218,29 @@ class SummaryView(QWidget):
         self._result.setVisible(visible)
         self._empty_state.setVisible(not visible)
 
+    def _on_tab_changed(self, key: str) -> None:
+        self._show_page(_TABS.index(key))
+
+    def _reset_tab(self) -> None:
+        self._tabs.set_current(_TAB_PERIOD)
+        self._show_page(0)
+
+    def _show_page(self, index: int) -> None:
+        for i in range(self._pages.count()):
+            vertical = QSizePolicy.Policy.Preferred if i == index else QSizePolicy.Policy.Ignored
+            self._pages.widget(i).setSizePolicy(QSizePolicy.Policy.Preferred, vertical)
+        self._pages.setCurrentIndex(index)
+
+    def _fill_groups(self, layout: QVBoxLayout, groups: list[QWidget]) -> None:
+        while layout.count():
+            widget = layout.takeAt(0).widget()
+            if widget:
+                widget.hide()
+                widget.deleteLater()
+        for group in groups:
+            layout.addWidget(group)
+        layout.addStretch(1)
+
     ## MARK: - Public
 
     def get_date_range(self) -> tuple[str, str]:
@@ -191,18 +251,26 @@ class SummaryView(QWidget):
 
     def update_data(self, data: ProductsSummaryModel) -> None:
         stats = data.stats
-        self._stat_orders.set_value(_number(stats.orders), strings.PRODUCTS_STAT_ORDERS_SUB)
-        self._stat_items.set_value(_number(stats.items), strings.PRODUCTS_STAT_ITEMS_SUB)
-        self._stat_unique.set_value(_number(stats.unique_products), strings.PRODUCTS_STAT_UNIQUE_SUB)
+        self._stat_orders.set_value(stats.orders_label, strings.PRODUCTS_STAT_ORDERS_SUB)
+        self._stat_items.set_value(stats.items_label, strings.PRODUCTS_STAT_ITEMS_SUB)
+        self._stat_unique.set_value(stats.unique_products_label, strings.PRODUCTS_STAT_UNIQUE_SUB)
 
-        self._table.set_rows([
-            (p.name, strings.PRODUCTS_QUANTITY.format(quantity=_number(p.quantity)))
-            for p in data.products
-        ])
-        self._table.footer_row = (
-            strings.PRODUCTS_TOTAL_LABEL,
-            strings.PRODUCTS_TOTAL_QUANTITY.format(quantity=_number(stats.items)),
+        self._table.set_rows([(p.name, p.total_label) for p in data.products])
+        self._table.footer_row = (strings.PRODUCTS_TOTAL_LABEL, stats.total_items_label)
+
+        self._fill_groups(self._days_layout, [_make_day_group(day, self._palette) for day in data.days])
+        self._fill_groups(
+            self._orders_layout,
+            [
+                group
+                for day in data.days
+                for group in (
+                    _make_day_band(day, self._palette),
+                    *(_make_order_group(order, self._palette) for order in day.orders),
+                )
+            ],
         )
+        self._reset_tab()
 
         self._show_result(True)
         self._update_buttons_state(True)
@@ -218,6 +286,9 @@ class SummaryView(QWidget):
         week_start, week_end = _current_week()
         self._date_start.set_date(week_start)
         self._date_end.set_date(week_end)
+        self._fill_groups(self._days_layout, [])
+        self._fill_groups(self._orders_layout, [])
+        self._reset_tab()
         self._show_result(False)
         self._update_buttons_state(False)
 
@@ -227,5 +298,83 @@ def _current_week() -> tuple[date, date]:
     return monday, monday + timedelta(days=6)
 
 
-def _number(value: int) -> str:
-    return f"{value:,}".replace(",", ".")
+def _make_groups_layout() -> QVBoxLayout:
+    layout = QVBoxLayout()
+    layout.setContentsMargins(0, 0, 0, 0)
+    layout.setSpacing(LAYOUT.space16)
+    return layout
+
+
+def _make_groups_page(layout: QVBoxLayout) -> QWidget:
+    page = QWidget()
+    page.setLayout(layout)
+    return page
+
+
+def _make_group_table(products: list[ProductRowModel], show_header: bool) -> DSTable:
+    table = DSTable([
+        DSTableColumn(
+            strings.PRODUCTS_COLUMN_QUANTITY,
+            kind=DSCellKind.NUMBER,
+            align=Qt.AlignmentFlag.AlignRight,
+            width=_QUANTITY_WIDTH,
+        ),
+        DSTableColumn(strings.PRODUCTS_COLUMN_PRODUCT, stretch=True),
+    ])
+    table.show_header = show_header
+    table.set_rows([(p.quantity_label, p.name) for p in products])
+    return table
+
+
+def _make_group_header(
+    palette: DSPalette, *widgets: QWidget, trailing: QWidget | None = None
+) -> QWidget:
+    header = QWidget()
+    header.setObjectName(_GROUP_HEADER_NAME)
+    header.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+    header.setStyleSheet(
+        f"#{_GROUP_HEADER_NAME} {{ background: {qss_color(palette.surface_subtle)}; }}"
+    )
+    layout = QHBoxLayout(header)
+    layout.setContentsMargins(LAYOUT.space16, LAYOUT.space8, LAYOUT.space16, LAYOUT.space8)
+    layout.setSpacing(LAYOUT.space12)
+    for widget in widgets:
+        layout.addWidget(widget)
+    layout.addStretch(1)
+    if trailing:
+        layout.addWidget(trailing)
+    return header
+
+
+def _make_day_group(day: DayModel, palette: DSPalette) -> DSTable:
+    table = _make_group_table(day.products, show_header=True)
+    table.custom_header = _make_group_header(
+        palette,
+        DSLabel(day.date, DSLabelStyle.mono_bold),
+        DSLabel(day.summary_label, DSLabelStyle.body_muted),
+    )
+    return table
+
+
+def _make_day_band(day: DayModel, palette: DSPalette) -> QWidget:
+    band = _make_group_header(
+        palette,
+        DSLabel(day.date, DSLabelStyle.mono_bold),
+        DSLabel(day.orders_label, DSLabelStyle.body_muted),
+    )
+    band.setStyleSheet(
+        f"#{_GROUP_HEADER_NAME} {{ background: {qss_color(palette.surface_subtle)};"
+        f" border: 1px solid {qss_color(palette.border_subtle)}; border-radius: {LAYOUT.radius8}px; }}"
+    )
+    return band
+
+
+def _make_order_group(order: OrderModel, palette: DSPalette) -> DSTable:
+    table = _make_group_table(order.products, show_header=False)
+    table.custom_header = _make_group_header(
+        palette,
+        DSLabel(order.number_label, DSLabelStyle.mono_bold),
+        DSBadge(order.delivery_type, dot=False, palette=replace(palette, tint=palette.canvas)),
+        trailing=DSLabel(order.phone, DSLabelStyle.mono_muted),
+    )
+    return table
