@@ -1,10 +1,6 @@
-from mc_designsystem.components import (
-    DSDialog,
-    DSDialogAction,
-    DSDialogActionRole,
-    DSDialogModel,
-    DSTextInput,
-)
+from mc_designsystem.components import (DSDialog, DSDialogAction,
+                                        DSDialogActionRole, DSDialogModel,
+                                        DSTextInput)
 from mc_designsystem.tokens import DSStatusType
 
 from maria_cacau.assets import strings
