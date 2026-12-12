@@ -2,19 +2,28 @@
 
 from datetime import date
 
-from mc_designsystem.components import (DSButton, DSButtonState, DSButtonType,
-                                        DSButtonWidth, DSCellKind, DSDateInput,
-                                        DSEmptyState, DSImage, DSInputGroup,
-                                        DSLabel, DSPalette, DSSectionHeader,
-                                        DSStatCard, DSTable, DSTableBadge,
-                                        DSTableColumn)
-from mc_designsystem.helpers.scrollbar import (ds_scrollbar_setup,
-                                               ds_scrollbar_style)
-from mc_designsystem.tokens import (LAYOUT, DSIcon, DSLabelStyle, DSStatusType,
-                                    qss_color)
+from mc_designsystem.components import (
+    DSButton,
+    DSButtonState,
+    DSButtonType,
+    DSButtonWidth,
+    DSCellKind,
+    DSDateInput,
+    DSEmptyState,
+    DSImage,
+    DSInputGroup,
+    DSLabel,
+    DSPalette,
+    DSScrollArea,
+    DSSectionHeader,
+    DSStatCard,
+    DSTable,
+    DSTableBadge,
+    DSTableColumn,
+)
+from mc_designsystem.tokens import LAYOUT, DSIcon, DSLabelStyle, DSStatusType
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (QFrame, QHBoxLayout, QScrollArea, QVBoxLayout,
-                             QWidget)
+from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from maria_cacau.assets import strings
 from maria_cacau.design_system_legacy.components import DSDialog
@@ -22,7 +31,6 @@ from maria_cacau.design_system_legacy.components import DSDialog
 from ..domain.models import DeliverySummaryModel
 
 _DATE_FORMAT = "%d/%m/%y"
-_CONTENT_NAME = "deliveryContent"
 
 
 class DeliveryView(QWidget):
@@ -144,11 +152,6 @@ class DeliveryView(QWidget):
         result_layout.addWidget(self._no_pendent)
 
         content = QWidget()
-        content.setObjectName(_CONTENT_NAME)
-        content.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        content.setStyleSheet(
-            f"#{_CONTENT_NAME} {{ background: {qss_color(self._palette.canvas)}; }}"
-        )
 
         layout = QVBoxLayout(content)
         layout.setContentsMargins(
@@ -161,16 +164,7 @@ class DeliveryView(QWidget):
         layout.addWidget(self._result)
         layout.addStretch(1)
 
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        ds_scrollbar_setup(scroll)
-        scroll.setStyleSheet(
-            f"QScrollArea {{ background: {qss_color(self._palette.canvas)}; border: none; }}"
-            + ds_scrollbar_style(self._palette)
-        )
-        scroll.setWidget(content)
+        scroll = DSScrollArea(content)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
