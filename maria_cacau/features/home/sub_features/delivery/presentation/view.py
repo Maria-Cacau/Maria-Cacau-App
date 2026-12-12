@@ -1,32 +1,50 @@
-"""View da feature Delivery: resumo diário de entregas e pagamentos pendentes."""
+"""View da feature Delivery: resumo de entregas a partir de uma data e pagamentos pendentes."""
 
-from PyQt6.QtCore import pyqtSignal
-from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
+from datetime import date
+
+from mc_designsystem.components import (
+    DSButton,
+    DSButtonState,
+    DSButtonType,
+    DSButtonWidth,
+    DSCellKind,
+    DSDateInput,
+    DSEmptyState,
+    DSImage,
+    DSInputGroup,
+    DSLabel,
+    DSPalette,
+    DSSectionHeader,
+    DSStatCard,
+    DSTable,
+    DSTableBadge,
+    DSTableColumn,
+)
+from mc_designsystem.helpers.scrollbar import ds_scrollbar_setup, ds_scrollbar_style
+from mc_designsystem.tokens import LAYOUT, DSIcon, DSLabelStyle, DSStatusType, qss_color
+from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtWidgets import QFrame, QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
 
 from maria_cacau.assets import strings
-from maria_cacau.design_system_legacy.components import (DSButton,
-                                                         DSButtonState,
-                                                         DSChart, DSChartType,
-                                                         DSDateInput, DSDialog,
-                                                         DSGroupBox,
-                                                         DSTextView)
+from maria_cacau.design_system_legacy.components import DSDialog
 
-from ..domain.models import DeliveryViewData
+from ..domain.models import DeliverySummaryModel
+
+_DATE_FORMAT = "%d/%m/%y"
+_CAPTION_DATE_LENGTH = 5
+_CONTENT_NAME = "deliveryContent"
 
 
 class DeliveryView(QWidget):
     generate_report = pyqtSignal()
+    clear_report    = pyqtSignal()
     copy_report     = pyqtSignal()
-    copy_graph      = pyqtSignal()
-    download_graph  = pyqtSignal()
+    save_report     = pyqtSignal()
 
     def __init__(self) -> None:
         super().__init__()
+        self._palette = DSPalette()
         self._setup_ui()
-
-    @property
-    def view_title(self) -> str:
-        return "Entregas"
 
     ## MARK: - Life Cycle
 
@@ -34,79 +52,196 @@ class DeliveryView(QWidget):
         self._setup_components()
         self._setup_layout()
         self._update_buttons_state(False)
+        self._show_result(False)
 
     def _setup_components(self) -> None:
-        self.popup    = DSDialog()
-        self.textView = DSTextView()
-        self.textView.setText(strings.TXT_OK_INSTRUCAO_ENTREGAS)
+        self.popup = DSDialog()
 
-        self.chart = DSChart(DSChartType.PIE)
+        self._date = DSDateInput(strings.DELIVERIES_DATE, date.today())
 
-        self.butGenerate = DSButton(strings.BTN_OK)
-        self.butGenerate.clicked.connect(self.generate_report)
+        self._but_query = DSButton(
+            strings.DELIVERIES_QUERY,
+            DSButtonType.PRIMARY,
+            image=DSImage.from_icon(DSIcon.SEARCH),
+        )
+        self._but_query.set_action(self.generate_report.emit)
 
-        self.dateSelector = DSDateInput()
-        self.dateSelector.setFixedHeight(self.butGenerate.sizeHint().height())
+        self._but_clear = DSButton(strings.DELIVERIES_CLEAR, DSButtonType.SECONDARY)
+        self._but_clear.set_action(self.clear_report.emit)
 
-        self.butCopyData = DSButton(strings.BTN_COPIAR)
-        self.butCopyData.clicked.connect(self.textView.copy_to_clipboard)
-        self.butCopyData.clicked.connect(self.copy_report)
+        self._but_save = DSButton(
+            strings.BTN_SALVAR,
+            DSButtonType.SECONDARY,
+            DSButtonWidth.AUTO,
+            image=DSImage.from_icon(DSIcon.SAVE),
+        )
+        self._but_save.set_action(self.save_report.emit)
 
-        self.butCopyGraph = DSButton(strings.BTN_COPIAR)
-        self.butCopyGraph.clicked.connect(self.chart.copy_to_clipboard)
-        self.butCopyGraph.clicked.connect(self.copy_graph)
+        self._but_copy = DSButton(
+            strings.BTN_COPIAR,
+            DSButtonType.SECONDARY,
+            DSButtonWidth.AUTO,
+            image=DSImage.from_icon(DSIcon.COPY),
+        )
+        self._but_copy.set_action(self.copy_report.emit)
 
-        self.butSaveGraph = DSButton(strings.BTN_SALVAR)
-        self.butSaveGraph.clicked.connect(self.chart.save_to_file)
-        self.butSaveGraph.clicked.connect(self.download_graph)
+        self._filters = DSInputGroup(
+            inputs=[self._date],
+            actions=[self._but_query, self._but_clear],
+        )
+        self._filters.set_submit_action(self._but_query)
+
+        self._empty_state = DSEmptyState(
+            strings.DELIVERIES_EMPTY_TITLE,
+            strings.DELIVERIES_EMPTY_MESSAGE,
+            image=DSImage.from_icon(DSIcon.SEARCH),
+        )
+
+        self._stat_total = DSStatCard(
+            strings.DELIVERIES_STAT_TOTAL, "0", strings.DELIVERIES_STAT_TOTAL_SUB
+        )
+        self._stat_pendent = DSStatCard(
+            strings.DELIVERIES_STAT_PENDENT,
+            "0",
+            strings.DELIVERIES_STAT_PENDENT_SUB,
+            accent=DSStatusType.WARNING.color,
+        )
+        self._stat_carriers = DSStatCard(
+            strings.DELIVERIES_STAT_CARRIERS,
+            "0",
+            strings.DELIVERIES_STAT_CARRIERS_SUB,
+            accent=DSStatusType.INFO.color,
+        )
+
+        self._section = DSSectionHeader(strings.DELIVERIES_SECTION_PENDENT)
+        self._section.add_action(self._but_copy)
+        self._section.add_action(self._but_save)
+
+        self._table = DSTable([
+            DSTableColumn(strings.DELIVERIES_COLUMN_NUMBER, kind=DSCellKind.MONO, width=140),
+            DSTableColumn(strings.DELIVERIES_COLUMN_NAME, stretch=True),
+            DSTableColumn(strings.DELIVERIES_COLUMN_CARRIER, kind=DSCellKind.BADGE, width=180),
+            DSTableColumn(strings.DELIVERIES_COLUMN_PHONE, kind=DSCellKind.MONO, width=160),
+            DSTableColumn(
+                strings.DELIVERIES_COLUMN_AMOUNT,
+                kind=DSCellKind.NUMBER,
+                align=Qt.AlignmentFlag.AlignRight,
+                width=160,
+            ),
+        ])
+
+        self._no_pendent = DSLabel(strings.DELIVERIES_NO_PENDENT, DSLabelStyle.body_muted)
 
     def _setup_layout(self) -> None:
-        self.root = DSGroupBox(self.view_title)
-        mainLayout = QVBoxLayout(self.root)
+        self._result = QWidget()
+        stats = QHBoxLayout()
+        stats.setSpacing(LAYOUT.space16)
+        for card in (self._stat_total, self._stat_pendent, self._stat_carriers):
+            stats.addWidget(card)
 
-        mainLayout.addWidget(self.textView, stretch=3)
+        result_layout = QVBoxLayout(self._result)
+        result_layout.setContentsMargins(0, 0, 0, 0)
+        result_layout.setSpacing(LAYOUT.space16)
+        result_layout.addLayout(stats)
+        result_layout.addWidget(self._section)
+        result_layout.addWidget(self._table)
+        result_layout.addWidget(self._no_pendent)
 
-        btnLayout = QHBoxLayout()
-        btnLayout.addWidget(self.dateSelector)
-        btnLayout.addWidget(self.butGenerate)
-        btnLayout.addStretch()
-        btnLayout.addWidget(self.butCopyData)
-        mainLayout.addLayout(btnLayout)
+        content = QWidget()
+        content.setObjectName(_CONTENT_NAME)
+        content.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        content.setStyleSheet(
+            f"#{_CONTENT_NAME} {{ background: {qss_color(self._palette.canvas)}; }}"
+        )
 
-        mainLayout.addWidget(self.chart, stretch=2)
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(
+            LAYOUT.space32, LAYOUT.space24, LAYOUT.space32, LAYOUT.space24
+        )
+        layout.setSpacing(LAYOUT.space20)
+        layout.addLayout(self._make_header())
+        layout.addWidget(self._filters)
+        layout.addWidget(self._empty_state)
+        layout.addWidget(self._result)
+        layout.addStretch(1)
 
-        btnGraphLayout = QHBoxLayout()
-        btnGraphLayout.addStretch()
-        btnGraphLayout.addWidget(self.butCopyGraph)
-        btnGraphLayout.addWidget(self.butSaveGraph)
-        mainLayout.addLayout(btnGraphLayout)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        ds_scrollbar_setup(scroll)
+        scroll.setStyleSheet(
+            f"QScrollArea {{ background: {qss_color(self._palette.canvas)}; border: none; }}"
+            + ds_scrollbar_style(self._palette)
+        )
+        scroll.setWidget(content)
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.addWidget(scroll)
+
+    def _make_header(self) -> QVBoxLayout:
+        header = QVBoxLayout()
+        header.setSpacing(LAYOUT.space4)
+        header.addWidget(DSLabel(strings.DELIVERIES_TITLE, DSLabelStyle.title))
+        header.addWidget(DSLabel(strings.DELIVERIES_SUBTITLE, DSLabelStyle.body_muted))
+        return header
 
     ## MARK: - Private
 
     def _update_buttons_state(self, enabled: bool) -> None:
-        self.butCopyData.setEnabled(enabled)
-        self.butCopyGraph.setEnabled(enabled)
-        self.butSaveGraph.setEnabled(enabled)
+        state = DSButtonState.DEFAULT if enabled else DSButtonState.DISABLED
+        self._but_copy.update_state(state)
+        self._but_save.update_state(state)
+
+    def _show_result(self, visible: bool) -> None:
+        self._result.setVisible(visible)
+        self._empty_state.setVisible(not visible)
 
     ## MARK: - Public
 
     def get_date(self) -> str:
-        return self.dateSelector.date().toString('dd/MM/yy')
+        return self._date.date.strftime(_DATE_FORMAT)
 
-    def update_data(self, data: DeliveryViewData) -> None:
-        self.textView.setText(data.report)
-        self.chart.update_data(data.chart_data, title=self.view_title)
+    def update_data(self, data: DeliverySummaryModel) -> None:
+        stats = data.stats
+        self._stat_total.set_value(
+            str(stats.total),
+            strings.DELIVERIES_STAT_TOTAL_SUB.format(date=data.date[:_CAPTION_DATE_LENGTH]),
+        )
+        self._stat_pendent.set_value(str(stats.pendent), strings.DELIVERIES_STAT_PENDENT_SUB)
+        self._stat_carriers.set_value(str(stats.carriers), strings.DELIVERIES_STAT_CARRIERS_SUB)
+
+        self._table.set_rows([
+            (
+                o.number,
+                o.name,
+                DSTableBadge(o.delivery_type),
+                o.phone,
+                _currency(o.amount_pendent),
+            )
+            for o in data.pendent_orders
+        ])
+        has_pendent = bool(data.pendent_orders)
+        self._table.setVisible(has_pendent)
+        self._no_pendent.setVisible(not has_pendent)
+
+        self._show_result(True)
         self._update_buttons_state(True)
         self.activate_button_state()
 
     def activate_button_state(self) -> None:
-        self.butGenerate.update_state(DSButtonState.DEFAULT)
-
-    def clear_content(self) -> None:
-        self.textView.setText(strings.TXT_OK_INSTRUCAO_ENTREGAS)
-        self.chart.clear()
-        self._update_buttons_state(False)
+        self._but_query.update_state(DSButtonState.DEFAULT)
 
     def prepare_to_fetch(self) -> None:
-        self.clear_content()
-        self.butGenerate.update_state(DSButtonState.LOADING)
+        self._but_query.update_state(DSButtonState.LOADING)
+
+    def clear_content(self) -> None:
+        self._date.set_date(date.today())
+        self._show_result(False)
+        self._update_buttons_state(False)
+
+
+def _currency(value: float) -> str:
+    formatted = f"{value:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    return strings.DELIVERIES_CURRENCY.format(value=formatted)
