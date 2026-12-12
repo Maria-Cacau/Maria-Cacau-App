@@ -13,7 +13,6 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from maria_cacau.assets import strings
-from maria_cacau.design_system_legacy.components import DSDialog
 
 from ..domain.models import DeliverySummaryModel
 
@@ -40,9 +39,6 @@ class DeliveryView(QWidget):
         self._show_result(False)
 
     def _setup_components(self) -> None:
-        # Diálogo
-        self.popup = DSDialog()
-
         # Input group (filtro)
         self._date = DSDateInput(strings.DELIVERIES_DATE, date.today())
 

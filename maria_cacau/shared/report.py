@@ -3,6 +3,7 @@
 from enum import Enum
 from typing import Protocol
 
+from mc_designsystem.components import DSDialog
 from PyQt6.QtWidgets import QApplication, QWidget
 
 from maria_cacau.assets import strings
@@ -15,13 +16,7 @@ class _ReportResult(Protocol):
     report: str
 
 
-class _ReportPopup(Protocol):
-    def show(self, content) -> None: ...
-
-
 class _ReportView(Protocol):
-    popup: _ReportPopup
-
     def clear_content(self) -> None: ...
 
     def activate_button_state(self) -> None: ...
@@ -60,11 +55,11 @@ class ReportControllerMixin:
                 self._summary.report,
             )
         except OSError as e:
-            self.view.popup.show(unexpected_error(e).to_popup())
+            DSDialog.message(self.view, unexpected_error(e).to_popup())
             return
         if saved:
             observability.log(self._save_event)
 
     def handle_error(self, error: ErrorModel) -> None:
-        self.view.popup.show(error.to_popup())
+        DSDialog.message(self.view, error.to_popup())
         self.view.activate_button_state()

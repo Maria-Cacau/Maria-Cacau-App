@@ -16,7 +16,6 @@ from PyQt6.QtWidgets import (QHBoxLayout, QSizePolicy, QStackedWidget,
                              QVBoxLayout, QWidget)
 
 from maria_cacau.assets import strings
-from maria_cacau.design_system_legacy.components import DSDialog
 
 from ..domain.models import (DayModel, OrderModel, ProductRowModel,
                              ProductsSummaryModel)
@@ -50,9 +49,6 @@ class SummaryView(QWidget):
         self._show_result(False)
 
     def _setup_components(self) -> None:
-        # Diálogo
-        self.popup = DSDialog()
-
         # Input group (filtro)
         week_start, week_end = _current_week()
         self._date_start = DSDateInput(strings.PRODUCTS_DATE_START, week_start)

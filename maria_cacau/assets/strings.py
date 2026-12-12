@@ -23,6 +23,7 @@ BTN_DOWNLOAD     = "Download"
 BTN_SALVAR       = "Salvar"
 BTN_BUSCAR       = "Buscar"
 BTN_FECHAR       = "Fechar"
+BTN_CANCELAR     = "Cancelar"
 BTN_ENVIAR_META  = "Enviar para a Meta"
 
 # ── Estados das áreas de texto ────────────────────────────────────────────────
@@ -64,7 +65,12 @@ DLG_PLANILHA_EXISTENTE_MSG     = 'Esta planilha já está salva com o nome "{nom
 DLG_REMOVER_PLANILHA_TITULO    = "Remover planilha"
 DLG_REMOVER_PLANILHA_MSG       = 'Deseja remover a planilha "{nome}"? Esta ação não pode ser desfeita.'
 DLG_RENOMEAR_TITULO            = "Renomear planilha"
+DLG_RENOMEAR_DESC              = "Escolha como a planilha aparece no app."
 DLG_RENOMEAR_MSG               = "Novo nome:"
+DLG_RENOMEAR_VAZIO             = "Informe um nome para a planilha"
+DLG_ACAO_LIMPAR                = "Limpar"
+DLG_ACAO_REMOVER               = "Remover"
+DLG_ACAO_RENOMEAR              = "Renomear"
 
 DLG_CPF_TITULO                 = "Validador de CPF"
 DLG_CPF_LBL_CPF               = "CPF:"
