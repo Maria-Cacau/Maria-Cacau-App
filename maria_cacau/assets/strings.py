@@ -16,15 +16,11 @@ BTN_BUSCAR       = "Buscar"
 BTN_FECHAR       = "Fechar"
 BTN_ENVIAR_META  = "Enviar para a Meta"
 
-CHART_TYPE_BAR = "Barras"
-CHART_TYPE_PIE = "Pizza"
-
 # ── Estados das áreas de texto ────────────────────────────────────────────────
 
 TXT_SEM_PLANILHA         = "Nenhuma planilha foi selecionada."
 TXT_ATIVAR_INSTRUCAO     = 'Pressiona "ativar" para desbloquear essa área.'
 TXT_OK_INSTRUCAO_ENTREGAS = 'Selecione uma data e pressione "OK" para gerar o resumo.'
-TXT_OK_INSTRUCAO_PRODUTOS = 'Selecione o intervalo de datas e pressione "OK" para gerar o resumo dos produtos.'
 
 # ── Menus ─────────────────────────────────────────────────────────────────────
 
@@ -91,7 +87,6 @@ DLG_CONECTAR_PLACEHOLDER_NOME  = "Ex: Maria Cacau"
 
 LBL_CPF_INSTRUCAO  = "INSIRA O CPF NO CAMPO ACIMA"
 LBL_EM_BREVE       = "Em breve..."
-LBL_PERIODO       = "Período:"
 LBL_NAO_INFORMADO = "não informado"
 
 LBL_META_INSTRUCAO  = "Digite o número do pedido e clique em Buscar."
@@ -121,5 +116,29 @@ SIDEBAR_NAV_DELIVERIES   = "Entregas"
 
 # ── Home ──────────────────────────────────────────────────────────────────────
 
-HOME_PLACEHOLDER_ONE = "Tela 1"
 HOME_PLACEHOLDER_TWO = "Tela 2"
+
+# ── Produtos ──────────────────────────────────────────────────────────────────
+
+PRODUCTS_TITLE            = "Resumo de Produtos"
+PRODUCTS_SUBTITLE         = "Itens a expedir no período — visão consolidada, por dia e por pedido"
+PRODUCTS_DATE_START       = "Data inicial"
+PRODUCTS_DATE_END         = "Data final"
+PRODUCTS_QUERY            = "Consultar"
+PRODUCTS_CLEAR            = "Limpar"
+PRODUCTS_EMPTY            = "Selecione um intervalo de datas e clique em <b>Consultar</b>"
+PRODUCTS_STAT_ORDERS      = "Pedidos"
+PRODUCTS_STAT_ORDERS_SUB  = "no período"
+PRODUCTS_STAT_ITEMS       = "Itens a expedir"
+PRODUCTS_STAT_ITEMS_SUB   = "unidades / kits"
+PRODUCTS_STAT_UNIQUE      = "SKUs únicos"
+PRODUCTS_STAT_UNIQUE_SUB  = "produtos diferentes"
+PRODUCTS_SECTION_ALL      = "Todos os produtos do período"
+PRODUCTS_COLUMN_PRODUCT   = "Produto"
+PRODUCTS_COLUMN_TOTAL     = "Total"
+PRODUCTS_QUANTITY         = "{quantity} un"
+PRODUCTS_TOTAL_LABEL      = "Total geral"
+PRODUCTS_TOTAL_QUANTITY   = "{quantity} un/kits"
+PRODUCTS_SAVE_TITLE       = "Salvar resumo"
+PRODUCTS_SAVE_FILTER      = "Texto (*.txt)"
+PRODUCTS_SAVE_FILENAME    = "resumo-produtos_{start}_{end}.txt"

@@ -19,3 +19,8 @@ class PlaceholderScreen(QWidget):
 
         layout = QVBoxLayout(self)
         layout.addWidget(DSLabel(text, DSLabelStyle.body), alignment=Qt.AlignmentFlag.AlignCenter)
+
+
+class PlaceholderController:
+    def __init__(self, text: str) -> None:
+        self.view = PlaceholderScreen(text)
