@@ -8,7 +8,7 @@ from mc_designsystem.components import (DSBadge, DSButton, DSButtonState,
                                         DSDateInput, DSEmptyState, DSImage,
                                         DSInputGroup, DSLabel, DSOption,
                                         DSPalette, DSSectionHeader,
-                                        DSSegmented, DSStatCard, DSTable,
+                                        DSStatCard, DSTable, DSTabs,
                                         DSTableColumn)
 from mc_designsystem.helpers.scrollbar import (ds_scrollbar_setup,
                                                ds_scrollbar_style)
@@ -122,16 +122,15 @@ class SummaryView(QWidget):
         self._section.add_action(self._but_copy)
 
         # Abas do resultado
-        self._segmented = DSSegmented(
+        self._tabs = DSTabs(
             [
                 DSOption(_TAB_PERIOD, strings.PRODUCTS_TAB_PERIOD),
                 DSOption(_TAB_DAY, strings.PRODUCTS_TAB_DAY),
                 DSOption(_TAB_ORDER, strings.PRODUCTS_TAB_ORDER),
             ],
-            selected=_TAB_PERIOD,
-            allow_empty=False,
+            current=_TAB_PERIOD,
         )
-        self._segmented.selection_changed.connect(self._on_tab_changed)
+        self._tabs.current_changed.connect(self._on_tab_changed)
 
         # Tabela do período
         self._table = DSTable([
@@ -165,7 +164,7 @@ class SummaryView(QWidget):
         result_layout.setSpacing(LAYOUT.space16)
         result_layout.addLayout(stats)
         result_layout.addWidget(self._section)
-        result_layout.addWidget(self._segmented)
+        result_layout.addWidget(self._tabs)
         result_layout.addWidget(self._pages)
 
         content = QWidget()
@@ -219,12 +218,11 @@ class SummaryView(QWidget):
         self._result.setVisible(visible)
         self._empty_state.setVisible(not visible)
 
-    def _on_tab_changed(self, options: tuple) -> None:
-        if options:
-            self._show_page(_TABS.index(options[0].key))
+    def _on_tab_changed(self, key: str) -> None:
+        self._show_page(_TABS.index(key))
 
     def _reset_tab(self) -> None:
-        self._segmented.set_selected([_TAB_PERIOD])
+        self._tabs.set_current(_TAB_PERIOD)
         self._show_page(0)
 
     def _show_page(self, index: int) -> None:
