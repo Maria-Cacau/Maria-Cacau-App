@@ -2,6 +2,10 @@ from maria_cacau import __app_name__
 
 APP_TITLE = __app_name__
 
+# ── Formatos ──────────────────────────────────────────────────────────────────
+
+CURRENCY_BRL = "R$ {value}"
+
 # ── Botões ────────────────────────────────────────────────────────────────────
 
 BTN_LER_PLANILHA = "Ler planilha"
@@ -159,7 +163,6 @@ DELIVERIES_COLUMN_NAME      = "Nome"
 DELIVERIES_COLUMN_CARRIER   = "Transportadora"
 DELIVERIES_COLUMN_PHONE     = "Contato"
 DELIVERIES_COLUMN_AMOUNT    = "Valor pendente"
-DELIVERIES_CURRENCY         = "R$ {value}"
 DELIVERIES_NO_PENDENT       = "Sem nenhuma pendência"
 DELIVERIES_SAVE_TITLE       = "Salvar resumo"
 DELIVERIES_SAVE_FILTER      = "Texto (*.txt)"

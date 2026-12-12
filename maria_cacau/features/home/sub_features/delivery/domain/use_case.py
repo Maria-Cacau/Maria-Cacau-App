@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
-from maria_cacau.assets import strings
+from maria_cacau.core.helpers import format_brl
 
 from ..data import OrdersRepository
 from .models import (
@@ -54,13 +54,8 @@ def _table_row(order: PendentRowModel) -> PendentTableRowModel:
         name=order.name,
         carrier=order.delivery_type,
         phone=order.phone,
-        amount=_currency(order.amount_pendent),
+        amount=format_brl(order.amount_pendent),
     )
-
-
-def _currency(value: float) -> str:
-    formatted = f"{value:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
-    return strings.DELIVERIES_CURRENCY.format(value=formatted)
 
 
 def _build_report(model: DeliveryModel, date: str) -> str:
