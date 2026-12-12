@@ -2,16 +2,20 @@
 
 from datetime import date, timedelta
 
-from mc_designsystem.components import (DSBadge, DSButton, DSButtonState,
-                                        DSButtonType, DSButtonWidth,
-                                        DSCellKind, DSDateInput, DSEmptyState,
-                                        DSImage, DSInputGroup, DSLabel,
-                                        DSOption, DSPalette, DSScrollArea,
-                                        DSSectionHeader, DSStatCard, DSTable,
-                                        DSTableColumn, DSTabs)
+from mc_designsystem.components import (DSBadge, DSBarChart, DSBarChartItem,
+                                        DSBarChartStyle, DSButton,
+                                        DSButtonState, DSButtonType,
+                                        DSButtonWidth, DSCellKind, DSContainer,
+                                        DSDateInput, DSEmptyState, DSImage,
+                                        DSInputGroup, DSLabel, DSOption,
+                                        DSPalette, DSScrollArea,
+                                        DSSectionHeader, DSSizeMode,
+                                        DSStatCard, DSTable, DSTableColumn,
+                                        DSTabs)
 from mc_designsystem.tokens import (LAYOUT, DSIcon, DSLabelStyle, DSStatusType,
                                     qss_color)
 from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (QHBoxLayout, QSizePolicy, QStackedWidget,
                              QVBoxLayout, QWidget)
 
@@ -27,6 +31,7 @@ _TAB_PERIOD = "period"
 _TAB_DAY = "day"
 _TAB_ORDER = "order"
 _TABS = (_TAB_PERIOD, _TAB_DAY, _TAB_ORDER)
+_CHART_COLOR = QColor("#CF7347")
 
 
 class SummaryView(QWidget):
@@ -135,12 +140,18 @@ class SummaryView(QWidget):
             ),
         ])
 
+        # Gráfico de produtos
+        self._chart_panel = DSContainer(shadow=False)
+        self._chart_layout = QVBoxLayout(self._chart_panel)
+        self._chart_layout.setContentsMargins(*[self._chart_panel.padding] * 4)
+        self._chart = None
+
         # Páginas por dia e por pedido
         self._days_layout = _make_groups_layout()
         self._orders_layout = _make_groups_layout()
 
         self._pages = QStackedWidget()
-        self._pages.addWidget(self._table)
+        self._pages.addWidget(self._make_period_page())
         self._pages.addWidget(_make_groups_page(self._days_layout))
         self._pages.addWidget(_make_groups_page(self._orders_layout))
 
@@ -178,6 +189,15 @@ class SummaryView(QWidget):
         root.setContentsMargins(0, 0, 0, 0)
         root.addWidget(scroll)
 
+    def _make_period_page(self) -> QWidget:
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(LAYOUT.space16)
+        layout.addWidget(self._table)
+        layout.addWidget(self._chart_panel)
+        return page
+
     def _make_header(self) -> QVBoxLayout:
         header = QVBoxLayout()
         header.setSpacing(LAYOUT.space4)
@@ -209,6 +229,20 @@ class SummaryView(QWidget):
             self._pages.widget(i).setSizePolicy(QSizePolicy.Policy.Preferred, vertical)
         self._pages.setCurrentIndex(index)
 
+    def _set_chart(self, data: ProductsSummaryModel) -> None:
+        if self._chart:
+            self._chart_layout.removeWidget(self._chart)
+            self._chart.hide()
+            self._chart.deleteLater()
+        self._chart = DSBarChart(
+            [DSBarChartItem(p.name, p.quantity, p.total_label) for p in data.chart_products],
+            color=_CHART_COLOR,
+            style=DSBarChartStyle.SQUARE,
+            height_mode=DSSizeMode.FIT,
+        )
+        self._chart_layout.addWidget(self._chart)
+        self._chart_panel.setVisible(bool(data.products))
+
     def _fill_groups(self, layout: QVBoxLayout, groups: list[QWidget]) -> None:
         while layout.count():
             widget = layout.takeAt(0).widget()
@@ -236,6 +270,7 @@ class SummaryView(QWidget):
         self._table.set_rows([(p.name, p.total_label) for p in data.products])
         self._table.footer_row = (strings.PRODUCTS_TOTAL_LABEL, stats.total_items_label)
 
+        self._set_chart(data)
         self._fill_groups(self._days_layout, [_make_day_group(day, self._palette) for day in data.days])
         self._fill_groups(
             self._orders_layout,
@@ -264,6 +299,7 @@ class SummaryView(QWidget):
         week_start, week_end = _current_week()
         self._date_start.set_date(week_start)
         self._date_end.set_date(week_end)
+        self._chart_panel.hide()
         self._fill_groups(self._days_layout, [])
         self._fill_groups(self._orders_layout, [])
         self._reset_tab()
