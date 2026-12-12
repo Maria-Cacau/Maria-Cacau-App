@@ -72,7 +72,6 @@
   "112": "Maria-Cacau-Contagem/maria_cacau/core/network/_errors.py",
   "114": "list/schema.json",
   "117": "connect",
-  "118": "from_response",
   "119": "unexpected_error",
   "129": "DeliveryView",
   "130": "CacheStorage",
