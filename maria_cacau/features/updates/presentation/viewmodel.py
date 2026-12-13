@@ -11,6 +11,7 @@ from maria_cacau.core.observability import observability
 from ..constants import PROGRESS_INTERVAL
 from ..domain.errors import UpdateCancelledError, UpdateVerificationError
 from ..domain.events import FeatureEvents
+from ..domain.install_use_case import InstallUpdateUseCase
 from ..domain.models import UpdateState, UpdateStatusModel
 from ..domain.signals import signals
 from ..domain.use_case import UpdatesUseCase
@@ -25,6 +26,7 @@ class UpdatesViewModel:
 
     def __init__(self) -> None:
         self.use_case  = UpdatesUseCase()
+        self.install_use_case = InstallUpdateUseCase()
         self.executor  = ThreadPoolExecutor(max_workers=1)
         self._status   = UpdateStatusModel()
         self._lock     = threading.RLock()
@@ -138,7 +140,7 @@ class UpdatesViewModel:
 
     def _run_install(self, before: UpdateStatusModel) -> None:
         try:
-            self.use_case.install(before.release)
+            self.install_use_case.execute(before.release)
         except UpdateVerificationError as error:
             observability.log(FeatureEvents.FILE_REJECTED, error=str(error))
             self.use_case.clear()
