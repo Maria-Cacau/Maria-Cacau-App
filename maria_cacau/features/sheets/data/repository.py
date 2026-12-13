@@ -36,11 +36,13 @@ class SheetsRepository:
 
         if session.is_authenticated:
             SelectSheetAPI(sheet_id).call()
+            _cache.save(sheet_id, StorageKey.ACTIVE_SHEET)
 
         return SheetModel(name=name, sheet_id=sheet_id)
 
     def select(self, sheet_id: str) -> SheetModel:
         SelectSheetAPI(sheet_id).call()
+        _cache.save(sheet_id, StorageKey.ACTIVE_SHEET)
         sheets = self._load_raw()
         raw    = next((s for s in sheets if s["sheet_id"] == sheet_id), None)
         return SheetModel(name=raw["nome"] if raw else sheet_id, sheet_id=sheet_id)
@@ -63,6 +65,7 @@ class SheetsRepository:
 
         if session.active_sheet_id == sheet_id:
             RemoveSheetAPI().call()
+            _cache.save("", StorageKey.ACTIVE_SHEET)
 
         return SheetModel(name=raw["nome"] if raw else sheet_id, sheet_id=sheet_id)
 
@@ -75,10 +78,17 @@ class SheetsRepository:
         _cache.save(sheets, StorageKey.SHEETS)
         return SheetModel(name=new_name, sheet_id=sheet_id)
 
-    def last_sheet_id_from_cache(self) -> str | None:
-        """Retorna o sheet_id da última planilha salva em cache, sem HTTP."""
+    def active_sheet_id_from_cache(self) -> str | None:
+        """Retorna o sheet_id da planilha em uso salvo em cache, sem HTTP.
+
+        Sem nada salvo (versão anterior do app), cai na última planilha da lista. Valor vazio
+        significa que a planilha em uso foi removida: nenhuma outra assume sozinha.
+        """
         sheets = self._load_raw()
-        return sheets[-1]["sheet_id"] if sheets else None
+        stored = _cache.retrieve(StorageKey.ACTIVE_SHEET)
+        if stored is None:
+            return sheets[-1]["sheet_id"] if sheets else None
+        return stored if any(s["sheet_id"] == stored for s in sheets) else None
 
     def _load_raw(self) -> list[dict]:
         return _cache.retrieve(StorageKey.SHEETS) or []

@@ -137,9 +137,6 @@ class TestProductsQuery:
         assert not products.is_enabled(ProductsId.COPY)
 
     @pytest.mark.scenario("MCBDD-19")
-    @pytest.mark.xfail(
-        strict=True, reason="Limpar aceita clique durante a consulta; correção pendente"
-    )
     def test_clear_is_disabled_while_querying(
         self, products: ProductsScreen, sheet_fault: Callable, expected_dialog: Callable
     ):

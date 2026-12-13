@@ -26,6 +26,7 @@ from ._data import OTHER_ID, OTHER_NAME, SEEDED, SHEET_ID, SHEET_NAME, link
 
 _ACCOUNT = "store@example.com"
 _STATUS = "Configurado"
+_INVALID_FILE_MESSAGE = "Dados inválidos. Confirme se o arquivo está correto e tente novamente."
 
 
 class TestCertificate:
@@ -47,10 +48,6 @@ class TestCertificate:
         assert settings.sheets == [SEEDED]
 
     @pytest.mark.scenario("MCBDD-46")
-    @pytest.mark.xfail(
-        strict=True,
-        reason="A barra mostra o nome antigo ou o id da planilha em uso em vez do nome atual",
-    )
     def test_select_certificate_again_restores_the_sheet_in_use(
         self,
         settings: SettingsScreen,
@@ -129,4 +126,5 @@ class TestCertificate:
 
         # Then
         assert dialog.title
+        assert dialog.message == _INVALID_FILE_MESSAGE
         assert settings.certificate == Certificate(_STATUS, _ACCOUNT, "valid.json")

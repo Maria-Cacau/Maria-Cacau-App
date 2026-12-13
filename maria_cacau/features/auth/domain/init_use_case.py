@@ -15,7 +15,7 @@ class AppInitUseCase:
         if not credentials:
             return
 
-        sheet_id = self._sheets.last_sheet_id_from_cache()
+        sheet_id = self._sheets.active_sheet_id_from_cache()
         session.has_sheet_cached = sheet_id is not None
 
         try:
