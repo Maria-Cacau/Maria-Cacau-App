@@ -1,6 +1,8 @@
-"""Configuração global dos testes: liga o ambiente de teste e a plataforma Qt offscreen (sem abrir
-janelas na tela; `QT_QPA_PLATFORM` definido antes sobrepõe) antes de qualquer import do app, e expõe
-as fixtures de `tests/support`."""
+"""Configuração global dos testes: liga o ambiente de teste antes de qualquer import do app e expõe as
+fixtures de `tests/support`.
+
+Os testes rodam sem abrir janela; `QT_QPA_PLATFORM` definido antes sobrepõe. No Windows fica a
+plataforma nativa: a offscreen usa outra fonte, mais larga, que corta textos e desloca os botões."""
 
 import os
 import sys
@@ -14,7 +16,8 @@ if "maria_cacau.core.environment" in sys.modules and os.environ.get("MC_ENVIRONM
     )
 
 os.environ["MC_ENVIRONMENT"] = "test"
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+if sys.platform != "win32":
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from tests.support.app import main_window  # noqa: F401
 from tests.support.faults import sheet_fault  # noqa: F401
