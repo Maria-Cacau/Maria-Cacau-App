@@ -21,10 +21,10 @@ import pytest
 import requests
 
 from maria_cacau.core.build import BuildChannel, BuildInfo
-from maria_cacau.features.updates.data import repository as repository_module
-from maria_cacau.features.updates.data.repository import (ASSET_URL_PREFIX,
-                                                         MANIFEST_URL,
-                                                         UpdatesRepository)
+from maria_cacau.features.updates.constants import (ASSET_URL_PREFIX,
+                                                    MANIFEST_URL)
+from maria_cacau.features.updates.data import UpdateInstaller
+from maria_cacau.features.updates.data import data_source as data_source_module
 from maria_cacau.features.updates.presentation import controller as controller_module
 from maria_cacau.testing._sheets import _FakeWorksheet
 
@@ -246,7 +246,7 @@ class QueryGate:
 @pytest.fixture
 def release_source(monkeypatch: pytest.MonkeyPatch) -> Iterator[ReleaseSource]:
     source = ReleaseSource()
-    monkeypatch.setattr(repository_module, "requests", SimpleNamespace(get=source.get))
+    monkeypatch.setattr(data_source_module, "requests", SimpleNamespace(get=source.get))
     yield source
     source.release_everything()
 
@@ -254,9 +254,7 @@ def release_source(monkeypatch: pytest.MonkeyPatch) -> Iterator[ReleaseSource]:
 @pytest.fixture
 def installer(monkeypatch: pytest.MonkeyPatch, qtbot) -> Iterator[Installer]:
     double = Installer()
-    monkeypatch.setattr(
-        UpdatesRepository, "launch_installer", lambda _repository, path: double.launch(path)
-    )
+    monkeypatch.setattr(UpdateInstaller, "launch", lambda _installer, path: double.launch(path))
     monkeypatch.setattr(controller_module, "QApplication", SimpleNamespace(quit=double.quit))
     yield double
     if double.launches:
