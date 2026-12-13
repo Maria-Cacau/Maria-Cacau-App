@@ -1,7 +1,7 @@
 """ViewModel da feature Meta Conversion: executa o UseCase em background e emite resultados via signals."""
 
+from maria_cacau.core.background_tasks import BackgroundTasks
 from maria_cacau.core.error import ErrorModel, unexpected_error
-from maria_cacau.core.executor import FeatureExecutor
 
 from ..domain.signals import signals
 from ..domain.use_case import MetaConversionUseCase
@@ -10,13 +10,13 @@ from ..domain.use_case import MetaConversionUseCase
 class MetaConversionViewModel:
     def __init__(self) -> None:
         self.use_case = MetaConversionUseCase()
-        self.executor = FeatureExecutor()
+        self.tasks = BackgroundTasks()
 
     def search(self, number: str) -> None:
-        self.executor.submit(lambda: self._search(number))
+        self.tasks.submit(lambda: self._search(number))
 
     def send(self, number: str) -> None:
-        self.executor.submit(lambda: self._send(number))
+        self.tasks.submit(lambda: self._send(number))
 
     def _search(self, number: str) -> None:
         try:

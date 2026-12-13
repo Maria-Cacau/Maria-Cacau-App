@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import QApplication
 from maria_cacau import __app_name__
 from maria_cacau.assets import strings
 from maria_cacau.core.app_info import APP_INFO
-from maria_cacau.core.executor import FeatureExecutor
+from maria_cacau.core.background_tasks import BackgroundTasks
 
 from ..constants import QUIT_DELAY_MS
 from ..domain.models import UpdateOfferModel, UpdateState, UpdateStatusModel
@@ -45,7 +45,7 @@ class UpdatesController:
 
     def handle_status_changed(self, status: UpdateStatusModel) -> None:
         self.footer.show_status(status)
-        if status.state is UpdateState.WAITING and not FeatureExecutor.all_idle():
+        if status.state is UpdateState.WAITING and not BackgroundTasks.all_finished():
             self._open_dialog(UpdatesWaitingDialog, on_close=updates.cancel_wait)
         elif status.state is UpdateState.INSTALLING:
             self._open_dialog(UpdatesInstallingDialog)

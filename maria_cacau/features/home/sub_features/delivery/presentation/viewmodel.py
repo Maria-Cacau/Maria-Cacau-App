@@ -1,7 +1,7 @@
 """ViewModel da feature Delivery: executa o UseCase em background e emite resultados via signals."""
 
+from maria_cacau.core.background_tasks import BackgroundTasks
 from maria_cacau.core.error import ErrorModel, unexpected_error
-from maria_cacau.core.executor import FeatureExecutor
 
 from ..domain.signals import signals
 from ..domain.use_case import DeliveryUseCase
@@ -10,10 +10,10 @@ from ..domain.use_case import DeliveryUseCase
 class DeliveryViewModel:
     def __init__(self) -> None:
         self.use_case = DeliveryUseCase()
-        self.executor = FeatureExecutor()
+        self.tasks = BackgroundTasks()
 
     def on_generate(self, date: str) -> None:
-        self.executor.submit(lambda: self._fetch(date))
+        self.tasks.submit(lambda: self._fetch(date))
 
     def _fetch(self, date: str) -> None:
         try:
