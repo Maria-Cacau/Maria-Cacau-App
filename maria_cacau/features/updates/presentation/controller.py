@@ -9,10 +9,9 @@ from PyQt6.QtWidgets import QApplication
 from maria_cacau import __app_name__
 from maria_cacau.assets import strings
 from maria_cacau.core.app_info import APP_INFO
-from maria_cacau.core.ids import UpdatesId
 
 from ..constants import QUIT_DELAY_MS
-from ..domain.models import UpdateState, UpdateStatusModel
+from ..domain.models import UpdateOfferModel, UpdateState, UpdateStatusModel
 from ..domain.signals import signals
 from .footer_view import UpdatesFooterView
 from .installing_dialog import UpdatesInstallingDialog
@@ -48,33 +47,28 @@ class UpdatesController:
         else:
             self._close_installing()
 
-    def handle_found_on_launch(self, status: UpdateStatusModel) -> None:
-        current = APP_INFO.version
-        new = status.release.version
-        if status.state is UpdateState.READY:
-            title, message = strings.UPDATES_DLG_READY_TITLE, strings.UPDATES_DLG_READY_MSG
-            confirm_text, identifier, on_confirm = strings.UPDATES_BTN_INSTALL, UpdatesId.DIALOG_READY, updates.install
-        else:
-            title, message = strings.UPDATES_DLG_AVAILABLE_TITLE, strings.UPDATES_DLG_AVAILABLE_MSG
-            confirm_text, identifier, on_confirm = strings.UPDATES_BTN_DOWNLOAD, UpdatesId.DIALOG_AVAILABLE, updates.download
-        confirm = DSDialogAction(confirm_text, DSDialogActionRole.PRIMARY, default=True)
-        dialog = DSDialog(
-            self.footer.window(),
-            title=title,
-            window_title=__app_name__,
-            model=DSDialogModel(title, message.format(new=new, current=current), DSStatusType.INFO),
-            actions=[confirm, DSDialogAction(strings.UPDATES_DLG_LATER, DSDialogActionRole.CANCEL)],
-            identifier=identifier,
-        )
-        chosen = dialog.exec()
-        dialog.deleteLater()
-        if chosen is confirm:
-            on_confirm()
+    def handle_found_on_launch(self, offer: UpdateOfferModel) -> None:
+        if self._ask(offer):
+            updates.accept_offer()
 
     def handle_install_started(self) -> None:
         QTimer.singleShot(QUIT_DELAY_MS, QApplication.quit)
 
     ## Interno
+
+    def _ask(self, offer: UpdateOfferModel) -> bool:
+        confirm = DSDialogAction(offer.confirm_text, DSDialogActionRole.PRIMARY, default=True)
+        dialog = DSDialog(
+            self.footer.window(),
+            title=offer.title,
+            window_title=__app_name__,
+            model=DSDialogModel(offer.title, offer.message, DSStatusType.INFO),
+            actions=[confirm, DSDialogAction(strings.UPDATES_DLG_LATER, DSDialogActionRole.CANCEL)],
+            identifier=offer.identifier,
+        )
+        chosen = dialog.exec()
+        dialog.deleteLater()
+        return chosen is confirm
 
     def _open_installing(self) -> None:
         if self._installing is None:

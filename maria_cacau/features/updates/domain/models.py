@@ -75,3 +75,13 @@ class UpdateStatusModel:
         if self.failed or self.state is UpdateState.AVAILABLE:
             return self.failures < FOOTER_FAILURE_LIMIT
         return self.state in (UpdateState.DOWNLOADING, UpdateState.READY)
+
+
+@dataclass(frozen=True)
+class UpdateOfferModel:
+    """Pop-up de abertura pronto para exibição; o que aceitar significa é decisão do viewmodel."""
+
+    title: str
+    message: str
+    confirm_text: str
+    identifier: str
