@@ -22,5 +22,7 @@ jobs:
     uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-distribution.yml@v2
     with:
       clear-cache: ${{ inputs.clear-cache || false }}
+      # The .exe is only built after the tests, when the version changed. There is no way to skip it.
+      ci: true
     secrets:
       actions-bot-private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}
