@@ -46,7 +46,7 @@ pytest
 QT_QPA_PLATFORM=offscreen pytest   # sem abrir janelas
 ```
 - `tests/smoke/` — o app inteiro no ambiente de teste, pelo clique (abre autenticado, consulta produtos).
-- `tests/e2e/` — uma tela por pasta, um teste por cenário aprovado. Cada teste leva
+- `tests/automation/` — uma tela por pasta, um teste por cenário aprovado. Cada teste leva
   `@pytest.mark.scenario("MCBDD-n")`; o `conftest.py` aborta a coleta se faltar o marcador ou se um
   id se repetir. Cenário que falha por defeito conhecido leva `xfail(strict=True)` citando o card.
 - `tests/support/` — fixtures e utilitários: janela principal, guardas de rede e diálogo, telas,
