@@ -1,11 +1,10 @@
 """View da feature Meta Conversion: busca de um pedido, situação do envio e botão de envio."""
 
 from mc_designsystem.components import (DSButton, DSButtonState, DSButtonType,
-                                        DSContainer, DSDetailList,
-                                        DSDetailRow, DSEmptyState, DSImage,
-                                        DSInputGroup, DSLabel, DSNotice,
-                                        DSScrollArea, DSSectionHeader,
-                                        DSTextInput)
+                                        DSContainer, DSDetailList, DSDetailRow,
+                                        DSEmptyState, DSImage, DSInputGroup,
+                                        DSLabel, DSNotice, DSScrollArea,
+                                        DSSectionHeader, DSTextInput)
 from mc_designsystem.tokens import LAYOUT, DSIcon, DSLabelStyle, DSStatusType
 from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
