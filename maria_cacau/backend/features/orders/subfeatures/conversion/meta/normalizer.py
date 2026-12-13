@@ -26,7 +26,7 @@ def build_user_data(order: dict[str, str]) -> dict[str, str]:
     if phone == "55":
         phone = ""
 
-    full_name = order.get(SheetCols.CUSTOMER_NAME, "").strip()
+    full_name = " ".join(order.get(SheetCols.CUSTOMER_NAME, "").split())
     first_name, _, last_name = full_name.partition(" ")
 
     zip_code = normalize_zip(order.get(SheetCols.ADDRESS_ZIP, ""))

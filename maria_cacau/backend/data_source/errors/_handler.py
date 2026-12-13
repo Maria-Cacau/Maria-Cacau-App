@@ -88,28 +88,16 @@ def handle_api(fn):
             if args and hasattr(args[0], "on_api_error"):
                 args[0].on_api_error()
             raise ApiUnexpectedResponseError(cause=e)
-        except google.auth.exceptions.RefreshError:
-            raise TokenExpiredError()
-        except requests.exceptions.ConnectionError:
-            raise NetworkUnavailableError()
-        except requests.exceptions.Timeout:
-            raise NetworkTimeoutError()
-    return wrapper
-
-
-def handle_sheet_setup(fn):
-    @functools.wraps(fn)
-    def wrapper(*args, **kwargs):
-        try:
-            return fn(*args, **kwargs)
         except gspread.exceptions.SpreadsheetNotFound:
             raise SheetNotFoundError()
-        except gspread.exceptions.APIError as e:
-            if e.response.status_code == 403:
-                raise SheetAccessDeniedError()
-            raise ApiUnexpectedResponseError(cause=e)
-        except requests.exceptions.ConnectionError:
+        except PermissionError:
+            raise SheetAccessDeniedError()
+        except google.auth.exceptions.RefreshError:
+            raise TokenExpiredError()
+        except google.auth.exceptions.TransportError:
             raise NetworkUnavailableError()
         except requests.exceptions.Timeout:
             raise NetworkTimeoutError()
+        except requests.exceptions.ConnectionError:
+            raise NetworkUnavailableError()
     return wrapper

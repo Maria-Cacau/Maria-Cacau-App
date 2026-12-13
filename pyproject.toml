@@ -27,6 +27,7 @@ maria-cacau = "maria_cacau.__main__:main"
 [project.optional-dependencies]
 build = ["nuitka", "zstandard"]
 dev   = ["isort"]
+test  = ["pytest", "pytest-qt", "pytest-timeout"]
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -41,6 +42,13 @@ ignore = ["I"]
 "__init__.py" = ["F401"]
 # ViewModels rodam no ThreadPoolExecutor: todo erro precisa virar signal de erro para a UI.
 "**/viewmodel.py" = ["BLE001"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+qt_api = "pyqt6"
+timeout = 60
+markers = ["scenario(id): id do cenário aprovado que o teste automatizado cobre"]
 
 [tool.maria-cacau]
 year    = "2026"

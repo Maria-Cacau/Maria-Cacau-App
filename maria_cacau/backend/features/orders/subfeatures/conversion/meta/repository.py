@@ -7,10 +7,10 @@ credencial já vale no próximo envio.
 
 import json
 from dataclasses import dataclass
-from pathlib import Path
 
 import requests
 
+from .......core.environment import DATA_DIR, ENVIRONMENT, AppEnvironment
 from .......core.storage import CacheStorage, SecurityStorage, StorageKey
 from ..errors import (MetaAuthError, MetaNotConfiguredError, MetaRejectedError,
                       MetaUnavailableError)
@@ -24,6 +24,13 @@ _RATE_LIMIT_CODES = frozenset({4, 17, 32, 613})
 _AUTH_CODES       = frozenset({102, 190, 10})
 
 
+def _post(url: str, data: dict, timeout: float) -> requests.Response:
+    if ENVIRONMENT is AppEnvironment.TEST:
+        from maria_cacau.testing import fake_meta_post
+        return fake_meta_post(url, data=data, timeout=timeout)
+    return requests.post(url, data=data, timeout=timeout)
+
+
 @dataclass(frozen=True)
 class _Credentials:
     access_token:    str
@@ -34,7 +41,7 @@ class _Credentials:
 class MetaRepository:
     def __init__(self) -> None:
         self._security = SecurityStorage()
-        self._cache    = CacheStorage(Path.home() / ".mariacacau")
+        self._cache    = CacheStorage(DATA_DIR)
 
     def ensure_configured(self) -> None:
         self._credentials()
@@ -52,7 +59,7 @@ class MetaRepository:
             data["test_event_code"] = credentials.test_event_code
 
         try:
-            response = requests.post(f"{_GRAPH_URL}/{credentials.dataset_id}/events", data=data, timeout=timeout)
+            response = _post(f"{_GRAPH_URL}/{credentials.dataset_id}/events", data, timeout)
             body = response.json()
         except (requests.exceptions.RequestException, ValueError) as exc:
             raise MetaUnavailableError(str(exc))

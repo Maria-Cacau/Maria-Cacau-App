@@ -4,6 +4,7 @@ from PyQt6.QtCore import QTimer
 
 from maria_cacau import __version__
 from maria_cacau.assets import strings
+from maria_cacau.core.ids import StatusBarId
 
 from ..domain.state import StatusBarState
 
@@ -11,7 +12,7 @@ from ..domain.state import StatusBarState
 class StatusBarView(DSStatusBar):
 
     def __init__(self) -> None:
-        super().__init__(trailing=f'v{__version__}')
+        super().__init__(trailing=f'v{__version__}', identifier=StatusBarId.ROOT)
 
         self._base_text: str = ''
         self._base_state: StatusBarState = StatusBarState.NO_CREDENTIALS

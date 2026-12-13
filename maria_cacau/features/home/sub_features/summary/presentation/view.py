@@ -12,6 +12,7 @@ from mc_designsystem.components import (DSBadge, DSBarChart, DSBarChartItem,
                                         DSSectionHeader, DSSizeMode,
                                         DSStatCard, DSTable, DSTableColumn,
                                         DSTabs)
+from mc_designsystem.helpers import DSIdentifierPart, ds_part_name
 from mc_designsystem.tokens import (LAYOUT, DSIcon, DSLabelStyle, DSStatusType,
                                     qss_color)
 from PyQt6.QtCore import Qt, pyqtSignal
@@ -20,6 +21,7 @@ from PyQt6.QtWidgets import (QHBoxLayout, QSizePolicy, QStackedWidget,
                              QVBoxLayout, QWidget)
 
 from maria_cacau.assets import strings
+from maria_cacau.core.ids import ProductsId, ProductsTab
 
 from ..domain.models import (DayModel, OrderModel, ProductRowModel,
                              ProductsSummaryModel)
@@ -27,9 +29,9 @@ from ..domain.models import (DayModel, OrderModel, ProductRowModel,
 _DATE_FORMAT = "%d/%m/%Y"
 _GROUP_HEADER_NAME = "summaryGroupHeader"
 _QUANTITY_WIDTH = 96
-_TAB_PERIOD = "period"
-_TAB_DAY = "day"
-_TAB_ORDER = "order"
+_TAB_PERIOD = ProductsTab.PERIOD
+_TAB_DAY = ProductsTab.DAY
+_TAB_ORDER = ProductsTab.ORDER
 _TABS = (_TAB_PERIOD, _TAB_DAY, _TAB_ORDER)
 _CHART_COLOR = QColor("#CF7347")
 
@@ -57,21 +59,29 @@ class SummaryView(QWidget):
     def _setup_components(self) -> None:
         # Input group (filtro)
         week_start, week_end = _current_week()
-        self._date_start = DSDateInput(strings.PRODUCTS_DATE_START, week_start)
-        self._date_end   = DSDateInput(strings.PRODUCTS_DATE_END, week_end)
+        self._date_start = DSDateInput(
+            strings.PRODUCTS_DATE_START, week_start, identifier=ProductsId.DATE_START
+        )
+        self._date_end   = DSDateInput(
+            strings.PRODUCTS_DATE_END, week_end, identifier=ProductsId.DATE_END
+        )
 
         self._but_query = DSButton(
             strings.PRODUCTS_QUERY,
             DSButtonType.PRIMARY,
             image=DSImage.from_icon(DSIcon.SEARCH),
+            identifier=ProductsId.QUERY,
         )
 
-        self._but_clear = DSButton(strings.PRODUCTS_CLEAR, DSButtonType.SECONDARY)
+        self._but_clear = DSButton(
+            strings.PRODUCTS_CLEAR, DSButtonType.SECONDARY, identifier=ProductsId.CLEAR
+        )
 
         self._but_save = DSButton(
             strings.BTN_SALVAR,
             DSButtonType.SECONDARY,
             image=DSImage.from_icon(DSIcon.SAVE),
+            identifier=ProductsId.SAVE,
         )
 
         self._but_copy = DSButton(
@@ -79,6 +89,7 @@ class SummaryView(QWidget):
             DSButtonType.SECONDARY,
             DSButtonWidth.AUTO,
             image=DSImage.from_icon(DSIcon.COPY),
+            identifier=ProductsId.COPY,
         )
 
         self._filters = DSInputGroup(
@@ -92,23 +103,29 @@ class SummaryView(QWidget):
         self._empty_state = DSEmptyState(
             strings.PRODUCTS_EMPTY,
             image=DSImage.from_icon(DSIcon.MONITOR),
+            identifier=ProductsId.EMPTY_STATE,
         )
 
         # Stat cards
         self._stat_orders = DSStatCard(
-            strings.PRODUCTS_STAT_ORDERS, "0", strings.PRODUCTS_STAT_ORDERS_SUB
+            strings.PRODUCTS_STAT_ORDERS,
+            "0",
+            strings.PRODUCTS_STAT_ORDERS_SUB,
+            identifier=ProductsId.STAT_ORDERS,
         )
         self._stat_items = DSStatCard(
             strings.PRODUCTS_STAT_ITEMS,
             "0",
             strings.PRODUCTS_STAT_ITEMS_SUB,
             accent=DSStatusType.SUCCESS.color,
+            identifier=ProductsId.STAT_ITEMS,
         )
         self._stat_unique = DSStatCard(
             strings.PRODUCTS_STAT_UNIQUE,
             "0",
             strings.PRODUCTS_STAT_UNIQUE_SUB,
             accent=DSStatusType.INFO.color,
+            identifier=ProductsId.STAT_UNIQUE,
         )
 
         # Cabeçalho da seção
@@ -123,6 +140,7 @@ class SummaryView(QWidget):
                 DSOption(_TAB_ORDER, strings.PRODUCTS_TAB_ORDER),
             ],
             current=_TAB_PERIOD,
+            identifier=ProductsId.TABS,
         )
 
         # Tabela do período
@@ -134,7 +152,7 @@ class SummaryView(QWidget):
                 align=Qt.AlignmentFlag.AlignRight,
                 width=160,
             ),
-        ])
+        ], identifier=ProductsId.TABLE)
 
         # Gráfico de produtos
         self._chart_panel = DSContainer(shadow=False)
@@ -290,9 +308,11 @@ class SummaryView(QWidget):
 
     def activate_button_state(self) -> None:
         self._but_query.update_state(DSButtonState.DEFAULT)
+        self._but_clear.update_state(DSButtonState.DEFAULT)
 
     def prepare_to_fetch(self) -> None:
         self._but_query.update_state(DSButtonState.LOADING)
+        self._but_clear.update_state(DSButtonState.DISABLED)
 
     def clear_content(self) -> None:
         week_start, week_end = _current_week()
@@ -324,7 +344,9 @@ def _make_groups_page(layout: QVBoxLayout) -> QWidget:
     return page
 
 
-def _make_group_table(products: list[ProductRowModel], show_header: bool) -> DSTable:
+def _make_group_table(
+    products: list[ProductRowModel], show_header: bool, identifier: str
+) -> DSTable:
     table = DSTable([
         DSTableColumn(
             strings.PRODUCTS_COLUMN_QUANTITY,
@@ -333,7 +355,7 @@ def _make_group_table(products: list[ProductRowModel], show_header: bool) -> DST
             width=_QUANTITY_WIDTH,
         ),
         DSTableColumn(strings.PRODUCTS_COLUMN_PRODUCT, stretch=True),
-    ])
+    ], identifier=identifier)
     table.show_header = show_header
     table.set_rows([(p.quantity_label, p.name) for p in products])
     return table
@@ -360,11 +382,18 @@ def _make_group_header(
 
 
 def _make_day_group(day: DayModel, palette: DSPalette) -> DSTable:
-    table = _make_group_table(day.products, show_header=True)
+    group = ds_part_name(ProductsId.DAY, day.date)
+    table = _make_group_table(day.products, show_header=True, identifier=group)
     table.custom_header = _make_group_header(
         palette,
-        DSLabel(day.date, DSLabelStyle.mono_bold),
-        DSLabel(day.summary_label, DSLabelStyle.body_muted),
+        DSLabel(
+            day.date, DSLabelStyle.mono_bold,
+            identifier=ds_part_name(group, DSIdentifierPart.TITLE),
+        ),
+        DSLabel(
+            day.summary_label, DSLabelStyle.body_muted,
+            identifier=ds_part_name(group, DSIdentifierPart.SUBTITLE),
+        ),
     )
     return table
 
@@ -383,11 +412,21 @@ def _make_day_band(day: DayModel, palette: DSPalette) -> QWidget:
 
 
 def _make_order_group(order: OrderModel, palette: DSPalette) -> DSTable:
-    table = _make_group_table(order.products, show_header=False)
+    group = ds_part_name(ProductsId.ORDER, order.number)
+    table = _make_group_table(order.products, show_header=False, identifier=group)
     table.custom_header = _make_group_header(
         palette,
-        DSLabel(order.number_label, DSLabelStyle.mono_bold),
-        DSBadge(order.delivery_type, dot=False),
-        trailing=DSLabel(order.phone, DSLabelStyle.mono_muted),
+        DSLabel(
+            order.number_label, DSLabelStyle.mono_bold,
+            identifier=ds_part_name(group, DSIdentifierPart.TITLE),
+        ),
+        DSBadge(
+            order.delivery_type, dot=False,
+            identifier=ds_part_name(group, DSIdentifierPart.SUBTITLE),
+        ),
+        trailing=DSLabel(
+            order.phone, DSLabelStyle.mono_muted,
+            identifier=ds_part_name(group, DSIdentifierPart.TRAILING),
+        ),
     )
     return table
