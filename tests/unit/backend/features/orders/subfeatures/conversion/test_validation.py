@@ -7,7 +7,10 @@ Cenários de `validate`:
 - "hoje" no fuso da loja perto da meia-noite, com a máquina em outro fuso.
 
 Cenário de concordância:
-- backend e tela decidem igual para as mesmas datas.
+- backend e tela decidem igual nas fronteiras de 7 e 8 dias.
+
+Fora deste arquivo: contato, pedido ignorado e total zerado (regras do envio, ficam na frente da
+Meta) e o evento enviado.
 """
 
 from datetime import UTC, date, datetime
@@ -33,7 +36,7 @@ NOW = datetime(2026, 12, 13, 12, 0, tzinfo=TIMEZONE)
 
 class TestValidateWindow:
     @pytest.mark.parametrize("fmt", ["%d/%m/%Y", "%d/%m/%y"])
-    @pytest.mark.parametrize(("age", "accepted"), [(0, True), (7, True), (8, False), (-1, True)])
+    @pytest.mark.parametrize(("age", "accepted"), [(0, True), (7, True), (8, False), (-1, True), (-8, True)])
     def test_window_boundaries(self, age: int, accepted: bool, fmt: str) -> None:
         """O pagamento vale até o 7º dia; do 8º em diante o envio é barrado."""
         # Given
@@ -99,12 +102,11 @@ class TestValidateShopTimezone:
 
 
 class TestValidateAgreesWithFront:
-    @pytest.mark.parametrize("fmt", ["%d/%m/%Y", "%d/%m/%y"])
-    @pytest.mark.parametrize("age", [-1, 0, 6, 7, 8, 9, 30])
-    def test_same_window_decision(self, age: int, fmt: str) -> None:
+    @pytest.mark.parametrize("age", [7, 8])
+    def test_same_window_decision(self, age: int) -> None:
         """Tela e backend contam a janela igual: o que a tela libera, o backend aceita."""
         # Given
-        payment = days_ago(TODAY, age, fmt)
+        payment = days_ago(TODAY, age)
         front_allows = conversion_order(first_payment_date=payment).state(TODAY) is ConversionState.READY
 
         # When

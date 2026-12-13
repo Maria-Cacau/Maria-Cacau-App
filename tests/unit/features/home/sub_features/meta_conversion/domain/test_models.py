@@ -4,11 +4,14 @@ Cenários de `state`:
 - pagamento hoje, no 7º dia, no 8º dia e em data futura (fronteiras da janela);
 - datas nos dois formatos da planilha (dd/mm/aaaa e dd/mm/aa);
 - data ausente ou inválida sem contato válido: dados faltando;
-- janela vence a falta de contato; pedido já tratado vence tudo.
+- telefone e e-mail: cada um sozinho basta; sem os dois, dados faltando;
+- janela vence a falta de contato; pedido já tratado (Enviado, Negado, Ignorado) vence tudo.
 
 Cenários de `payment_day`:
 - os dois formatos devolvem o mesmo dia;
 - vazio, nulo, outro formato e dia inexistente devolvem `None`.
+
+Fora deste arquivo: textos e linhas da tela (use case) e a leitura da resposta (mapper).
 """
 
 from datetime import date
@@ -30,6 +33,7 @@ class TestConversionOrderModelState:
         (7, ConversionState.READY),
         (8, ConversionState.OUTSIDE_WINDOW),
         (-1, ConversionState.READY),
+        (-8, ConversionState.READY),
     ])
     def test_window_boundaries(self, age: int, expected: ConversionState, fmt: str) -> None:
         """O pagamento vale até o 7º dia; do 8º em diante a Meta não aceita mais."""
@@ -54,10 +58,27 @@ class TestConversionOrderModelState:
         # Then
         assert state is ConversionState.MISSING_DATA
 
-    def test_missing_state_without_phone_and_email(self) -> None:
+    @pytest.mark.parametrize(("phone", "email"), [
+        ("11 90000-0001", None),
+        (None, "cliente@example.com"),
+        ("11 98888-7777", "outro@example.com"),
+    ])
+    def test_ready_with_any_contact(self, phone: str | None, email: str | None) -> None:
+        """Telefone ou e-mail, cada um sozinho, basta para o envio."""
+        # Given
+        order = conversion_order(customer_phone=phone, customer_email=email)
+
+        # When
+        state = order.state(TODAY)
+
+        # Then
+        assert state is ConversionState.READY
+
+    @pytest.mark.parametrize("empty", [None, ""])
+    def test_missing_state_without_phone_and_email(self, empty: str | None) -> None:
         """Sem telefone e sem e-mail o pedido dentro da janela ainda não pode ser enviado."""
         # Given
-        order = conversion_order(customer_phone=None, customer_email=None)
+        order = conversion_order(customer_phone=empty, customer_email=empty)
 
         # When
         state = order.state(TODAY)
@@ -78,10 +99,11 @@ class TestConversionOrderModelState:
         # Then
         assert state is ConversionState.OUTSIDE_WINDOW
 
-    def test_handled_wins_over_expired_window(self) -> None:
+    @pytest.mark.parametrize("status", ["Enviado", "Negado", "Ignorado"])
+    def test_handled_wins_over_expired_window(self, status: str) -> None:
         """Pedido com `Meta Status` preenchido já foi tratado, mesmo vencido."""
         # Given
-        order = conversion_order(first_payment_date=days_ago(TODAY, 30), meta_status="Enviado")
+        order = conversion_order(first_payment_date=days_ago(TODAY, 30), meta_status=status)
 
         # When
         state = order.state(TODAY)

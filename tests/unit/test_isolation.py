@@ -1,24 +1,40 @@
-"""Prova do isolamento automático de `tests/unit/conftest.py`.
+"""Prova do isolamento automático de `tests/support/isolation.py` e `tests/unit/conftest.py`.
+
+Cada teste prova o seu ponto sozinho: a lógica de isolamento roda dentro do teste, sobre o estado
+que ele mesmo escreveu antes, então a ordem dos testes não importa.
 
 Cenários:
-- rede: tentar conectar ou resolver nome falha na hora;
-- storage: o que um teste grava (pasta, cofre, índice e sessão, pelos objetos que os repositórios
-  criam no import) não aparece no teste seguinte; a ordem dos testes na classe é a da escrita;
-- pasta de dados: é a descartável do ambiente de teste, nunca a real.
+- rede: conectar e resolver nome falham na hora;
+- falhas programadas da planilha e da Meta: descartadas ao entrar;
+- storage (global do repositório e aninhado na rota): dentro do isolamento não há cache, credencial,
+  índice, sessão nem cliente de rede; ao sair, tudo volta como estava, inclusive o índice.
 """
 
-import json
 import socket
-from pathlib import Path
+from collections.abc import Callable
 
 import pytest
 
 from maria_cacau.core.environment import DATA_DIR
+from maria_cacau.core.network import _config as network
 from maria_cacau.core.session import session
-from maria_cacau.core.storage import StorageKey
+from maria_cacau.core.storage import (CacheStorage, SecurityStorage,
+                                      StorageKey, StorageLocation)
 from maria_cacau.features.auth.data import repository as auth_repository
+from maria_cacau.testing import (fail_next_meta_post, fail_next_read,
+                                 reset_faults, reset_meta_post)
+from tests.support.isolation import isolated_state
 
 KEY = StorageKey.GOOGLE_CREDENTIALS
+
+
+def _module_storage() -> SecurityStorage:
+    return auth_repository._security
+
+
+def _nested_storage() -> SecurityStorage:
+    from maria_cacau.backend.features.orders.subfeatures.conversion import route
+    return route._service._meta._security
 
 
 class TestUnitIsolationNetwork:
@@ -41,45 +57,67 @@ class TestUnitIsolationNetwork:
         # When / Then
         with pytest.raises(OSError, match="bloqueada"):
             socket.getaddrinfo("example.com", 443)
+        assert connections
         connections.clear()
 
 
+@pytest.mark.parametrize("storage", [_module_storage, _nested_storage], ids=["module", "nested"])
 class TestUnitIsolationStorage:
-    def test_first_test_writes_everywhere(self) -> None:
-        """Escreve no cache, no cofre, na pasta e na sessão pelos objetos globais do repositório."""
+    def test_state_starts_empty(self, storage: Callable[[], SecurityStorage]) -> None:
+        """O que foi escrito antes não aparece dentro do isolamento."""
         # Given
-        data = json.dumps({"secret": 1})
+        secure = storage()
+        secure.save("secret", KEY)
+        CacheStorage(DATA_DIR).save({"a": 1}, StorageKey.SHEETS)
+        session.is_authenticated = True
+        network.override(object())
 
         # When
-        auth_repository._cache.save("a.json", StorageKey.GOOGLE_CREDENTIALS_FILE)
-        auth_repository._security.save(data, KEY)
-        auth_repository._security.save("x" * 2000, StorageKey.META_ACCESS_TOKEN)
-        session.is_authenticated = True
+        with isolated_state():
+            found = (
+                secure.retrieve(KEY), CacheStorage(DATA_DIR).retrieve(StorageKey.SHEETS),
+                secure._index.items(), session.is_authenticated, network._override_client,
+            )
 
         # Then
-        assert auth_repository._security.retrieve(KEY) == data
-        assert auth_repository._security.retrieve(StorageKey.META_ACCESS_TOKEN)
-        assert any(DATA_DIR.iterdir())
+        assert found == (None, None, [], False, None)
 
-    def test_second_test_finds_nothing(self) -> None:
-        """O teste seguinte começa sem cache, sem credencial, sem índice e com a sessão limpa."""
-        # Given / When
-        cached = auth_repository._cache.retrieve(StorageKey.GOOGLE_CREDENTIALS_FILE)
-        secret = auth_repository._security.retrieve(KEY)
-        token = auth_repository._security.retrieve(StorageKey.META_ACCESS_TOKEN)
-
-        # Then
-        assert (cached, secret, token) == (None, None, None)
-        assert auth_repository._security._index.items() == []
-        assert session.is_authenticated is False
-
-
-class TestUnitIsolationDataDir:
-    def test_data_dir_is_the_throwaway_folder(self) -> None:
-        """A pasta de dados do teste é temporária, fora da pasta do usuário."""
+    def test_state_is_restored_on_exit(self, storage: Callable[[], SecurityStorage]) -> None:
+        """Ao sair, voltam o cache, a credencial, o índice, a sessão e o cliente; o escrito dentro some."""
         # Given
-        real = Path.home() / ".mariacacau"
+        secure = storage()
+        client = object()
+        secure.save("secret", KEY)
+        CacheStorage(DATA_DIR).save({"a": 1}, StorageKey.SHEETS)
+        session.is_authenticated = True
+        network.override(client)
 
-        # When / Then
-        assert DATA_DIR.name.startswith("mariacacau-test-")
-        assert DATA_DIR != real
+        # When
+        with isolated_state():
+            secure.save("other", StorageKey.META_ACCESS_TOKEN)
+            CacheStorage(DATA_DIR).save({"b": 2}, StorageKey.META_SETTINGS)
+            session.is_authenticated = False
+
+        # Then
+        assert secure._index.get(KEY) is StorageLocation.KEYCHAIN
+        assert secure.retrieve(KEY) == "secret"
+        assert CacheStorage(DATA_DIR).retrieve(StorageKey.SHEETS) == {"a": 1}
+        assert session.is_authenticated is True
+        assert network._override_client is client
+        assert secure.retrieve(StorageKey.META_ACCESS_TOKEN) is None
+        assert CacheStorage(DATA_DIR).retrieve(StorageKey.META_SETTINGS) is None
+
+
+class TestUnitIsolationFaults:
+    def test_pending_faults_are_dropped(self) -> None:
+        """Falha programada e não consumida por um teste não chega ao seguinte."""
+        # Given
+        fail_next_read(RuntimeError("planilha"))
+        fail_next_meta_post(RuntimeError("meta"))
+
+        # When
+        with isolated_state():
+            left = (reset_faults(), reset_meta_post())
+
+        # Then
+        assert left == (0, 0)
