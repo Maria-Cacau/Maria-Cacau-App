@@ -77,7 +77,6 @@ DLG_CONECTAR_PLACEHOLDER_NOME  = "Ex: Maria Cacau"
 
 # ── Labels ────────────────────────────────────────────────────────────────────
 
-LBL_EM_BREVE       = "Em breve..."
 LBL_NAO_INFORMADO = "não informado"
 
 # ── Meta (conversão) ──────────────────────────────────────────────────────────
