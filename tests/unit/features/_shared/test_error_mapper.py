@@ -96,3 +96,4 @@ class TestErrorMapperFromResponse:
 
         # Then
         assert model.code == "HTTP500"
+        assert model.user_message == "Erro ao buscar os dados. Tente novamente."

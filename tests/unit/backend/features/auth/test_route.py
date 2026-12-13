@@ -13,7 +13,8 @@ Fora deste arquivo: o que o serviço faz com as credenciais e o texto dos erros.
 import pytest
 
 from maria_cacau.backend._server import BackendServer
-from maria_cacau.backend.data_source.errors._errors import CredentialsFormatError
+from maria_cacau.backend.data_source.errors._errors import \
+    CredentialsFormatError
 from maria_cacau.backend.features.auth import route
 from maria_cacau.core.network import HTTPMethod, HTTPRequest
 from tests.mocks.network import CallSpy
@@ -67,7 +68,7 @@ class TestAuthRoute:
         assert spy.calls == [("connect", (None, None))]
 
     @pytest.mark.xfail(
-        strict=True,
+        strict=True, raises=AssertionError,
         reason="`request.json or {}` pretende tolerar a ausência de corpo, mas o Flask levanta 415 antes e o servidor responde 500 `SERVER_ERROR`.",
     )
     def test_connect_without_body_passes_none_for_both(self, monkeypatch) -> None:

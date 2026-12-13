@@ -1,17 +1,17 @@
-"""Tradução das falhas do Google Sheets e da rede em erros da fonte de dados (`_handler.py`).
+"""Tradução das falhas do Google Sheets e da rede em erros da fonte de dados (`_handler.py`), nas peças
+que o app usa: `handle_api` e `_guard.authentication` e as validações.
 
 Cenários de `handle_api` (leitura e escrita): 429 vira cota; outro status do Google vira resposta
-inesperada e descarta o estado reaproveitado; sessão expirada, sem internet e tempo esgotado têm erro
-próprio; exceção desconhecida passa intacta; o retorno da função decorada é preservado.
+inesperada e descarta o estado reaproveitado (e funciona em objeto sem esse gancho); sessão expirada, sem
+internet (inclusive falha ao renovar o token) e tempo esgotado têm erro próprio; exceção desconhecida passa
+intacta; o retorno da função decorada é preservado.
 
-Cenários de `handle_sheet_setup`: planilha inexistente, 403 sem acesso, outro status inesperado,
-sem internet e tempo esgotado.
+Cenários de `_guard`: credencial corrompida, sem campos, sem internet na autenticação e recusa genérica;
+validação de credenciais, id de planilha, data, período e campos graváveis (fronteiras incluídas).
 
-Cenários de `_guard`: arquivo de credenciais ausente, falha de gravação, credencial corrompida, sem
-campos, sem internet na autenticação e recusa genérica; validação de credenciais, id de planilha, data,
-período e campos graváveis (fronteiras incluídas).
-
-Fora deste arquivo: o status HTTP de cada erro (`test_mapper.py`) e a leitura da planilha.
+Fora deste arquivo: o caminho real de abertura da planilha pelo gspread (`test_sheet_failures.py`), o status
+HTTP de cada erro (`test_mapper.py`). `handle_sheet_setup`, `credentials_file` e `local_storage` não têm
+chamador no app e não são testados.
 """
 
 import json
@@ -22,8 +22,7 @@ import pytest
 import requests
 
 from maria_cacau.backend.data_source.errors import _errors as ds
-from maria_cacau.backend.data_source.errors._handler import (
-    _guard, handle_api, handle_sheet_setup)
+from maria_cacau.backend.data_source.errors._handler import _guard, handle_api
 
 
 class FakeResponse:
@@ -56,17 +55,6 @@ class Reader:
         if self.error is not None:
             raise self.error
         return "linhas"
-
-
-class Setup:
-    def __init__(self, error: Exception | None = None) -> None:
-        self.error = error
-
-    @handle_sheet_setup
-    def open(self) -> str:
-        if self.error is not None:
-            raise self.error
-        return "planilha"
 
 
 class TestHandleApi:
@@ -102,17 +90,18 @@ class TestHandleApi:
         assert error.value.cause is cause
         assert reader.discarded == 1
 
-    def test_unexpected_response_without_discard_hook(self) -> None:
-        """Função sem `on_api_error` também é traduzida, sem erro extra."""
+    def test_unexpected_response_on_object_without_discard_hook(self) -> None:
+        """Objeto sem `on_api_error` também é traduzido, sem erro extra."""
 
         # Given
-        @handle_api
-        def read() -> None:
-            raise api_error(500)
+        class Plain:
+            @handle_api
+            def read(self) -> None:
+                raise api_error(500)
 
         # When / Then
         with pytest.raises(ds.ApiUnexpectedResponseError):
-            read()
+            Plain().read()
 
     @pytest.mark.parametrize(
         ("raised", "expected"),
@@ -120,6 +109,20 @@ class TestHandleApi:
             (google.auth.exceptions.RefreshError("expirou"), ds.TokenExpiredError),
             (requests.exceptions.ConnectionError(), ds.NetworkUnavailableError),
             (requests.exceptions.ReadTimeout(), ds.NetworkTimeoutError),
+            pytest.param(
+                requests.exceptions.ConnectTimeout(), ds.NetworkTimeoutError,
+                marks=pytest.mark.xfail(
+                    strict=True, raises=ds.NetworkUnavailableError,
+                    reason="`ConnectTimeout` herda de `ConnectionError`, capturado antes de `Timeout`: vira DS06 em vez de DS07.",
+                ),
+            ),
+            pytest.param(
+                google.auth.exceptions.TransportError(), ds.NetworkUnavailableError,
+                marks=pytest.mark.xfail(
+                    strict=True, raises=google.auth.exceptions.TransportError,
+                    reason="Sem internet ao buscar ou renovar o token levanta `TransportError`, que `handle_api` não captura.",
+                ),
+            ),
         ],
     )
     def test_session_and_network_failures_have_own_error(self, raised: Exception, expected: type) -> None:
@@ -141,86 +144,7 @@ class TestHandleApi:
             reader.read()
 
 
-class TestHandleSheetSetup:
-    def test_success_returns_function_result(self) -> None:
-        """Sem falha, o valor da função passa."""
-        # Given / When / Then
-        assert Setup().open() == "planilha"
-
-    def test_sheet_not_found(self) -> None:
-        """Planilha inexistente tem erro próprio."""
-        # Given
-        setup = Setup(gspread.exceptions.SpreadsheetNotFound(FakeResponse(404)))
-
-        # When / Then
-        with pytest.raises(ds.SheetNotFoundError):
-            setup.open()
-
-    def test_403_is_access_denied(self) -> None:
-        """403 do Google é falta de permissão na planilha."""
-        # Given
-        setup = Setup(api_error(403))
-
-        # When / Then
-        with pytest.raises(ds.SheetAccessDeniedError):
-            setup.open()
-
-    @pytest.mark.parametrize("status", [400, 404, 500])
-    def test_other_status_is_unexpected_response(self, status: int) -> None:
-        """Outro status do Google é resposta inesperada com a causa."""
-        # Given
-        cause = api_error(status)
-        setup = Setup(cause)
-
-        # When
-        with pytest.raises(ds.ApiUnexpectedResponseError) as error:
-            setup.open()
-
-        # Then
-        assert error.value.cause is cause
-
-    @pytest.mark.parametrize(
-        ("raised", "expected"),
-        [
-            (requests.exceptions.ConnectionError(), ds.NetworkUnavailableError),
-            (requests.exceptions.ReadTimeout(), ds.NetworkTimeoutError),
-        ],
-    )
-    def test_network_failures_have_own_error(self, raised: Exception, expected: type) -> None:
-        """Sem internet e tempo esgotado têm erro próprio ao abrir a planilha."""
-        # Given
-        setup = Setup(raised)
-
-        # When / Then
-        with pytest.raises(expected):
-            setup.open()
-
-    def test_unknown_exception_passes_untouched(self) -> None:
-        """O que não é conhecido sobe como veio."""
-        # Given
-        setup = Setup(ZeroDivisionError("x"))
-
-        # When / Then
-        with pytest.raises(ZeroDivisionError):
-            setup.open()
-
-
 class TestGuardContexts:
-    def test_missing_credentials_file_keeps_path(self) -> None:
-        """Arquivo ausente vira erro com o caminho pedido."""
-        # Given / When
-        with pytest.raises(ds.CredentialsFileNotFoundError) as error, _guard.credentials_file("/tmp/cert.json"):
-            raise FileNotFoundError()
-
-        # Then
-        assert error.value.path == "/tmp/cert.json"
-
-    def test_os_error_on_save_is_save_error(self) -> None:
-        """Falha de disco ao gravar vira erro de gravação das credenciais."""
-        # Given / When / Then
-        with pytest.raises(ds.CredentialsSaveError), _guard.local_storage():
-            raise PermissionError()
-
     @pytest.mark.parametrize(
         ("raised", "expected"),
         [

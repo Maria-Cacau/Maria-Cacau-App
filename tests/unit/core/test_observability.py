@@ -3,6 +3,7 @@
 Cenários:
 - evento sem dados: só o nome; com dados: texto entre aspas, número e booleano sem;
 - ordem dos dados preservada;
+- o destino é o arquivo `logs.log` da pasta de dados e o evento chega nele;
 - criar outra instância não duplica o destino do log (cada evento sai uma vez).
 
 Fora deste arquivo: quais eventos cada módulo emite (`test_client.py`, `test_server.py`).
@@ -10,10 +11,13 @@ Fora deste arquivo: quais eventos cada módulo emite (`test_client.py`, `test_se
 
 import logging
 from enum import Enum
+from pathlib import Path
 
 import pytest
 
-from maria_cacau.core.observability import AppEvent, _Observability, observability
+from maria_cacau.core.environment import DATA_DIR
+from maria_cacau.core.observability import (AppEvent, _Observability,
+                                            observability)
 
 
 class Event(Enum):
@@ -49,3 +53,17 @@ class TestObservabilityFormat:
 
         # Then
         assert logging.getLogger("maria_cacau").handlers == before
+
+    def test_event_reaches_log_file_in_data_dir(self) -> None:
+        """O destino é `logs.log` na pasta de dados e o evento é gravado lá."""
+        # Given
+        handlers = [h for h in logging.getLogger("maria_cacau").handlers if isinstance(h, logging.FileHandler)]
+
+        # When
+        observability.log(Event.SAMPLE, marker="arquivo-12345")
+        for handler in handlers:
+            handler.flush()
+
+        # Then
+        assert [Path(h.baseFilename) for h in handlers] == [DATA_DIR / "logs.log"]
+        assert 'SAMPLE  marker="arquivo-12345"' in (DATA_DIR / "logs.log").read_text(encoding="utf-8")
