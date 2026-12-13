@@ -11,7 +11,7 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from maria_cacau.assets import strings
-from maria_cacau.core.build import BuildChannel, BuildInfo
+from maria_cacau.core.app_info import AppChannel, AppInfo
 from maria_cacau.core.helpers import format_datetime, format_relative_datetime
 from maria_cacau.core.ids import UpdatesId
 
@@ -164,8 +164,8 @@ class UpdatesSectionView(QWidget):
 
     ## MARK: - Public
 
-    def show_details(self, build: BuildInfo, last_check: datetime | None) -> None:
-        if build.channel is BuildChannel.STABLE:
+    def show_details(self, build: AppInfo, last_check: datetime | None) -> None:
+        if build.channel is AppChannel.STABLE:
             checked = format_relative_datetime(last_check) if last_check else strings.UPDATES_NEVER_CHECKED
             rows = [
                 DSDetailRow(strings.UPDATES_ROW_VERSION, build.version, value_style=DSLabelStyle.mono),
