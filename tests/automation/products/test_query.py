@@ -19,8 +19,6 @@ import pytest
 import requests
 
 from maria_cacau.core.ids import ProductsId, ProductsTab
-from maria_cacau.features.home.sub_features.summary.domain.signals import \
-    signals
 from tests.support.screens.products import ProductsScreen
 
 _WEEK = (date(2026, 12, 7), date(2026, 12, 13))
@@ -158,7 +156,7 @@ class TestProductsQuery:
         assert products.is_enabled(ProductsId.CLEAR)
         sheet_fault(_offline())
         with expected_dialog():
-            failing = products.begin_query(signals.error)
+            failing = products.begin_query(failing=True)
             assert not products.is_enabled(ProductsId.CLEAR)
             products.finish_query(failing)
         assert products.is_enabled(ProductsId.CLEAR)

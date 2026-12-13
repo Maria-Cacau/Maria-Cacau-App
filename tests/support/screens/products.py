@@ -5,21 +5,20 @@ from dataclasses import dataclass
 from datetime import date
 
 import pytest
-from mc_designsystem.components import (DSBadge, DSDateInput, DSEmptyState,
-                                        DSLabel, DSTable, DSTabs)
+from mc_designsystem.components import (DSBadge, DSDateInput, DSLabel, DSTable,
+                                        DSTabs)
 from mc_designsystem.helpers import DSIdentifierPart, ds_part_name
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QWidget
 from pytestqt.qtbot import QtBot
-from pytestqt.wait_signal import SignalBlocker
 
 from maria_cacau.core.ids import ProductsId, ProductsTab
+from maria_cacau.features.home.sub_features.sidebar.domain.models import \
+    SidebarItem
 from maria_cacau.features.home.sub_features.summary.domain.signals import \
     signals
 
-from ._screen import Screen
+from ._report import ReportScreen
 
-_QUERY_TIMEOUT_MS = 5_000
 _DAY_SUMMARY = re.compile(r"(\d+) pedido\(s\) · ([\d.]+) itens")
 
 
@@ -44,41 +43,14 @@ def _quantity(cell: str) -> int:
     return int(cell.split()[0].replace(".", ""))
 
 
-class ProductsScreen(Screen):
+class ProductsScreen(ReportScreen):
+    _ids = ProductsId
+    _signals = signals
+    sidebar_item = SidebarItem.PRODUCTS
+
     def set_period(self, start: date, end: date) -> None:
         self.find(DSDateInput, ProductsId.DATE_START).set_date(start)
         self.find(DSDateInput, ProductsId.DATE_END).set_date(end)
-
-    def query(self) -> None:
-        with self._qtbot.waitSignal(signals.report_generated, timeout=_QUERY_TIMEOUT_MS):
-            self.click(ProductsId.QUERY)
-
-    def query_failing(self) -> None:
-        with self._qtbot.waitSignal(signals.error, timeout=_QUERY_TIMEOUT_MS):
-            self.click(ProductsId.QUERY)
-
-    def query_twice(self) -> None:
-        with self._qtbot.waitSignal(signals.report_generated, timeout=_QUERY_TIMEOUT_MS):
-            self.click(ProductsId.QUERY)
-            self.click(ProductsId.QUERY)
-
-    def begin_query(self, outcome=signals.report_generated) -> SignalBlocker:
-        """Clica em Consultar sem esperar; `finish_query` espera o `outcome` (resultado ou erro)."""
-        pending = self._qtbot.waitSignal(outcome, timeout=_QUERY_TIMEOUT_MS)
-        self.click(ProductsId.QUERY)
-        return pending
-
-    def finish_query(self, pending: SignalBlocker) -> None:
-        pending.wait()
-
-    def clear(self) -> None:
-        self.click(ProductsId.CLEAR)
-
-    def copy(self) -> None:
-        self.click(ProductsId.COPY)
-
-    def save(self) -> None:
-        self.click(ProductsId.SAVE)
 
     def open_tab(self, tab: ProductsTab) -> None:
         tabs = self.find(DSTabs, ProductsId.TABS)
@@ -96,9 +68,6 @@ class ProductsScreen(Screen):
             self.find(DSDateInput, ProductsId.DATE_START).date,
             self.find(DSDateInput, ProductsId.DATE_END).date,
         )
-
-    def is_enabled(self, identifier: ProductsId) -> bool:
-        return self.find(QWidget, identifier).isEnabled()
 
     @property
     def day_groups(self) -> list[DayGroup]:
@@ -141,10 +110,6 @@ class ProductsScreen(Screen):
         return matches[0]
 
     @property
-    def is_empty(self) -> bool:
-        return self.find(DSEmptyState, ProductsId.EMPTY_STATE).isVisible()
-
-    @property
     def orders_count(self) -> str:
         return self._stat_value(ProductsId.STAT_ORDERS)
 
@@ -169,9 +134,6 @@ class ProductsScreen(Screen):
     def _table_lines(self) -> list[str]:
         return self.find(DSTable, ProductsId.TABLE).to_text().split("\n")
 
-    def _stat_value(self, stat: ProductsId) -> str:
-        return self.find(DSLabel, ds_part_name(stat, DSIdentifierPart.VALUE)).text()
-
 
 def _group_quantities(table: DSTable) -> dict[str, int]:
     lines = table.to_text().split("\n")[1:]
@@ -181,5 +143,6 @@ def _group_quantities(table: DSTable) -> dict[str, int]:
 @pytest.fixture
 def products(qtbot: QtBot, main_window) -> ProductsScreen:
     screen = ProductsScreen(qtbot, main_window)
+    screen.open()
     screen.clear()
     return screen

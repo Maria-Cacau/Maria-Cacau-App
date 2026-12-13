@@ -98,6 +98,11 @@ _ORDERS = (
     _Order("90007,0", 3, "29/12/2026", "Correio", (_Item("brownie", 3, _BROWNIE),), 25.0, 40.0),
     _Order("90008,0", 4, "04/01/2027", "Retirada", (_Item("Pirulito", 20, _PIRULITO),), 0.0, 50.0),
     _Order("90009,0", 1, "05/01/2027", "Motoboy", (_Item("Pirulitos", 5, _PIRULITO),), 15.0, 27.5),
+    _Order("90010,0", 1, "11/01/2027", "Retirada", (_Item("Pirulito", 10, _PIRULITO),), 0.0, 25.0),
+    _Order("90011,0", 2, "11/01/2027", "Retirada", (_Item("Pirulito", 10, _PIRULITO),), 0.0, 45.0),
+    _Order("90012,0", 3, "11/01/2027", "Motoboy", (_Item("Trufa", 20, _TRUFA),), 0.0, 0.0),
+    _Order("90013,0", 4, "11/01/2027", "Sedex", (_Item("Pirulito", 10, _PIRULITO),), 0.0, 24.99),
+    _Order("90014,0", 1, "11/01/2027", "Sedex", (_Item("Bombom", 10, _BOMBOM),), 0.0, 30.0),
 )
 
 ROWS: list[list[str]] = [_row(order) for order in _ORDERS]

@@ -2,14 +2,21 @@
 
 from typing import TypeVar
 
+from mc_designsystem.helpers import DSIdentifierPart, ds_part_name
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QWidget
 from pytestqt.qtbot import QtBot
+
+from maria_cacau.core.ids import SidebarId
+from maria_cacau.features.home.sub_features.sidebar.domain.models import \
+    SidebarItem
 
 T = TypeVar("T", bound=QWidget)
 
 
 class Screen:
+    sidebar_item: SidebarItem
+
     def __init__(self, qtbot: QtBot, window: QWidget) -> None:
         self._qtbot = qtbot
         self._window = window
@@ -27,3 +34,10 @@ class Screen:
         assert widget.isVisible(), f"{str(identifier)!r} não está visível"
         assert widget.isEnabled(), f"{str(identifier)!r} está desabilitado"
         self._qtbot.mouseClick(widget, Qt.MouseButton.LeftButton)
+
+    def is_enabled(self, identifier: str) -> bool:
+        return self.find(QWidget, identifier).isEnabled()
+
+    def open(self) -> None:
+        """Entra na tela pelo item da sidebar, como o usuário."""
+        self.click(ds_part_name(SidebarId.ROOT, DSIdentifierPart.ITEM, self.sidebar_item))

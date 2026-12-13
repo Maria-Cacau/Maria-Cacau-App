@@ -16,6 +16,7 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from maria_cacau.assets import strings
+from maria_cacau.core.ids import DeliveriesId
 
 from ..domain.models import DeliverySummaryModel
 
@@ -43,16 +44,21 @@ class DeliveryView(QWidget):
 
     def _setup_components(self) -> None:
         # Input group (filtro)
-        self._date = DSDateInput(strings.DELIVERIES_DATE, date.today())
+        self._date = DSDateInput(
+            strings.DELIVERIES_DATE, date.today(), identifier=DeliveriesId.DATE
+        )
 
         self._but_query = DSButton(
             strings.DELIVERIES_QUERY,
             DSButtonType.PRIMARY,
             image=DSImage.from_icon(DSIcon.SEARCH),
+            identifier=DeliveriesId.QUERY,
         )
         self._but_query.set_action(self.generate_report.emit)
 
-        self._but_clear = DSButton(strings.DELIVERIES_CLEAR, DSButtonType.SECONDARY)
+        self._but_clear = DSButton(
+            strings.DELIVERIES_CLEAR, DSButtonType.SECONDARY, identifier=DeliveriesId.CLEAR
+        )
         self._but_clear.set_action(self.clear_report.emit)
 
         self._filters = DSInputGroup(
@@ -66,23 +72,29 @@ class DeliveryView(QWidget):
             strings.DELIVERIES_EMPTY_TITLE,
             strings.DELIVERIES_EMPTY_MESSAGE,
             image=DSImage.from_icon(DSIcon.SEARCH),
+            identifier=DeliveriesId.EMPTY_STATE,
         )
 
         # Cards de estatística
         self._stat_total = DSStatCard(
-            strings.DELIVERIES_STAT_TOTAL, "0", strings.DELIVERIES_STAT_TOTAL_SUB
+            strings.DELIVERIES_STAT_TOTAL,
+            "0",
+            strings.DELIVERIES_STAT_TOTAL_SUB,
+            identifier=DeliveriesId.STAT_TOTAL,
         )
         self._stat_pendent = DSStatCard(
             strings.DELIVERIES_STAT_PENDENT,
             "0",
             strings.DELIVERIES_STAT_PENDENT_SUB,
             accent=DSStatusType.WARNING.color,
+            identifier=DeliveriesId.STAT_PENDENT,
         )
         self._stat_carriers = DSStatCard(
             strings.DELIVERIES_STAT_CARRIERS,
             "0",
             strings.DELIVERIES_STAT_CARRIERS_SUB,
             accent=DSStatusType.INFO.color,
+            identifier=DeliveriesId.STAT_CARRIERS,
         )
 
         # Gráfico por transportadora
@@ -90,7 +102,9 @@ class DeliveryView(QWidget):
         self._chart_panel = DSContainer(shadow=False)
         self._chart_layout = QVBoxLayout(self._chart_panel)
         self._chart_layout.setContentsMargins(*[self._chart_panel.padding] * 4)
-        self._chart = DSBarChart(style=DSBarChartStyle.ROUNDED, highlight_max=True)
+        self._chart = DSBarChart(
+            style=DSBarChartStyle.ROUNDED, highlight_max=True, identifier=DeliveriesId.CHART
+        )
         self._chart_layout.addWidget(self._chart)
 
         # Seção de pagamentos pendentes
@@ -99,6 +113,7 @@ class DeliveryView(QWidget):
             DSButtonType.SECONDARY,
             DSButtonWidth.AUTO,
             image=DSImage.from_icon(DSIcon.SAVE),
+            identifier=DeliveriesId.SAVE,
         )
         self._but_save.set_action(self.save_report.emit)
 
@@ -107,6 +122,7 @@ class DeliveryView(QWidget):
             DSButtonType.SECONDARY,
             DSButtonWidth.AUTO,
             image=DSImage.from_icon(DSIcon.COPY),
+            identifier=DeliveriesId.COPY,
         )
         self._but_copy.set_action(self.copy_report.emit)
 
@@ -126,9 +142,13 @@ class DeliveryView(QWidget):
                 align=Qt.AlignmentFlag.AlignRight,
                 width=160,
             ),
-        ])
+        ], identifier=DeliveriesId.TABLE)
 
-        self._no_pendent = DSLabel(strings.DELIVERIES_NO_PENDENT, DSLabelStyle.body_muted)
+        self._no_pendent = DSLabel(
+            strings.DELIVERIES_NO_PENDENT,
+            DSLabelStyle.body_muted,
+            identifier=DeliveriesId.NO_PENDENT,
+        )
 
     def _setup_layout(self) -> None:
         self._result = QWidget()
