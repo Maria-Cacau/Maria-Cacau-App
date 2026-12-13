@@ -22,7 +22,7 @@ Quando o usuário pedir "finalizar a demanda" (ou variações), executar sempre:
 `Maria-Cacau-Study/demandas/ci-cd/`). Não rodar nenhum dos dois manualmente ao finalizar; o CI
 resolve. Só rodar `isort` manual se o usuário pedir explicitamente antes disso.
 
-O workflow `pre-merge` (`.github/workflows/pre-merge.yml`) substitui o antigo `evidence-check`: exige a evidência do Notion aprovada e preenche o PR na evidência.
+Um PR roda um workflow só, o `pr` (`.github/workflows/pr.yml`): `Verify` → `Tests` e `Evidence` → `Result`, o único check obrigatório. O job `Evidence` exige a evidência do Notion aprovada e preenche o PR na evidência; o `pre-merge.yml` só recebe o aviso do Notion e repete esse job.
 
 Nunca trazer código de outras branches, nunca abrir PR automaticamente.
 
