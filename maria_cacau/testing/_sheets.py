@@ -7,6 +7,7 @@ from copy import deepcopy
 from gspread.exceptions import WorksheetNotFound
 from gspread.utils import a1_to_rowcol
 
+from ._faults import raise_pending
 from .data import HEADER, ROWS, TAB
 
 _ROW_RANGE = re.compile(r"^(\d+):(\d+)$")
@@ -25,13 +26,16 @@ class _FakeWorksheet:
         self._grid = grid
 
     def row_values(self, row: int) -> list[str]:
+        raise_pending()
         return _trim(self._grid[row - 1]) if row <= len(self._grid) else []
 
     def col_values(self, col: int) -> list[str]:
+        raise_pending()
         values = [row[col - 1] if col <= len(row) else "" for row in self._grid]
         return _trim(values)
 
     def batch_get(self, ranges: list[str]) -> list[list[list[str]]]:
+        raise_pending()
         return [self._get(a1) for a1 in ranges]
 
     def batch_update(self, updates: list[dict]) -> None:

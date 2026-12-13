@@ -13,3 +13,14 @@ class ProductsId(StrEnum):
     STAT_ITEMS = "products.stat_items"
     STAT_UNIQUE = "products.stat_unique"
     TABLE = "products.table"
+    COPY = "products.copy"
+    SAVE = "products.save"
+    TABS = "products.tabs"
+    DAY = "products.day"
+    ORDER = "products.order"
+
+
+class ProductsTab(StrEnum):
+    PERIOD = "period"
+    DAY = "day"
+    ORDER = "order"

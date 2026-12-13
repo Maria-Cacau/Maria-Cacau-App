@@ -12,6 +12,7 @@ from mc_designsystem.components import (DSBadge, DSBarChart, DSBarChartItem,
                                         DSSectionHeader, DSSizeMode,
                                         DSStatCard, DSTable, DSTableColumn,
                                         DSTabs)
+from mc_designsystem.helpers import DSIdentifierPart, ds_part_name
 from mc_designsystem.tokens import (LAYOUT, DSIcon, DSLabelStyle, DSStatusType,
                                     qss_color)
 from PyQt6.QtCore import Qt, pyqtSignal
@@ -20,7 +21,7 @@ from PyQt6.QtWidgets import (QHBoxLayout, QSizePolicy, QStackedWidget,
                              QVBoxLayout, QWidget)
 
 from maria_cacau.assets import strings
-from maria_cacau.core.ids import ProductsId
+from maria_cacau.core.ids import ProductsId, ProductsTab
 
 from ..domain.models import (DayModel, OrderModel, ProductRowModel,
                              ProductsSummaryModel)
@@ -28,9 +29,9 @@ from ..domain.models import (DayModel, OrderModel, ProductRowModel,
 _DATE_FORMAT = "%d/%m/%Y"
 _GROUP_HEADER_NAME = "summaryGroupHeader"
 _QUANTITY_WIDTH = 96
-_TAB_PERIOD = "period"
-_TAB_DAY = "day"
-_TAB_ORDER = "order"
+_TAB_PERIOD = ProductsTab.PERIOD
+_TAB_DAY = ProductsTab.DAY
+_TAB_ORDER = ProductsTab.ORDER
 _TABS = (_TAB_PERIOD, _TAB_DAY, _TAB_ORDER)
 _CHART_COLOR = QColor("#CF7347")
 
@@ -81,6 +82,7 @@ class SummaryView(QWidget):
             strings.BTN_SALVAR,
             DSButtonType.SECONDARY,
             image=DSImage.from_icon(DSIcon.SAVE),
+            identifier=ProductsId.SAVE,
         )
         self._but_save.set_action(self.save_report.emit)
 
@@ -89,6 +91,7 @@ class SummaryView(QWidget):
             DSButtonType.SECONDARY,
             DSButtonWidth.AUTO,
             image=DSImage.from_icon(DSIcon.COPY),
+            identifier=ProductsId.COPY,
         )
         self._but_copy.set_action(self.copy_report.emit)
 
@@ -140,6 +143,7 @@ class SummaryView(QWidget):
                 DSOption(_TAB_ORDER, strings.PRODUCTS_TAB_ORDER),
             ],
             current=_TAB_PERIOD,
+            identifier=ProductsId.TABS,
         )
         self._tabs.current_changed.connect(self._on_tab_changed)
 
@@ -335,7 +339,9 @@ def _make_groups_page(layout: QVBoxLayout) -> QWidget:
     return page
 
 
-def _make_group_table(products: list[ProductRowModel], show_header: bool) -> DSTable:
+def _make_group_table(
+    products: list[ProductRowModel], show_header: bool, identifier: str
+) -> DSTable:
     table = DSTable([
         DSTableColumn(
             strings.PRODUCTS_COLUMN_QUANTITY,
@@ -344,7 +350,7 @@ def _make_group_table(products: list[ProductRowModel], show_header: bool) -> DST
             width=_QUANTITY_WIDTH,
         ),
         DSTableColumn(strings.PRODUCTS_COLUMN_PRODUCT, stretch=True),
-    ])
+    ], identifier=identifier)
     table.show_header = show_header
     table.set_rows([(p.quantity_label, p.name) for p in products])
     return table
@@ -371,11 +377,18 @@ def _make_group_header(
 
 
 def _make_day_group(day: DayModel, palette: DSPalette) -> DSTable:
-    table = _make_group_table(day.products, show_header=True)
+    group = ds_part_name(ProductsId.DAY, day.date)
+    table = _make_group_table(day.products, show_header=True, identifier=group)
     table.custom_header = _make_group_header(
         palette,
-        DSLabel(day.date, DSLabelStyle.mono_bold),
-        DSLabel(day.summary_label, DSLabelStyle.body_muted),
+        DSLabel(
+            day.date, DSLabelStyle.mono_bold,
+            identifier=ds_part_name(group, DSIdentifierPart.TITLE),
+        ),
+        DSLabel(
+            day.summary_label, DSLabelStyle.body_muted,
+            identifier=ds_part_name(group, DSIdentifierPart.SUBTITLE),
+        ),
     )
     return table
 
@@ -394,11 +407,21 @@ def _make_day_band(day: DayModel, palette: DSPalette) -> QWidget:
 
 
 def _make_order_group(order: OrderModel, palette: DSPalette) -> DSTable:
-    table = _make_group_table(order.products, show_header=False)
+    group = ds_part_name(ProductsId.ORDER, order.number)
+    table = _make_group_table(order.products, show_header=False, identifier=group)
     table.custom_header = _make_group_header(
         palette,
-        DSLabel(order.number_label, DSLabelStyle.mono_bold),
-        DSBadge(order.delivery_type, dot=False),
-        trailing=DSLabel(order.phone, DSLabelStyle.mono_muted),
+        DSLabel(
+            order.number_label, DSLabelStyle.mono_bold,
+            identifier=ds_part_name(group, DSIdentifierPart.TITLE),
+        ),
+        DSBadge(
+            order.delivery_type, dot=False,
+            identifier=ds_part_name(group, DSIdentifierPart.SUBTITLE),
+        ),
+        trailing=DSLabel(
+            order.phone, DSLabelStyle.mono_muted,
+            identifier=ds_part_name(group, DSIdentifierPart.TRAILING),
+        ),
     )
     return table
