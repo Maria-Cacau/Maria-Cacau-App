@@ -10,3 +10,5 @@ jobs:
     permissions:
       contents: read
     uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-ci.yml@v2
+    with:
+      install: '.[test]'

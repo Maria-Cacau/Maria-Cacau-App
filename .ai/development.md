@@ -36,6 +36,15 @@ planilha é falsa e fixa, com pedidos em dezembro de 2026: nos filtros de data, 
 pendente. Tudo o que o app grava (planilha, credenciais, cache, log) é descartado ao fechar. Sem a
 variável, o comportamento é o de sempre.
 
+## Rodar os testes
+```bash
+pip install -e ".[test]"
+pytest
+QT_QPA_PLATFORM=offscreen pytest   # sem abrir janelas
+```
+- `tests/smoke/` — o app inteiro no ambiente de teste, pelo clique (abre autenticado, consulta produtos).
+- `tests/support/` — fixtures e utilitários: janela principal, guardas de rede e diálogo, telas.
+
 ## Instalar dependências de build
 ```bash
 scripts/build.sh build   # ou scripts\build.bat build no Windows
