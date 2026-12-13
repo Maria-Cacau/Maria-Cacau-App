@@ -109,9 +109,6 @@ class TestDeliveriesQuery:
         assert deliveries.date == date.today()
 
     @pytest.mark.scenario("MCBDD-38")
-    @pytest.mark.xfail(
-        strict=True, reason="Limpar aceita clique durante a consulta; correção pendente"
-    )
     def test_clear_is_disabled_while_querying(
         self, deliveries: DeliveriesScreen, sheet_fault: Callable, expected_dialog: Callable
     ):

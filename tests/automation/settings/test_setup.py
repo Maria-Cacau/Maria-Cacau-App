@@ -62,10 +62,6 @@ class TestSetup:
         assert not products.is_empty
 
     @pytest.mark.scenario("MCBDD-49")
-    @pytest.mark.xfail(
-        strict=True,
-        reason="Ao reabrir, o app escolhe a última planilha adicionada e não a que estava em uso",
-    )
     def test_reopening_keeps_certificate_sheets_and_the_one_in_use(
         self, settings: SettingsScreen
     ):
