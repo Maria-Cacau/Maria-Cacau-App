@@ -14,8 +14,7 @@ Cenários de `payment_day`:
 Cenários de `has_last_name`:
 - nome com um só termo não tem sobrenome; com dois ou mais tem (espaços extras ignorados).
 
-Fora deste arquivo: `has_last_name` (coberto pelo use case, que o usa nos avisos), textos e linhas
-da tela e a leitura da resposta (mapper).
+Fora deste arquivo: textos e linhas da tela (use case) e a leitura da resposta (mapper).
 """
 
 from datetime import date
