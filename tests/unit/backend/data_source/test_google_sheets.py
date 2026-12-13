@@ -6,17 +6,21 @@ Cenários:
 - pedidos de um dia, de um período (primeiro e último dia incluídos) e por número (ausente é `None`);
 - data inválida e período invertido recusados;
 - título alternativo da data chega com o nome canônico nas três buscas;
-- gravação só nas duas colunas do Meta, entre todas as colunas conhecidas.
+- gravação só nas duas colunas do Meta, entre todas as colunas conhecidas;
+- escolha do cliente: em produção autentica no Google com as credenciais e escopo certos, mede a cota e
+  nunca usa a planilha falsa; em teste usa só a falsa e nunca o Google.
 
 Fora deste arquivo: o que a leitura faz por baixo (`test_viewmodel.py`), erros do Google e a cota.
 """
 
 import pytest
 
+from maria_cacau import testing
 from maria_cacau.backend.data_source import SheetCols, _google_sheets
 from maria_cacau.backend.data_source._google_sheets import \
     GoogleSheetsDataSource
 from maria_cacau.backend.data_source._viewmodel import _SheetsViewModel
+from maria_cacau.core.environment import AppEnvironment
 from maria_cacau.backend.data_source.errors._errors import (
     CredentialsFormatError, InvalidDateFormatError, InvalidDateRangeError,
     SheetFieldNotWritableError, SheetIdInvalidError)
@@ -212,3 +216,74 @@ class TestUpdateOrder:
 
         # Then
         assert accepted == ["meta status", "meta dt envio"]
+
+
+class ClientFactorySpies:
+    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.real_client = type("RealClient", (), {"http_client": object()})()
+        self.fake_client = object()
+        self.credentials_calls: list[tuple[dict, list[str]]] = []
+        self.authorize_calls: list[object] = []
+        self.usage_calls: list[object] = []
+        self.fake_calls = 0
+        outer = self
+
+        class CredentialsSpy:
+            @staticmethod
+            def from_service_account_info(info: dict, scopes: list[str]) -> str:
+                outer.credentials_calls.append((info, scopes))
+                return "creds"
+
+        def authorize(creds: object) -> object:
+            self.authorize_calls.append(creds)
+            return self.real_client
+
+        def fake_client_factory() -> object:
+            self.fake_calls += 1
+            return self.fake_client
+
+        monkeypatch.setattr(_google_sheets, "Credentials", CredentialsSpy)
+        monkeypatch.setattr(_google_sheets.gspread, "authorize", authorize)
+        monkeypatch.setattr(_google_sheets, "track_api_usage", self.usage_calls.append)
+        monkeypatch.setattr(testing, "create_sheets_client", fake_client_factory)
+
+
+@pytest.fixture
+def spies(monkeypatch: pytest.MonkeyPatch) -> ClientFactorySpies:
+    return ClientFactorySpies(monkeypatch)
+
+
+class TestCreateClient:
+    def test_production_authorizes_against_google(
+        self, monkeypatch: pytest.MonkeyPatch, spies: ClientFactorySpies
+    ) -> None:
+        """Em produção o cliente é o do Google, autenticado com as credenciais e o escopo de planilhas."""
+        # Given
+        monkeypatch.setattr(_google_sheets, "ENVIRONMENT", AppEnvironment.PROD)
+
+        # When
+        client = _google_sheets._create_client(CREDENTIALS)
+
+        # Then
+        assert client is spies.real_client
+        assert spies.credentials_calls == [(CREDENTIALS, ["https://www.googleapis.com/auth/spreadsheets"])]
+        assert spies.authorize_calls == ["creds"]
+        assert spies.usage_calls == [spies.real_client.http_client]
+        assert spies.fake_calls == 0
+
+    def test_test_environment_uses_only_the_fake_client(
+        self, monkeypatch: pytest.MonkeyPatch, spies: ClientFactorySpies
+    ) -> None:
+        """Em teste o cliente é o falso e o Google nunca é chamado."""
+        # Given
+        monkeypatch.setattr(_google_sheets, "ENVIRONMENT", AppEnvironment.TEST)
+
+        # When
+        client = _google_sheets._create_client(CREDENTIALS)
+
+        # Then
+        assert client is spies.fake_client
+        assert spies.fake_calls == 1
+        assert spies.credentials_calls == []
+        assert spies.authorize_calls == []
+        assert spies.usage_calls == []

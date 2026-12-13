@@ -9,6 +9,8 @@ Cenários:
 - erro: rede, timeout e corpo inválido, 5xx, 429 e códigos de limite são indisponibilidade; códigos
   190/102/10 e 200-299 são credencial; o resto é recusa; a indisponibilidade vence o código de
   credencial; a mensagem leva status, texto e `fbtrace_id`.
+- escolha da chamada: em produção o envio vai por `requests.post` com URL, corpo e timeout certos e
+  nunca pela resposta falsa; em teste é o contrário.
 
 Fora deste arquivo: o que o serviço grava na planilha depois de cada erro (service).
 """
@@ -18,6 +20,7 @@ import json
 import pytest
 import requests
 
+from maria_cacau import testing
 from maria_cacau.backend.features.orders.subfeatures.conversion.errors import (
     MetaAuthError, MetaNotConfiguredError, MetaRejectedError,
     MetaUnavailableError)
@@ -25,7 +28,7 @@ from maria_cacau.backend.features.orders.subfeatures.conversion.meta import \
     repository as meta_repository
 from maria_cacau.backend.features.orders.subfeatures.conversion.meta.repository import \
     MetaRepository
-from maria_cacau.core.environment import DATA_DIR
+from maria_cacau.core.environment import DATA_DIR, AppEnvironment
 from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
 from tests.mocks.meta import GraphResponse, PostSpy, graph_error
 
@@ -280,3 +283,59 @@ class TestMetaRepositoryErrors:
         with pytest.raises(MetaRejectedError) as raised:
             MetaRepository().send_event(EVENT)
         assert raised.value.dev_message.endswith("[400] Invalid parameter (fbtrace_id=AbC123)")
+
+
+class TestMetaRepositoryPostChoice:
+    @pytest.fixture
+    def calls(self, monkeypatch: pytest.MonkeyPatch) -> dict[str, list]:
+        recorded: dict[str, list] = {"real": [], "fake": []}
+
+        def real_post(url: str, data: dict, timeout: float) -> GraphResponse:
+            recorded["real"].append((url, data, timeout))
+            return GraphResponse()
+
+        def fake_post(url: str, data: dict, timeout: float) -> GraphResponse:
+            recorded["fake"].append((url, data, timeout))
+            return GraphResponse()
+
+        monkeypatch.setattr(meta_repository.requests, "post", real_post)
+        monkeypatch.setattr(testing, "fake_meta_post", fake_post)
+        return recorded
+
+    def test_production_posts_to_the_graph_api(
+        self, monkeypatch: pytest.MonkeyPatch, calls: dict[str, list]
+    ) -> None:
+        """Em produção o evento sai por `requests.post`, para o dataset, com o token e o timeout pedidos."""
+        # Given
+        monkeypatch.setattr(meta_repository, "ENVIRONMENT", AppEnvironment.PROD)
+        configure("token-1", {"dataset_id": "123"})
+
+        # When
+        MetaRepository().send_event(EVENT, timeout=7.0)
+
+        # Then
+        assert calls["fake"] == []
+        assert len(calls["real"]) == 1
+        url, data, timeout = calls["real"][0]
+        assert url == "https://graph.facebook.com/v26.0/123/events"
+        assert data == {"access_token": "token-1", "data": json.dumps([EVENT])}
+        assert timeout == 7.0
+
+    def test_test_environment_never_reaches_requests(
+        self, monkeypatch: pytest.MonkeyPatch, calls: dict[str, list]
+    ) -> None:
+        """Em teste só a resposta falsa é chamada, com os mesmos argumentos."""
+        # Given
+        monkeypatch.setattr(meta_repository, "ENVIRONMENT", AppEnvironment.TEST)
+        configure("token-1", {"dataset_id": "123"})
+
+        # When
+        MetaRepository().send_event(EVENT, timeout=7.0)
+
+        # Then
+        assert calls["real"] == []
+        assert calls["fake"] == [(
+            "https://graph.facebook.com/v26.0/123/events",
+            {"access_token": "token-1", "data": json.dumps([EVENT])},
+            7.0,
+        )]
