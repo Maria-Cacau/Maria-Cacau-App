@@ -1,6 +1,6 @@
 """Pedidos fixos do ambiente de teste, no formato de texto brasileiro que a planilha usa."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from maria_cacau.backend.data_source.sheet_mapper import (PaymentCols,
                                                           ProductCols,
@@ -26,6 +26,7 @@ class _Order:
     shipping:  float
     paid:      float
     note:      str = ""
+    cells:     dict[str, str] = field(default_factory=dict)
 
 
 _ORDINALS = {1: "Um", 2: "Dois", 3: "Três", 4: "Quatro"}
@@ -85,6 +86,7 @@ def _row(order: _Order) -> list[str]:
         PaymentCols.TYPE.slot(1):      "Pix",
         PaymentCols.CONFIRMED.slot(1): "1",
     }
+    cells |= order.cells
     return [cells.get(col, "") for col in HEADER]
 
 
