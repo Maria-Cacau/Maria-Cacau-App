@@ -22,8 +22,7 @@ from tests.support.screens.products import ProductsScreen
 from tests.support.screens.settings import Certificate, SettingsScreen
 from tests.support.system import OpenDialog
 
-from ._data import (OTHER_ID, OTHER_NAME, SEEDED, SHEET_ID, SHEET_NAME,
-                    link)
+from ._data import OTHER_ID, OTHER_NAME, SEEDED, SHEET_ID, SHEET_NAME, link
 
 _ACCOUNT = "store@example.com"
 _STATUS = "Configurado"
