@@ -17,7 +17,6 @@ from maria_cacau.core.ids import UpdatesId
 
 from ..domain.models import UpdateState, UpdateStatusModel
 from ._labels import fitted_width
-from ._messages import FAILURE_TEXT
 
 _LABEL_WIDTH = 160
 _ROW_SPACING = 4
@@ -47,7 +46,10 @@ class UpdatesSectionView(QWidget):
         self._setup_actions()
 
     def _setup_components(self) -> None:
+        # Título da seção
         self._header = DSSectionHeader(strings.UPDATES_SECTION_TITLE)
+
+        # Card com versão, canal, última verificação e o botão de verificar
         self._card = DSContainer(identifier=UpdatesId.SECTION)
         self._details = DSDetailList(
             label_width=_LABEL_WIDTH, row_spacing=_ROW_SPACING, identifier=UpdatesId.DETAILS
@@ -58,7 +60,11 @@ class UpdatesSectionView(QWidget):
             DSButtonWidth.AUTO,
             identifier=UpdatesId.CHECK,
         )
+
+        # Faixa com a situação atual e a ação dela
         self._notice = DSNotice("", identifier=UpdatesId.NOTICE)
+
+        # Motivo do botão desativado na versão de desenvolvimento
         self._dev_note = DSLabel(strings.UPDATES_DEV_NOTE, DSLabelStyle.body_muted)
 
     def _setup_layout(self) -> None:
@@ -148,7 +154,7 @@ class UpdatesSectionView(QWidget):
                     else self.download_requested
                 )
                 self._set_notice(
-                    FAILURE_TEXT[state],
+                    state.failure_text,
                     DSStatusType.ERROR,
                     DSIcon.X_CIRCLE,
                     self._notice_button(strings.UPDATES_BTN_RETRY, DSButtonType.DESTRUCTIVE, signal),

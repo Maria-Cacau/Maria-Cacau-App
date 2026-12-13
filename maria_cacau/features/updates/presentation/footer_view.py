@@ -16,7 +16,6 @@ from maria_cacau.core.ids import UpdatesId
 
 from ..domain.models import UpdateState, UpdateStatusModel
 from ._labels import fitted_width
-from ._messages import FAILURE_TEXT
 
 _ITEM_HEIGHT = 24
 _CANCEL_SIZE = 20
@@ -60,6 +59,7 @@ class UpdatesFooterView(QWidget):
         self._setup_actions()
 
     def _setup_components(self) -> None:
+        # Avisos clicáveis: versão disponível (baixar) e versão pronta (atualizar)
         palette = _warning_palette()
         self._but_download = DSButton(
             strings.UPDATES_FOOTER_AVAILABLE,
@@ -80,6 +80,7 @@ class UpdatesFooterView(QWidget):
             identifier=UpdatesId.FOOTER_INSTALL,
         )
 
+        # Download: texto com o tamanho, barra, porcentagem e o X de cancelar
         self._progress_text = DSLabel("", DSLabelStyle.caption)
         text_width = fitted_width(self._progress_text, self._widest_progress_text(), _TEXT_WIDTH)
         self._progress_text.setFixedWidth(text_width)
@@ -103,6 +104,7 @@ class UpdatesFooterView(QWidget):
         block_width = text_width + _BAR_WIDTH + percent_width + _CANCEL_SIZE + 3 * _BLOCK_GAP
         self._download_block.setFixedSize(block_width, _ITEM_HEIGHT)
 
+        # Falha: ícone, mensagem e Tentar de novo
         error = DSStatusType.ERROR.color
         self._error_icon = DSIconLabel(DSIcon.X_CIRCLE, DSIconSize.SM, error)
         self._error_text = DSLabel("", DSLabelStyle.caption_medium)
@@ -117,6 +119,7 @@ class UpdatesFooterView(QWidget):
         )
         self._error_block = QWidget()
 
+        # Botões nunca cortados na janela estreita
         self._keep_full_text(self._but_download)
         self._keep_full_text(self._but_retry)
 
@@ -196,7 +199,7 @@ class UpdatesFooterView(QWidget):
             self._bar.set_value(status.percent)
             self._percent.setText(strings.UPDATES_PERCENT.format(percent=status.percent))
         elif status.failed:
-            text = FAILURE_TEXT[state]
+            text = state.failure_text
             self._error_text.setFixedWidth(fitted_width(self._error_text, text))
             self._error_text.setText(text)
         self.setVisible(status.footer_visible)

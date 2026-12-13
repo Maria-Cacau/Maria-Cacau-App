@@ -2,7 +2,9 @@ import re
 from dataclasses import dataclass
 from enum import Enum
 
-FOOTER_FAILURE_LIMIT = 2  # a partir daqui o rodapé não insiste: tentar de novo fica só em Configurações
+from maria_cacau.assets import strings
+
+from ..constants import FOOTER_FAILURE_LIMIT
 
 _VERSION_RE = re.compile(r'\d+(\.\d+)*')
 
@@ -37,12 +39,18 @@ class UpdateState(Enum):
     VERIFY_FAILED   = 'verify_failed'
     INSTALL_FAILED  = 'install_failed'
 
-
-FAILED_STATES = frozenset({
-    UpdateState.DOWNLOAD_FAILED,
-    UpdateState.VERIFY_FAILED,
-    UpdateState.INSTALL_FAILED,
-})
+    @property
+    def failure_text(self) -> str | None:
+        """Mensagem do estado de falha; `None` nos demais. Só aqui se define o que é falha."""
+        match self:
+            case UpdateState.DOWNLOAD_FAILED:
+                return strings.UPDATES_FAILED_DOWNLOAD
+            case UpdateState.VERIFY_FAILED:
+                return strings.UPDATES_FAILED_VERIFY
+            case UpdateState.INSTALL_FAILED:
+                return strings.UPDATES_FAILED_INSTALL
+            case _:
+                return None
 
 
 @dataclass(frozen=True)
@@ -60,7 +68,7 @@ class UpdateStatusModel:
 
     @property
     def failed(self) -> bool:
-        return self.state in FAILED_STATES
+        return self.state.failure_text is not None
 
     @property
     def footer_visible(self) -> bool:
