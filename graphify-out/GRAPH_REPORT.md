@@ -1,7 +1,7 @@
 # Graph Report - Maria-Cacau-App  (2026-12-13)
 
 ## Corpus Check
-- 228 files · ~26,160 words
+- 228 files · ~26,121 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: (none) 7, .icns 1, .ico 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1f1aafe7`
+- Built from commit: `788e751b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -565,16 +565,16 @@ Nodes (3): meta, sent_at, status
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `unexpected_error()` connect `maria_cacau/features/auth/presentation/viewmodel.py` to `maria_cacau/features/home/sub_features/delivery/domain/use_case.py`, `ReportControllerMixin`, `ErrorModel`, `MetaConversionView`, `settings/domain/use_case.py`, `SheetsRepository`, `settings/presentation/controller.py`, `maria_cacau/features/home/sub_features/summary/presentation/controller.py`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+- **Why does `call()` connect `call` to `Maria-Cacau-Contagem/maria_cacau/core/network/api.py`, `SheetsRepository`, `NetworkError`, `API`, `Maria-Cacau-Contagem/maria_cacau/core/network/_config.py`, `Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/delivery/data/repository.py`?**
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `ErrorModel` (e.g. with `Responsabilidade das classes` and `Responsabilidade das classes`) actually correct?**
   _`ErrorModel` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `maria-cacau` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Maria-Cacau-Contagem/maria_cacau/backend/data_source/errors/_errors.py` be split into smaller, more focused modules?**
   _Cohesion score 0.10099573257467995 - nodes in this community are weakly interconnected._
-- **Why does `ErrorModel` connect `ErrorModel` to `maria_cacau/features/home/sub_features/delivery/domain/use_case.py`, `maria_cacau/features/home/sub_features/summary/domain/models.py`, `maria_cacau/features/auth/presentation/viewmodel.py`, `meta_conversion/presentation/controller.py`, `MetaConversionView`, `settings/domain/use_case.py`, `HTTPResponseError`, `settings/presentation/controller.py`, `maria_cacau/features/home/sub_features/summary/presentation/controller.py`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+- **Why does `unexpected_error()` connect `maria_cacau/features/auth/presentation/viewmodel.py` to `maria_cacau/features/home/sub_features/delivery/domain/use_case.py`, `ReportControllerMixin`, `ErrorModel`, `MetaConversionView`, `settings/domain/use_case.py`, `SheetsRepository`, `settings/presentation/controller.py`, `maria_cacau/features/home/sub_features/summary/presentation/controller.py`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `MetaConversionView` (e.g. with `MetaConversionController` and `ConversionNoticeModel`) actually correct?**
   _`MetaConversionView` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/delivery/domain/models.py` be split into smaller, more focused modules?**
