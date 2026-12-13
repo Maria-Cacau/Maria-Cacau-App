@@ -5,7 +5,7 @@ from maria_cacau.features.home.sub_features.meta_conversion.domain.models import
     ConversionOrderModel
 
 
-def sheet_order(payment_date: str = "13/12/2026", **cells: str) -> dict[str, str]:
+def sheet_order(payment_date: str = "05/03/2031", **cells: str) -> dict[str, str]:
     """Mock: pedido do backend pronto para enviar; `cells` sobrepõe colunas pelo nome da coluna."""
     return {
         SheetCols.CUSTOMER_PHONE: "11 90000-0001",
@@ -21,7 +21,7 @@ def conversion_order(**fields: object) -> ConversionOrderModel:
     values = {
         "number": "91001,0", "customer_name": "Cliente Um", "customer_phone": "11 90000-0001",
         "customer_email": "cliente@example.com", "total": 25.0,
-        "first_payment_date": "13/12/2026", "zip_code": None, "city": None,
+        "first_payment_date": "05/03/2031", "zip_code": None, "city": None,
         "meta_status": None, "meta_sent_at": None,
     }
     return ConversionOrderModel(**{**values, **fields})
