@@ -24,7 +24,7 @@ from maria_cacau.features.updates.domain.models import (UpdateState,
 from maria_cacau.features.updates.domain.signals import signals
 from maria_cacau.features.updates.presentation import controller as controller_module
 from maria_cacau.features.updates.presentation import viewmodel as viewmodel_module
-from maria_cacau.features.updates.domain import use_case as use_case_module
+from maria_cacau.features.updates.domain.use_cases import _updates as use_case_module
 from maria_cacau.features.updates.presentation.section_view import \
     UpdatesSectionView
 from maria_cacau.features.updates.presentation.viewmodel import \
