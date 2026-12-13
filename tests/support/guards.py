@@ -103,7 +103,8 @@ def expected_dialog(guards: tuple[list[object], list[tuple[str, str]]]):
             _answers.append(answer)
         try:
             yield shown
-        except BaseException:
+        except BaseException as error:
+            error.add_note(f"Diálogos abertos até a falha: {dialogs[before:]}")
             del dialogs[before:]
             raise
         finally:

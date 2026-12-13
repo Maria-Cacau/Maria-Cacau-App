@@ -74,8 +74,9 @@ class ProductsScreen(ReportScreen):
         groups = []
         for table in self._visible_groups(ProductsId.DAY):
             name = table.objectName()
-            summary = _DAY_SUMMARY.fullmatch(self._part(table, DSLabel, name, DSIdentifierPart.SUBTITLE).text())
-            assert summary, "Resumo do dia fora do formato esperado"
+            text = self._part(table, DSLabel, name, DSIdentifierPart.SUBTITLE).text()
+            summary = _DAY_SUMMARY.fullmatch(text)
+            assert summary, f"Resumo do dia fora do formato esperado: {text!r}"
             groups.append(DayGroup(
                 date=self._part(table, DSLabel, name, DSIdentifierPart.TITLE).text(),
                 orders=int(summary.group(1)),
