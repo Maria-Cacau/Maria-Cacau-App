@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from . import lifecycle, session
+from . import data_mode, lifecycle, output_guard, session
 from .client import call
 from .element import Element
 from .protocol import Command, DriverError
@@ -29,7 +29,10 @@ def _parser() -> argparse.ArgumentParser:
             sub.add_argument("--json", action="store_true", help="saída em JSON")
         return sub
 
-    add("open", "sobe o app isolado, com dados fictícios, e volta quando ele iniciou")
+    add(
+        "open", "sobe o app isolado e volta quando ele iniciou; sem --real, com dados fictícios",
+        ("--real", {"action": "store_true", "help": "usa os dados reais da máquina, só para leitura (vale pela sessão toda)"}),
+    )
     add("tree", "o que está visível agora", ("id", {"nargs": "?", "help": "só este elemento e o que está dentro dele"}))
     no_wait = ("--no-wait", {"action": "store_true", "help": "volta sem esperar o app assentar (para ver o carregamento)"})
     add("click", "clica num elemento", ("id", {}), no_wait, timeout=True)
@@ -252,12 +255,25 @@ def _respond_arguments(arguments: argparse.Namespace) -> dict[str, Any]:
     return sent
 
 
+def _guard_path(name: str, path: Path) -> None:
+    """Com dados reais, nada é gravado dentro de um repositório git nem da pasta de dados reais."""
+    if lifecycle.is_real(name):
+        output_guard.refuse_output(path, data_mode.real_data_dir())
+
+
+def _marked(text: str, data: Any, real: bool) -> tuple[str, Any]:
+    """No modo real, o texto abre com o aviso e os dados dizem o modo."""
+    if not real:
+        return text, data
+    return f"{data_mode.REAL_BANNER}\n{text}", {**(data or {}), "data_mode": "real"}
+
+
 def run(arguments: argparse.Namespace) -> tuple[str, Any]:
     """Executa o comando e devolve o texto para o terminal e os dados para `--json`."""
     name, command = arguments.session, arguments.command
     if command == "open":
-        state = lifecycle.open_session(name)
-        return f"sessão {name} aberta · pid {state.pid} · janela {'x'.join(map(str, state.data['window']))}", state.data
+        state = lifecycle.open_session(name, real=arguments.real)
+        return _marked(f"sessão {name} aberta · pid {state.pid} · janela {'x'.join(map(str, state.data['window']))}", state.data, arguments.real)
     if command == "close":
         closed = lifecycle.close_session(name)
         return (f"sessão {name} fechada" if closed else f"sessão {name} não existia"), {"closed": closed}
@@ -265,24 +281,27 @@ def run(arguments: argparse.Namespace) -> tuple[str, Any]:
         state = lifecycle.state(name)
         if not state.alive:
             raise DriverError(f"A sessão {name!r} não está aberta (app encerrado ou nunca aberto). Abra com: python -m tools.driver open --session {name}")
-        return _status_text(name, state), state.data
+        return _marked(_status_text(name, state), state.data, lifecycle.is_real(name))
 
     directory = _directory(name)
     timeout = getattr(arguments, "timeout", DEFAULT_TIMEOUT)
     match command:
         case "tree":
             data = call(directory, Command.TREE, timeout, id=arguments.id)
-            return "\n".join(_tree_lines(data)), data
+            return _marked("\n".join(_tree_lines(data)), data, lifecycle.is_real(name))
         case "read":
             data = call(directory, Command.READ, timeout, id=arguments.id)
             return data["value"], data
         case "shot":
+            _guard_path(name, Path(arguments.file))
             data = call(directory, Command.SHOT, timeout, path=str(Path(arguments.file).resolve()), id=arguments.id)
             return f"ok · {data['path']} · {data['size'][0]}x{data['size'][1]}", data
         case "requests":
             data = call(directory, Command.REQUESTS, timeout, last=arguments.last, clear=arguments.clear)
             return _requests_text(data), data
         case "request":
+            if arguments.save:
+                _guard_path(name, Path(arguments.save))
             data = call(directory, Command.REQUEST, timeout, number=arguments.number)
             return (_save(arguments.save, data) if arguments.save else _detail_text(data)), data
         case "respond":

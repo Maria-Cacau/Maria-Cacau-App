@@ -79,7 +79,7 @@ def launch(monkeypatch: pytest.MonkeyPatch):
         monkeypatch.setattr(lifecycle, "call", fake.call)
         alive = lambda pid, *_: pid == FakeProcess.pid and fake.process.returncode is None
         monkeypatch.setattr(session, "pid_alive", alive)
-        monkeypatch.setattr(session, "runs_session", alive)
+        monkeypatch.setattr(session, "runs_session", lambda meta, _: alive(meta.pid))
         monkeypatch.setattr(lifecycle, "_POLL", 0.01)
         return fake
 

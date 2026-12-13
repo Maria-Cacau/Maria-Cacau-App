@@ -53,13 +53,14 @@ class Driver:
 
     def __init__(
         self, window: QWidget, tracker: RequestTracker, settler: Settler, network: NetworkCommands,
-        quit_app: Callable[[], None],
+        quit_app: Callable[[], None], check_path: Callable[[Path], None] | None = None,
     ) -> None:
         self._window = window
         self._tracker = tracker
         self._settler = settler
         self._network = network
         self._quit_app = quit_app
+        self._check_path = check_path
         self._started = time.monotonic()
         self.ready = False
 
@@ -112,6 +113,8 @@ class Driver:
 
     def _shot(self, arguments: dict, reply: Reply) -> None:
         path = Path(arguments["path"])
+        if self._check_path is not None:
+            self._check_path(path)
         if not path.parent.is_dir():
             raise DriverError(f"A pasta {path.parent} não existe. Crie-a antes de tirar o print.")
         if arguments.get("id"):

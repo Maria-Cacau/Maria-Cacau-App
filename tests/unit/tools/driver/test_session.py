@@ -15,6 +15,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import pytest
@@ -104,14 +105,16 @@ class TestSession:
 
         # When / Then
         try:
-            assert session.runs_session(process.pid, mine)
-            assert not session.runs_session(process.pid, other)
-            assert not session.runs_session(os.getpid(), mine)
+            meta = session.SessionMeta(process.pid, "s", time.time())
+            assert session.runs_session(meta, mine)
+            assert not session.runs_session(session.SessionMeta(os.getpid(), "s", 0.0), mine)
+            if sys.platform != "win32":
+                assert not session.runs_session(meta, other)
         finally:
             process.kill()
             process.wait()
             process.stdout.close()
-        assert not session.runs_session(process.pid, mine)
+        assert not session.runs_session(meta, mine)
 
     def test_remove_deletes_the_whole_directory(self, temp_root: Path):
         # Given

@@ -4,10 +4,11 @@ Deixa uma IA (ou você) manusear o app Maria Cacau em desenvolvimento, como uma 
 comandos de terminal. É ferramenta de desenvolvimento: não faz parte do app nem dos testes
 automatizados, e não entra no pacote nem no executável.
 
-O app sobe num processo em segundo plano, **sempre isolado**: ambiente `test` (dados fictícios),
-offscreen (nenhuma janela na tela), `HOME` e temporários descartáveis, chaveiro desligado e, no
-macOS, dentro do `sandbox-exec` sem rede IP de saída e sem acesso a `~/.mariacacau` nem aos
-chaveiros. O processo recusa iniciar se alguma dessas travas faltar.
+O app sobe num processo em segundo plano, **sempre isolado**: offscreen (nenhuma janela na tela), `HOME`
+e temporários descartáveis, chaveiro desligado e, no macOS, dentro do `sandbox-exec` sem acesso aos chaveiros.
+Por padrão usa dados fictícios (ambiente `test`), sem rede IP de saída e sem acesso a `~/.mariacacau`; com
+`open --real`, os dados reais, só para leitura (ver [Dados reais](#dados-reais-só-para-leitura)). O processo
+recusa iniciar se alguma dessas travas faltar.
 
 ## Comandos
 
@@ -16,7 +17,7 @@ Da raiz do repositório, `python -m tools.driver <comando>`. Todos aceitam `--se
 
 | Comando | O que faz |
 | --- | --- |
-| `open` | sobe o app e volta quando a inicialização terminou; sessão já aberta é erro |
+| `open [--real]` | sobe o app e volta quando a inicialização terminou; sessão já aberta é erro; `--real` usa os dados reais, só para leitura |
 | `tree [ID]` | o que está visível: id, tipo, texto ou valor, `[desabilitado]`; com diálogo aberto, mostra o diálogo |
 | `click ID` | clica (botões, itens da sidebar, abas como `products.tabs.option.day`) |
 | `set ID VALOR` | digita texto ou data (`dd/mm/aaaa`) |
@@ -45,6 +46,27 @@ recebe identificador do app, então o driver o chama de `dialog`: `dialog.title`
 Escape` fecha qualquer diálogo modal.
 
 Um processo sem comando por 30 minutos encerra sozinho.
+
+## Dados reais, só para leitura
+
+`python -m tools.driver open --real` sobe o app com os dados reais da máquina (a pasta `~/.mariacacau`), para conferir
+se o que vem da planilha de verdade está certo. `open`, `status` e `tree` abrem com `DADOS REAIS · só leitura`. O modo vale
+pela sessão toda: para trocar, feche e abra outra sessão. Sem `--real` nada muda: dados fictícios.
+
+| Trava | Como |
+| --- | --- |
+| Planilha só leitura | escopo `spreadsheets.readonly` no Google; no processo, `update_order`, `batch_update` e qualquer chamada do gspread que não seja de leitura são recusados |
+| Nada vai à Meta | `ensure_configured`, `send_event` e a leitura da credencial são recusados (o app mostra "o envio para a Meta está desligado"); o token nunca é lido |
+| Sem chaveiro | o app cai no caminho de "só arquivo"; a credencial do Google precisa estar em arquivo na pasta real, senão o `open --real` diz isso e não sobe |
+| Pasta real nunca escrita | o app lê dela e grava numa camada em memória que some ao fechar (limpar certificado, conectar, renomear e remover planilha funcionam na tela); no macOS o sandbox nega escrita na pasta real, e a partida prova o perfil tentando escrever numa pasta de prova da sessão |
+| Rede | só HTTPS para o Google (`googleapis.com`, `accounts.google.com`, `oauth2.google.com`); fora o pedido de token, só GET e HEAD |
+| Nada de dado real em repositório | `shot` e `request --save` recusam gravar dentro de um repositório git ou da pasta real |
+
+Se qualquer trava não puder ser instalada, o app não sobe. Fora do macOS não há sandbox: valem as travas do processo.
+
+O que o modo real **não** faz: não grava na planilha, não envia nada para a Meta, não lê o chaveiro nem o token da Meta, não altera
+a pasta real e não guarda o que o app gravou por cima. Também não cobre outro caminho de HTTP que não seja o `requests`
+(o app só usa esse).
 
 ## Rede: ver as requests e trocar a resposta
 
@@ -113,7 +135,10 @@ python -m tools.driver close
 | `lifecycle` | `open`, `status` e `close`: lança o processo isolado e limpa a sessão |
 | `session` | pasta da sessão (0700), endereço do socket, metadados |
 | `isolation` | ambiente, perfil do `sandbox-exec` e conferência das travas |
-| `data_mode` | de onde vêm os dados do app (hoje, os fictícios) |
+| `data_mode` | de onde vêm os dados do app (fictícios ou reais) e a instalação das travas do modo real |
+| `overlay` / `patching` | camada de escrita em memória por cima da pasta real; trocas de atributo desfazíveis |
+| `real_storage` / `real_sheets` / `real_meta` / `real_network` / `real_errors` | as travas do modo real: storages e chaveiro, planilha, Meta, rede e os erros que o app mostra |
+| `output_guard` | recusa gravar em repositório git ou na pasta real |
 | `runner` | o processo do app: confere o isolamento, sobe app, janela e servidor |
 | `server` | `QLocalServer` no loop do Qt; um pedido por vez; encerra por inatividade |
 | `actions` | os comandos sobre a janela, com `QTest` no widget real |

@@ -25,6 +25,7 @@ class SessionMeta:
     pid: int
     server: str
     started: float
+    real: bool = False
 
 
 def validate_name(name: str) -> str:
@@ -92,14 +93,30 @@ def read_meta(directory: Path) -> SessionMeta | None:
         return None
 
 
+def _process_times(pid: int) -> tuple[float, int] | None:
+    """Quando o processo nasceu, em segundos desde a época, e o registro de quando terminou, zero enquanto
+    vive (só Windows): um processo encerrado continua existindo enquanto alguém o mantém aberto."""
+    import ctypes
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL("kernel32")
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    handle = kernel.OpenProcess(0x1000, False, pid)
+    if not handle:
+        return None
+    times = [wintypes.FILETIME() for _ in range(4)]
+    read = kernel.GetProcessTimes(wintypes.HANDLE(handle), *map(ctypes.byref, times))
+    kernel.CloseHandle(wintypes.HANDLE(handle))
+    if not read:
+        return None
+    created, ended = ((time.dwHighDateTime << 32) + time.dwLowDateTime for time in times[:2])
+    return created / 1e7 - 11_644_473_600, ended
+
+
 def pid_alive(pid: int) -> bool:
     if sys.platform == "win32":
-        import ctypes
-        handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
-        if not handle:
-            return False
-        ctypes.windll.kernel32.CloseHandle(handle)
-        return True
+        times = _process_times(pid)
+        return times is not None and times[1] == 0
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
@@ -109,15 +126,16 @@ def pid_alive(pid: int) -> bool:
     return True
 
 
-def runs_session(pid: int, directory: Path) -> bool:
+def runs_session(meta: SessionMeta, directory: Path) -> bool:
     """Se o processo é mesmo o app desta sessão: o sistema reaproveita o número de um processo que
-    morreu, e encerrar pelo número sozinho poderia atingir outro programa."""
-    if not pid_alive(pid):
+    morreu, e encerrar pelo número sozinho poderia atingir outro programa. No Windows decide a hora em
+    que ele nasceu: quem herdou o número nasceu depois da sessão."""
+    if not pid_alive(meta.pid):
         return False
     if sys.platform == "win32":
-        query = ["powershell", "-NoProfile", "-Command", f"(Get-CimInstance Win32_Process -Filter 'ProcessId={pid}').CommandLine"]
-    else:
-        query = ["ps", "-ww", "-o", "command=", "-p", str(pid)]
+        times = _process_times(meta.pid)
+        return times is not None and times[0] <= meta.started
+    query = ["ps", "-ww", "-o", "command=", "-p", str(meta.pid)]
     try:
         command = subprocess.run(query, check=False, capture_output=True, text=True, timeout=10).stdout
     except (OSError, subprocess.TimeoutExpired):

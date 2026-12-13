@@ -1,7 +1,8 @@
 """Isolamento do processo do app: ambiente, perfil de sandbox e conferência na partida.
 
 A máquina de desenvolvimento tem credenciais reais; o app sobe sempre com HOME descartável, sem
-chaveiro, em modo offscreen e, no macOS, dentro do `sandbox-exec` sem rede IP de saída."""
+chaveiro, em modo offscreen e, no macOS, dentro do `sandbox-exec`: sem rede IP de saída nos dados
+fictícios e, nos reais, com a rede liberada e a pasta real sem escrita."""
 
 import errno
 import os
@@ -14,7 +15,7 @@ from . import data_mode
 
 KEYRING_BACKEND = "keyring.backends.fail.Keyring"
 PLATFORM = "offscreen"
-_DROPPED = ("DBUS_SESSION_BUS_ADDRESS", "GOOGLE_APPLICATION_CREDENTIALS", "SSH_AUTH_SOCK")
+_DROPPED = ("DBUS_SESSION_BUS_ADDRESS", "GOOGLE_APPLICATION_CREDENTIALS", "SSH_AUTH_SOCK", data_mode.REAL_VARIABLE)
 _KEYCHAIN_SERVICES = (
     '(deny mach-lookup (global-name "com.apple.SecurityServer")'
     ' (global-name "com.apple.securityd.xpc") (global-name "com.apple.securityd"))'
@@ -30,6 +31,11 @@ def tmp_path(session_dir: Path) -> Path:
     return session_dir / "tmp"
 
 
+def canary_path(session_dir: Path) -> Path:
+    """Pasta da sessão que o perfil do sandbox proíbe de escrever: serve para provar que o perfil vale."""
+    return session_dir / "canary"
+
+
 def real_homes() -> tuple[Path, ...]:
     """Pastas pessoais reais do usuário: a do ambiente e a do cadastro do sistema, sem repetição."""
     homes = [Path.home()]
@@ -43,9 +49,9 @@ def real_homes() -> tuple[Path, ...]:
     return tuple(unique.values())
 
 
-def build_environment(base: Mapping[str, str], session_dir: Path) -> dict[str, str]:
+def build_environment(base: Mapping[str, str], session_dir: Path, real_dir: Path | None = None) -> dict[str, str]:
     """Ambiente do app: o do usuário sem o que dá acesso a credenciais, com HOME e temporários dentro
-    da pasta da sessão e as travas obrigatórias por cima."""
+    da pasta da sessão e as travas obrigatórias por cima. `real_dir` escolhe os dados reais."""
     environment = {key: value for key, value in base.items() if key not in _DROPPED}
     home, tmp = home_path(session_dir), tmp_path(session_dir)
     environment.update({
@@ -61,7 +67,7 @@ def build_environment(base: Mapping[str, str], session_dir: Path) -> dict[str, s
         "TMP": str(tmp),
         "QT_QPA_PLATFORM": PLATFORM,
         "PYTHON_KEYRING_BACKEND": KEYRING_BACKEND,
-        **data_mode.environment(),
+        **data_mode.environment(real_dir),
     })
     return environment
 
@@ -69,28 +75,38 @@ def build_environment(base: Mapping[str, str], session_dir: Path) -> dict[str, s
 def prepare_directories(session_dir: Path) -> None:
     home_path(session_dir).mkdir(exist_ok=True)
     tmp_path(session_dir).mkdir(exist_ok=True)
+    canary_path(session_dir).mkdir(exist_ok=True)
 
 
 def _quote(path: Path) -> str:
     return str(path).replace("\\", "\\\\").replace('"', '\\"')
 
 
-def sandbox_profile(homes: Sequence[Path]) -> str:
-    """Perfil do `sandbox-exec`: tudo liberado, menos rede IP de saída, serviços de chaveiro e a
-    pasta de dados e os chaveiros das pastas pessoais indicadas."""
-    paths = " ".join(
-        f'(subpath "{_quote(home / name)}")'
-        for home in homes
-        for name in (".mariacacau", "Library/Keychains")
-    )
-    return "\n".join([
-        "(version 1)",
-        "(allow default)",
-        "(deny network-outbound (remote ip))",
-        _KEYCHAIN_SERVICES,
-        f"(deny file-read* file-write* {paths})",
-        "",
-    ])
+def _same(first: Path, second: Path) -> bool:
+    return first.resolve() == second.resolve()
+
+
+def _subpaths(paths: Sequence[Path]) -> str:
+    return " ".join(f'(subpath "{_quote(path)}")' for path in paths)
+
+
+def sandbox_profile(homes: Sequence[Path], real_dir: Path | None = None, canary: Path | None = None) -> str:
+    """Perfil do `sandbox-exec`: tudo liberado, menos serviços de chaveiro e os chaveiros e a pasta de dados das
+    pastas pessoais indicadas. Nos dados fictícios nega também a rede IP de saída. Nos reais a rede fica livre,
+    a pasta de dados `real_dir` só perde a escrita (a leitura é o objetivo) e `canary` também perde a escrita."""
+    data_dirs = [home / ".mariacacau" for home in homes]
+    if real_dir is not None:
+        data_dirs = [path for path in data_dirs if not _same(path, real_dir)]
+    denied = [*data_dirs, *(home / "Library" / "Keychains" for home in homes)]
+    lines = ["(version 1)", "(allow default)"]
+    if real_dir is None:
+        lines.append("(deny network-outbound (remote ip))")
+    lines += [_KEYCHAIN_SERVICES, f"(deny file-read* file-write* {_subpaths(denied)})"]
+    if real_dir is not None:
+        read_only = [real_dir, *([canary] if canary else [])]
+        both = dict.fromkeys(path for original in read_only for path in (original, original.resolve()))
+        lines.append(f"(deny file-write* {_subpaths(list(both))})")
+    return "\n".join([*lines, ""])
 
 
 def wrap_command(argv: Sequence[str], profile: Path, platform: str = sys.platform) -> list[str]:
@@ -112,6 +128,18 @@ def sandbox_active(connect: Callable[[tuple[str, int]], None] | None = None) -> 
         (connect or attempt)(_PROBE_ADDRESS)
     except OSError as error:
         return error.errno in (errno.EPERM, errno.EACCES)
+    return False
+
+
+def write_denied(canary: Path) -> bool:
+    """Prova que o perfil do sandbox vale neste processo tentando criar um arquivo na pasta que ele proíbe de
+    escrever: sob o perfil o sistema recusa (EPERM); sem ele o arquivo nasce e é apagado."""
+    probe = canary / "probe"
+    try:
+        probe.touch(exist_ok=False)
+    except OSError as error:
+        return error.errno in (errno.EPERM, errno.EACCES)
+    probe.unlink()
     return False
 
 
