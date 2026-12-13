@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (QLineEdit, QPlainTextEdit, QScrollArea, QWidget)
 
 from . import locate
 from .describe import describe, read_value
+from .network import NetworkCommands
 from .protocol import Command, DriverError, failure, success
 from .waiting import DEFAULT_TIMEOUT, Outcome, RequestTracker, Settler
 
@@ -47,12 +48,17 @@ def _editor(widget: QWidget) -> QWidget:
 class Driver:
     """Executa os comandos recebidos. Leituras respondem na hora; `click`, `set` e `press` agem num
     `QTimer` de zero segundo, porque o clique pode abrir um diálogo com `exec()` que só volta quando
-    o usuário responde, e respondem quando o app assenta."""
+    o usuário responde, e respondem quando o app assenta, dizendo quantas requests causaram. Os
+    comandos de rede são delegados a `NetworkCommands`."""
 
-    def __init__(self, window: QWidget, tracker: RequestTracker, settler: Settler, quit_app: Callable[[], None]) -> None:
+    def __init__(
+        self, window: QWidget, tracker: RequestTracker, settler: Settler, network: NetworkCommands,
+        quit_app: Callable[[], None],
+    ) -> None:
         self._window = window
         self._tracker = tracker
         self._settler = settler
+        self._network = network
         self._quit_app = quit_app
         self._started = time.monotonic()
         self.ready = False
@@ -155,6 +161,20 @@ class Driver:
     def _wait(self, arguments: dict, reply: Reply) -> None:
         self._act(None, arguments, reply)
 
+    ## Rede
+
+    def _requests(self, arguments: dict, reply: Reply) -> None:
+        self._network.requests(arguments, reply)
+
+    def _request(self, arguments: dict, reply: Reply) -> None:
+        self._network.request(arguments, reply)
+
+    def _respond(self, arguments: dict, reply: Reply) -> None:
+        self._network.respond(arguments, reply)
+
+    def _call(self, arguments: dict, reply: Reply) -> None:
+        self._network.call(arguments, reply)
+
     def _quit(self, arguments: dict, reply: Reply) -> None:
         reply(success())
         QTimer.singleShot(0, self._quit_app)
@@ -176,9 +196,13 @@ class Driver:
                 answered = True
                 reply(message)
 
+        traffic = self._network.traffic
+        mark = traffic.mark()
+
         def settled(outcome: Outcome) -> None:
+            caused = {} if action is None else {"requests": traffic.caused_since(mark)}
             answer(success(
-                settled=outcome.settled, pending=outcome.pending, dialog=outcome.dialog, **result,
+                settled=outcome.settled, pending=outcome.pending, dialog=outcome.dialog, **caused, **result,
             ))
 
         self._settler.wait(float(arguments.get("timeout", DEFAULT_TIMEOUT)), settled, locate.modal_dialog())
