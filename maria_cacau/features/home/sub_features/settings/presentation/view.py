@@ -12,7 +12,7 @@ from mc_designsystem.components import (DSButton, DSButtonState, DSButtonType,
 from mc_designsystem.tokens import (LAYOUT, DSIcon, DSLabelStyle,
                                     DSStatusType)
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (QHBoxLayout, QTableView, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from maria_cacau.assets import strings
 
@@ -26,8 +26,7 @@ _NAME_FIELD_WIDTH = 260
 _ID_COLUMN_WIDTH = 260
 _STATUS_COLUMN_WIDTH = 150
 _ACTIONS_GAP = 7
-_CELL_SIDE_PADDING = 13
-_EMPTY_CARD_BOTTOM = LAYOUT.space24
+_TABLE_BUTTON_HEIGHT = 26
 
 _ACTIONS_KEY = "actions"
 _BUTTON_WIDTH = DSButtonWidth.AUTO
@@ -72,13 +71,13 @@ class SettingsView(QWidget):
         self._setup_rename_form()
 
         self._table = DSTable([
-            DSTableColumn(strings.SETTINGS_COLUMN_NAME, stretch=True),
+            DSTableColumn(strings.SETTINGS_COLUMN_NAME, stretch=True, style=DSLabelStyle.body_strong),
             DSTableColumn(strings.SETTINGS_COLUMN_ID, DSCellKind.MONO, width=_ID_COLUMN_WIDTH),
             DSTableColumn(strings.SETTINGS_COLUMN_STATUS, DSCellKind.BADGE, width=_STATUS_COLUMN_WIDTH),
             DSTableColumn(
                 strings.SETTINGS_COLUMN_ACTIONS,
+                DSCellKind.WIDGET,
                 align=Qt.AlignmentFlag.AlignRight,
-                width=self._actions_width(),
                 key=_ACTIONS_KEY,
             ),
         ])
@@ -102,16 +101,17 @@ class SettingsView(QWidget):
         self._but_clear_cert.set_action(self.clear_certificate_requested.emit)
         self._cert_card = DSContainer()
 
-        self._cert_empty_state = DSEmptyState(
-            strings.SETTINGS_CERT_EMPTY_TITLE,
-            strings.SETTINGS_CERT_EMPTY_MESSAGE,
-            image=DSImage.from_icon(DSIcon.WARNING),
-        )
         self._but_pick_cert = DSButton(
             strings.SETTINGS_BTN_SELECT_CERT, DSButtonType.PRIMARY, _BUTTON_WIDTH
         )
         self._but_pick_cert.set_action(self.select_certificate_requested.emit)
-        self._cert_empty_card = DSContainer()
+        self._cert_empty_state = DSEmptyState(
+            strings.SETTINGS_CERT_EMPTY_TITLE,
+            strings.SETTINGS_CERT_EMPTY_MESSAGE,
+            image=DSImage.from_icon(DSIcon.WARNING),
+            bordered=True,
+            actions=[self._but_pick_cert],
+        )
 
     def _setup_connect_form(self) -> None:
         self._connect_title = DSLabel(strings.SETTINGS_CONNECT_TITLE, DSLabelStyle.overline)
@@ -169,13 +169,6 @@ class SettingsView(QWidget):
         cert_layout.addWidget(self._but_select_cert, 0, Qt.AlignmentFlag.AlignBottom)
         cert_layout.addWidget(self._but_clear_cert, 0, Qt.AlignmentFlag.AlignBottom)
 
-        # Certificado ausente
-        empty_layout = QVBoxLayout(self._cert_empty_card)
-        empty_layout.setContentsMargins(0, 0, 0, _EMPTY_CARD_BOTTOM)
-        empty_layout.setSpacing(LAYOUT.space16)
-        empty_layout.addWidget(self._cert_empty_state)
-        empty_layout.addWidget(self._but_pick_cert, 0, Qt.AlignmentFlag.AlignHCenter)
-
         sheets = QVBoxLayout()
         sheets.setSpacing(LAYOUT.space16)
         sheets.addWidget(self._sheets_header)
@@ -188,7 +181,7 @@ class SettingsView(QWidget):
         security.setSpacing(LAYOUT.space16)
         security.addWidget(self._security_header)
         security.addWidget(self._cert_card)
-        security.addWidget(self._cert_empty_card)
+        security.addWidget(self._cert_empty_state)
 
         content = QWidget()
         layout = QVBoxLayout(content)
@@ -234,23 +227,14 @@ class SettingsView(QWidget):
         return row
 
     @staticmethod
-    def _actions_width() -> int:
-        labels = (
-            (strings.SETTINGS_BTN_USE, DSButtonType.SECONDARY),
-            (strings.SETTINGS_BTN_RENAME, DSButtonType.SECONDARY),
-            (strings.SETTINGS_BTN_REMOVE, DSButtonType.DESTRUCTIVE),
-        )
-        widths = []
-        for text, type in labels:
-            probe = DSButton(text, type, _BUTTON_WIDTH)
-            widths.append(max(probe.sizeHint().width(), probe.minimumWidth()))
-        return sum(widths) + _ACTIONS_GAP * (len(widths) - 1) + 2 * _CELL_SIDE_PADDING
-
-    @staticmethod
     def _action_button(
-        text: str, type: DSButtonType, callback: Callable[[], None], enabled: bool = True
+        text: str,
+        type: DSButtonType,
+        callback: Callable[[], None],
+        enabled: bool = True,
+        height: int | None = None,
     ) -> DSButton:
-        button = DSButton(text, type, _BUTTON_WIDTH)
+        button = DSButton(text, type, _BUTTON_WIDTH, height=height)
         button.set_action(callback)
         if not enabled:
             button.update_state(DSButtonState.DISABLED)
@@ -259,31 +243,32 @@ class SettingsView(QWidget):
     def _make_actions(self, row: SheetRowModel) -> QWidget:
         actions = QWidget()
         layout = QHBoxLayout(actions)
-        layout.setContentsMargins(0, 0, _CELL_SIDE_PADDING, 1)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(_ACTIONS_GAP)
-        layout.addStretch(1)
         layout.addWidget(self._action_button(
             strings.SETTINGS_BTN_USE,
             DSButtonType.SECONDARY,
             lambda: self.use_requested.emit(row.sheet_id),
             enabled=not row.active,
+            height=_TABLE_BUTTON_HEIGHT,
         ))
         layout.addWidget(self._action_button(
             strings.SETTINGS_BTN_RENAME,
             DSButtonType.SECONDARY,
             lambda: self.rename_requested.emit(row.sheet_id, row.name),
+            height=_TABLE_BUTTON_HEIGHT,
         ))
         layout.addWidget(self._action_button(
             strings.SETTINGS_BTN_REMOVE,
             DSButtonType.DESTRUCTIVE,
             lambda: self.remove_requested.emit(row.sheet_id, row.name),
+            height=_TABLE_BUTTON_HEIGHT,
         ))
         return actions
 
-    @staticmethod
-    def _table_row(row: SheetRowModel) -> tuple:
+    def _table_row(self, row: SheetRowModel) -> tuple:
         badge = DSTableBadge(strings.SETTINGS_BADGE_IN_USE, DSStatusType.SUCCESS) if row.active else ""
-        return (row.name, row.sheet_id, badge, "")
+        return (row.name, row.sheet_id, badge, self._make_actions(row))
 
     @staticmethod
     def _detail_row(row: CertificateRowModel) -> DSDetailRow:
@@ -311,15 +296,10 @@ class SettingsView(QWidget):
         self._table.setVisible(bool(rows))
         self._sheets_empty.setVisible(not rows)
         self._table.set_rows([self._table_row(row) for row in rows])
-        view = self._table.findChild(QTableView)
-        for index, row in enumerate(rows):
-            view.setIndexWidget(
-                self._table.cell_index(index, _ACTIONS_KEY), self._make_actions(row)
-            )
 
     def _show_certificate(self, certificate: CertificateModel) -> None:
         self._cert_card.setVisible(certificate.configured)
-        self._cert_empty_card.setVisible(not certificate.configured)
+        self._cert_empty_state.setVisible(not certificate.configured)
         self._cert_details.set_rows([self._detail_row(r) for r in certificate.rows])
 
     ## MARK: - Public

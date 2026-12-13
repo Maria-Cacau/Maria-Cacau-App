@@ -8,7 +8,7 @@ version = "5.1.0"
 description = "Ferramenta de consultas operacionais Maria Cacau"
 authors = [{name = "Gui Reis", email = "gui.sreis25@gmail.com"}]
 dependencies = [
-    "mc-designsystem @ https://github.com/Maria-Cacau/MC-DesignSystem/releases/download/2.0.0-dev.4/mc_designsystem-2.0.0.dev4-py3-none-any.whl",
+    "mc-designsystem @ https://github.com/Maria-Cacau/MC-DesignSystem/releases/download/2.0.0-dev.5/mc_designsystem-2.0.0.dev5-py3-none-any.whl",
     "PyQt6",
     "pandas",
     "openpyxl",
