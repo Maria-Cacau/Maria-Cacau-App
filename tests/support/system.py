@@ -1,5 +1,5 @@
-"""Fronteiras do sistema operacional que o teste controla: área de transferência e janela de
-arquivos. Só a resposta da janela é simulada; o código do app que grava o arquivo roda de verdade."""
+"""Fronteiras do sistema operacional que o teste controla: área de transferência e janelas de
+arquivos. Só a resposta da janela é simulada; o código do app que lê ou grava o arquivo roda de verdade."""
 
 from collections.abc import Iterator
 from pathlib import Path
@@ -33,5 +33,25 @@ def save_dialog(monkeypatch: pytest.MonkeyPatch) -> SaveDialog:
     dialog = SaveDialog()
     monkeypatch.setattr(
         QFileDialog, "getSaveFileName", lambda *args, **kwargs: (dialog.answer, "")
+    )
+    return dialog
+
+
+class OpenDialog:
+    def __init__(self) -> None:
+        self.answer = ""
+
+    def choose(self, path: Path) -> None:
+        self.answer = str(path)
+
+    def cancel(self) -> None:
+        self.answer = ""
+
+
+@pytest.fixture
+def open_dialog(monkeypatch: pytest.MonkeyPatch) -> OpenDialog:
+    dialog = OpenDialog()
+    monkeypatch.setattr(
+        QFileDialog, "getOpenFileName", lambda *args, **kwargs: (dialog.answer, "")
     )
     return dialog
