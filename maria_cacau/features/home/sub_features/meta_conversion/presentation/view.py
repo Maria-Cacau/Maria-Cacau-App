@@ -38,6 +38,7 @@ class MetaConversionView(QWidget):
     def _setup_ui(self) -> None:
         self._setup_components()
         self._setup_layout()
+        self._setup_actions()
         self.show_placeholder()
 
     def _setup_components(self) -> None:
@@ -51,7 +52,6 @@ class MetaConversionView(QWidget):
             DSButtonType.PRIMARY,
             image=DSImage.from_icon(DSIcon.SEARCH),
         )
-        self._but_search.set_action(self.search_requested.emit)
 
         self._filters = DSInputGroup(inputs=[self._number], actions=[self._but_search])
         self._filters.set_submit_action(self._but_search)
@@ -77,7 +77,6 @@ class MetaConversionView(QWidget):
         self._note.setWordWrap(True)
 
         self._but_send = DSButton(strings.BTN_ENVIAR_META, DSButtonType.PRIMARY)
-        self._but_send.set_action(self.send_requested.emit)
 
     def _setup_layout(self) -> None:
         panel_layout = QVBoxLayout(self._panel)
@@ -120,6 +119,10 @@ class MetaConversionView(QWidget):
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.addWidget(DSScrollArea(content))
+
+    def _setup_actions(self) -> None:
+        self._but_search.set_action(self.search_requested.emit)
+        self._but_send.set_action(self.send_requested.emit)
 
     def _make_header(self) -> QVBoxLayout:
         header = QVBoxLayout()
