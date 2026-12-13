@@ -71,11 +71,11 @@ def install_locks(real_dir: Path, session_dir: Path) -> Patches:
         real_sheets.install(patches)
         real_meta.install(patches)
         real_network.install(patches)
+        if patches.missing():
+            raise DriverError(", ".join(patches.missing()))
     except Exception as error:
         patches.undo()
         raise DriverError(f"Trava do modo real não instalada, o app não sobe: {error}") from error
-    if patches.missing():
-        raise DriverError("Trava do modo real não instalada, o app não sobe: " + ", ".join(patches.missing()))
     return patches
 
 
