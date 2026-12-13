@@ -21,6 +21,7 @@ _FAKE_DATASET_ID = "000000000000000"
 def seed_storage() -> None:
     SecurityStorage().save(json.dumps(_FAKE_SERVICE_ACCOUNT), StorageKey.GOOGLE_CREDENTIALS)
     CacheStorage(DATA_DIR).save([{"nome": SHEET_NAME, "sheet_id": SHEET_ID}], StorageKey.SHEETS)
+    CacheStorage(DATA_DIR).save(SHEET_ID, StorageKey.ACTIVE_SHEET)
 
 
 def seed_meta_credentials() -> None:

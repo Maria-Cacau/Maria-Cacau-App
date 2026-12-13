@@ -308,9 +308,11 @@ class SummaryView(QWidget):
 
     def activate_button_state(self) -> None:
         self._but_query.update_state(DSButtonState.DEFAULT)
+        self._but_clear.update_state(DSButtonState.DEFAULT)
 
     def prepare_to_fetch(self) -> None:
         self._but_query.update_state(DSButtonState.LOADING)
+        self._but_clear.update_state(DSButtonState.DISABLED)
 
     def clear_content(self) -> None:
         week_start, week_end = _current_week()

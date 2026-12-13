@@ -4,15 +4,20 @@ import json
 from pathlib import Path
 
 from maria_cacau.core.environment import DATA_DIR
+from maria_cacau.core.network import HTTPResponseError
 from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
+from maria_cacau.features._shared import ErrorMapper
 
-from ..domain.errors import (InvalidMetaCredentialsError,
+from ..domain.errors import (InvalidCertificateFileError,
+                             InvalidMetaCredentialsError,
                              NoCachedCredentialsError)
 from .apis import ConnectAuthAPI, DisconnectAuthAPI
 
 # Bloco próprio do app dentro do JSON da service account — sai antes de salvar, para a credencial
 # do Google guardada continuar idêntica ao arquivo original.
 _APP_BLOCK = "maria_cacau"
+
+_REJECTED_CREDENTIALS_CODES = {"DS04", "DS05"}
 
 _security = SecurityStorage()
 _cache    = CacheStorage(DATA_DIR)
@@ -21,12 +26,23 @@ _cache    = CacheStorage(DATA_DIR)
 class AuthRepository:
     def configure(self, path: str) -> None:
         """Lê o JSON do caminho, envia ao backend e persiste apenas se der sucesso."""
-        with open(path, encoding="utf-8") as f:
-            credentials = json.load(f)
+        try:
+            with open(path, encoding="utf-8") as f:
+                credentials = json.load(f)
+        except ValueError:
+            raise InvalidCertificateFileError("O arquivo não é um JSON válido.")
+        if not isinstance(credentials, dict):
+            raise InvalidCertificateFileError("O JSON do arquivo não é um objeto.")
 
         meta = self._parse_meta(credentials.pop(_APP_BLOCK, None))
 
-        ConnectAuthAPI().with_credentials(credentials).call()
+        try:
+            ConnectAuthAPI().with_credentials(credentials).call()
+        except HTTPResponseError as e:
+            error = ErrorMapper.from_response(e)
+            if error.code in _REJECTED_CREDENTIALS_CODES:
+                raise InvalidCertificateFileError(error.dev_message)
+            raise error
         _security.save(json.dumps(credentials), StorageKey.GOOGLE_CREDENTIALS)
         _cache.save(Path(path).name, StorageKey.GOOGLE_CREDENTIALS_FILE)
 
