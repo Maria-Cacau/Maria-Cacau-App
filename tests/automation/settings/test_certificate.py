@@ -6,6 +6,8 @@ Cenários:
 - MCBDD-47: consultar Produtos sem certificado mostra erro;
 - MCBDD-58: cancelar a limpeza não muda nada;
 - MCBDD-59: arquivo que não é certificado mostra erro e mantém o anterior;
+- MCBDD-86: sem certificado, conectar, usar e renomear planilha mantém a barra sem credenciais, e ao
+  selecionar o certificado ela mostra a planilha em uso;
 - MCBDD-84: cancelar a janela do arquivo do certificado não muda nada.
 """
 
@@ -23,7 +25,8 @@ from tests.support.screens.products import ProductsScreen
 from tests.support.screens.settings import Certificate, SettingsScreen
 from tests.support.system import OpenDialog
 
-from ._data import OTHER_ID, OTHER_NAME, SEEDED, SHEET_ID, SHEET_NAME, link
+from ._data import (OTHER_ID, OTHER_NAME, SEEDED, SHEET_ID, SHEET_NAME,
+                    THIRD_NAME, link)
 
 _ACCOUNT = "store@example.com"
 _STATUS = "Configurado"
@@ -69,6 +72,33 @@ class TestCertificate:
         # Then
         assert settings.sheet_in_use == OTHER_ID
         assert settings.status_bar == strings.SB_PLANILHA.format(nome=OTHER_NAME, id=OTHER_ID)
+
+    @pytest.mark.scenario("MCBDD-86")
+    def test_sheet_changes_without_certificate_keep_the_bar_without_credentials(
+        self,
+        settings: SettingsScreen,
+        open_dialog: OpenDialog,
+        expected_dialog: Callable,
+        tmp_path: Path,
+    ):
+        # Given
+        with expected_dialog(DialogAnswer.CONFIRM):
+            settings.clear_certificate()
+
+        # When
+        settings.connect(link(OTHER_ID), OTHER_NAME)
+        settings.rename(OTHER_ID, THIRD_NAME)
+        settings.use(OTHER_ID)
+
+        # Then
+        assert settings.status_bar == strings.SB_SEM_CREDENCIAIS
+
+        # When
+        open_dialog.choose(write_certificate(tmp_path, "cert.json", _ACCOUNT))
+        settings.select_certificate()
+
+        # Then
+        assert settings.status_bar == strings.SB_PLANILHA.format(nome=THIRD_NAME, id=OTHER_ID)
 
     @pytest.mark.scenario("MCBDD-47")
     def test_query_without_certificate_shows_error(

@@ -170,10 +170,11 @@ class TestBuildUserData:
         # Then
         assert data == {"country": sha("br")}
 
-    def test_phone_with_only_the_country_code_is_not_sent(self) -> None:
-        """Telefone sem dígitos vira só `55`, que não identifica ninguém."""
+    @pytest.mark.parametrize("phone", ["sem telefone", "55", "+55", "+55 "])
+    def test_phone_without_a_number_is_not_sent(self, phone: str) -> None:
+        """Telefone sem número, mesmo com o código do país digitado, não vai como `5555`."""
         # Given
-        order = user_order(**{SheetCols.CUSTOMER_PHONE: "sem telefone"})
+        order = user_order(**{SheetCols.CUSTOMER_PHONE: phone})
 
         # When
         data = build_user_data(order)

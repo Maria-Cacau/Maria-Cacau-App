@@ -44,6 +44,8 @@ class StatusBarController:
         self._set_base(StatusBarState.NO_CREDENTIALS, strings.SB_SEM_CREDENCIAIS)
 
     def _on_sheet_removed(self, _ = None) -> None:
+        if not session.is_authenticated:
+            return
         if session.active_sheet_id is None:
             self._set_base(StatusBarState.NO_SHEET, strings.SB_SEM_PLANILHA)
 
@@ -52,6 +54,8 @@ class StatusBarController:
             self._on_sheet_updated(sheet)
 
     def _on_sheet_updated(self, sheet) -> None:
+        if not session.is_authenticated:
+            return
         text = strings.SB_PLANILHA.format(nome=sheet.name, id=sheet.sheet_id)
         self._set_base(StatusBarState.CONNECTED, text)
 

@@ -4,9 +4,9 @@ Cenários:
 - formatação (espaços, hífen, parênteses, +) removida;
 - número sem o 55 ganha o 55; número com o 55 não ganha de novo;
 - nunca acrescenta o nono dígito;
-- vazio vira só o código do país.
+- sem número (vazio, sem dígitos, só o código do país) devolve vazio.
 
-Fora deste arquivo: o descarte do telefone vazio antes do hash (normalizer da Meta).
+Fora deste arquivo: o telefone vazio fora do `user_data` (normalizer da Meta).
 """
 
 import pytest
@@ -44,14 +44,14 @@ class TestNormalizePhone:
         # Then
         assert phone == expected
 
-    @pytest.mark.parametrize("raw", ["", "   ", "sem telefone"])
-    def test_without_digits_only_the_country_code_remains(self, raw: str) -> None:
-        """Sem dígito algum sobra o 55, que o normalizer da Meta descarta."""
+    @pytest.mark.parametrize("raw", ["", "   ", "sem telefone", "55", "+55", "+55 ", "(55)"])
+    def test_without_a_number_the_result_is_empty(self, raw: str) -> None:
+        """Sem dígito algum, ou só com o código do país, não há número a devolver."""
         # Given / When
         phone = normalize_phone(raw)
 
         # Then
-        assert phone == "55"
+        assert phone == ""
 
     def test_area_code_55_still_gets_the_country_code(self) -> None:
         """Cliente do DDD 55 sem o código do país precisa ganhar o 55 na frente."""
