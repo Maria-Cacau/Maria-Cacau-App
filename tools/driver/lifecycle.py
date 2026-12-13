@@ -8,7 +8,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import data_mode, isolation, session
+from . import data_mode, isolation, session, source
 from .client import call
 from .protocol import Command, DriverError
 
@@ -42,11 +42,13 @@ def state(name: str) -> State:
         return State(name, True, meta.pid, None)
 
 
-def _launch(directory: Path, real_dir: Path | None = None) -> subprocess.Popen:
+def _launch(directory: Path, real_dir: Path | None = None, app_dir: Path | None = None) -> subprocess.Popen:
     isolation.prepare_directories(directory)
     profile = directory / "isolation.sb"
     profile.write_text(isolation.sandbox_profile(isolation.real_homes(), real_dir, isolation.canary_path(directory)))
     argv = [sys.executable, "-m", "tools.driver.runner", "--session-dir", str(directory)]
+    if app_dir is not None:
+        argv += ["--source", str(app_dir)]
     options: dict = {"start_new_session": True} if sys.platform != "win32" else {
         "creationflags": subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
     }
@@ -70,10 +72,14 @@ def _log_tail(directory: Path) -> str:
     return " | ".join(lines[-3:])
 
 
-def open_session(name: str, timeout: float = OPEN_TIMEOUT, real: bool = False) -> State:
+def open_session(name: str, timeout: float = OPEN_TIMEOUT, real: bool = False, app: str | None = None) -> State:
     """Sobe o app isolado e só volta quando a inicialização terminou. Sessão já aberta é erro;
     sessão cujo app morreu é limpa e recriada. Com `real`, o app lê os dados reais da máquina, só para leitura;
-    o modo vale pela sessão toda."""
+    o modo vale pela sessão toda. Com `app`, roda o app daquela pasta (outro worktree) com este driver, só nos dados
+    fictícios."""
+    if real and app is not None:
+        raise DriverError("--source não vale com --real: a outra versão só roda com dados fictícios.")
+    app_dir = source.resolve(app) if app is not None else None
     current = state(name)
     if current.alive:
         raise DriverError(f"A sessão {name!r} já está aberta (pid {current.pid}). Feche com: python -m tools.driver close --session {name}")
@@ -83,7 +89,7 @@ def open_session(name: str, timeout: float = OPEN_TIMEOUT, real: bool = False) -
     directory = session.create(name)
     process = None
     try:
-        process = _launch(directory, real_dir)
+        process = _launch(directory, real_dir, app_dir)
         session.write_meta(directory, session.SessionMeta(process.pid, session.server_name(directory), time.time(), real))
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:

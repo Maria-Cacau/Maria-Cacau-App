@@ -1,5 +1,6 @@
 """Os comandos do driver sobre a janela do app: leitura e interação como um usuário faria."""
 
+import tempfile
 import time
 from collections.abc import Callable
 from datetime import datetime
@@ -10,12 +11,15 @@ from mc_designsystem.components import DSAreaInput, DSDateInput, DSTextInput
 from PyQt6.QtCore import QPoint, Qt, QTimer
 from PyQt6.QtGui import QImage, QKeySequence, QPainter
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import (QLineEdit, QPlainTextEdit, QScrollArea, QWidget)
+from PyQt6.QtWidgets import (QApplication, QLineEdit, QPlainTextEdit,
+                             QScrollArea, QWidget)
 
 from . import locate
 from .describe import describe, read_value
+from .files import FileAnswers
 from .network import NetworkCommands
 from .protocol import Command, DriverError, failure, success
+from .recorder import Recorder
 from .waiting import DEFAULT_TIMEOUT, Outcome, RequestTracker, Settler
 
 WINDOW_SIZE = (1240, 800)
@@ -54,6 +58,7 @@ class Driver:
     def __init__(
         self, window: QWidget, tracker: RequestTracker, settler: Settler, network: NetworkCommands,
         quit_app: Callable[[], None], check_path: Callable[[Path], None] | None = None,
+        files: FileAnswers | None = None,
     ) -> None:
         self._window = window
         self._tracker = tracker
@@ -61,6 +66,8 @@ class Driver:
         self._network = network
         self._quit_app = quit_app
         self._check_path = check_path
+        self._files = files or FileAnswers()
+        self._recorder = Recorder(self._screen, Path(tempfile.gettempdir()))
         self._started = time.monotonic()
         self.ready = False
 
@@ -113,10 +120,7 @@ class Driver:
 
     def _shot(self, arguments: dict, reply: Reply) -> None:
         path = Path(arguments["path"])
-        if self._check_path is not None:
-            self._check_path(path)
-        if not path.parent.is_dir():
-            raise DriverError(f"A pasta {path.parent} não existe. Crie-a antes de tirar o print.")
+        self._require_folder(path, "tirar o print")
         if arguments.get("id"):
             image = self._find(arguments["id"]).widget.grab().toImage()
         else:
@@ -124,6 +128,12 @@ class Driver:
         if not image.save(str(path)):
             raise DriverError(f"Não consegui gravar o print em {path}. Use um arquivo .png ou .jpg.")
         reply(success(path=str(path), size=[image.width(), image.height()]))
+
+    def _require_folder(self, path: Path, purpose: str) -> None:
+        if self._check_path is not None:
+            self._check_path(path)
+        if not path.parent.is_dir():
+            raise DriverError(f"A pasta {path.parent} não existe. Crie-a antes de {purpose}.")
 
     def _screen(self) -> QImage:
         """A janela com o diálogo modal por cima, como o usuário veria."""
@@ -178,6 +188,33 @@ class Driver:
     def _call(self, arguments: dict, reply: Reply) -> None:
         self._network.call(arguments, reply)
 
+    ## Gravação, janelas de arquivo e área de transferência
+
+    def _record(self, arguments: dict, reply: Reply) -> None:
+        action = arguments["action"]
+        if action == "start":
+            path = Path(arguments["path"])
+            self._require_folder(path, "gravar")
+            self._recorder.start(path, arguments.get("caption"))
+            reply(success(path=str(path)))
+        elif action == "caption":
+            self._recorder.caption(arguments["text"])
+            reply(success())
+        elif action == "stop":
+            reply(success(**self._recorder.stop()))
+        else:
+            raise DriverError(f"Ação de gravação desconhecida: {action!r}. Use start, stop ou caption.")
+
+    def _answer_file(self, arguments: dict, reply: Reply) -> None:
+        path = arguments.get("path")
+        if path is not None and self._check_path is not None:
+            self._check_path(Path(path))
+        self._files.prepare(path)
+        reply(success(path=path))
+
+    def _clipboard(self, arguments: dict, reply: Reply) -> None:
+        reply(success(text=QApplication.clipboard().text()))
+
     def _quit(self, arguments: dict, reply: Reply) -> None:
         reply(success())
         QTimer.singleShot(0, self._quit_app)
@@ -201,11 +238,16 @@ class Driver:
 
         traffic = self._network.traffic
         mark = traffic.mark()
+        self._files.answered.clear()
 
         def settled(outcome: Outcome) -> None:
             caused = {} if action is None else {"requests": traffic.caused_since(mark)}
+            files = [{"kind": item.kind, "path": item.path} for item in self._files.answered]
+            answered = {"files": files} if files else {}
+            self._recorder.settle()
             answer(success(
-                settled=outcome.settled, pending=outcome.pending, dialog=outcome.dialog, **caused, **result,
+                settled=outcome.settled, pending=outcome.pending, dialog=outcome.dialog, **answered,
+                **caused, **result,
             ))
 
         self._settler.wait(float(arguments.get("timeout", DEFAULT_TIMEOUT)), settled, locate.modal_dialog())
@@ -226,13 +268,17 @@ class Driver:
         widget = target.widget
         self._reveal(widget)
         if target.tab is not None:
-            QTest.mouseClick(widget, Qt.MouseButton.LeftButton, pos=widget.tabRect(target.tab).center())
+            center = widget.tabRect(target.tab).center()
+            self._mark(widget, center)
+            QTest.mouseClick(widget, Qt.MouseButton.LeftButton, pos=center)
         else:
+            self._mark(widget, widget.rect().center())
             QTest.mouseClick(widget, Qt.MouseButton.LeftButton)
 
     def _do_set(self, widget: QWidget, value: str) -> str:
         editor = _editor(widget)
         self._reveal(widget)
+        self._mark(editor, editor.rect().center())
         QTest.mouseClick(editor, Qt.MouseButton.LeftButton)
         if isinstance(widget, DSDateInput):
             return self._type_date(widget, editor, value)
@@ -242,6 +288,10 @@ class Driver:
         else:
             QTest.keyClick(editor, Qt.Key.Key_Delete)
         return read_value(widget)
+
+    def _mark(self, widget: QWidget, local: QPoint) -> None:
+        """Marca na gravação o ponto da janela em que o clique vai acontecer."""
+        self._recorder.click(self._window.mapFromGlobal(widget.mapToGlobal(local)))
 
     @staticmethod
     def _type_date(widget: DSDateInput, editor: QWidget, value: str) -> str:

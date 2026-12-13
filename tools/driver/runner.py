@@ -9,10 +9,12 @@ import sys
 from functools import partial
 from pathlib import Path
 
-from . import data_mode, isolation, output_guard, session
+from . import data_mode, isolation, output_guard, session, source
 from .actions import WINDOW_SIZE, Driver
+from .files import FileAnswers
 from .network import NetworkCommands, flask_route_exists
 from .protocol import DriverError
+from .patching import Patches
 from .server import DriverServer
 from .traffic import Traffic
 from .waiting import RequestTracker, Settler
@@ -39,12 +41,16 @@ def _size(window) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--session-dir", required=True, type=Path)
-    directory = parser.parse_args(argv).session_dir
+    parser.add_argument("--source", type=Path, help="raiz de outro worktree cujo app roda com este driver")
+    arguments = parser.parse_args(argv)
+    directory = arguments.session_dir
     real_dir = data_mode.real_dir_of(os.environ)
     try:
         _check_isolation(directory)
         if real_dir is not None:
             data_mode.install_locks(real_dir, directory)
+        if arguments.source is not None:
+            source.use(arguments.source)
     except DriverError as error:
         print(error, file=sys.stderr)
         return 2
@@ -60,6 +66,13 @@ def main(argv: list[str] | None = None) -> int:
 
     from .locate import dialog_title, modal_dialog
 
+    if arguments.source is not None:
+        try:
+            source.check(arguments.source)
+        except DriverError as error:
+            print(error, file=sys.stderr)
+            return 2
+
     app = QApplication(sys.argv[:1])
     coordinator = AppCoordinator(app)
     window = next(w for w in app.topLevelWidgets() if isinstance(w, MainWindow))
@@ -68,9 +81,11 @@ def main(argv: list[str] | None = None) -> int:
     override(traffic)
     tracker = RequestTracker(bus.request_started, bus.request_finished)
     network = NetworkCommands(traffic, flask_route_exists(_app))
+    files = FileAnswers()
+    files.install(Patches())
     driver = Driver(
         window, tracker, Settler(tracker, modal_dialog, dialog_title), network, app.quit,
-        partial(output_guard.refuse_output, real_dir=real_dir) if real_dir is not None else None,
+        partial(output_guard.refuse_output, real_dir=real_dir) if real_dir is not None else None, files,
     )
     server = DriverServer(
         session.server_name(directory),

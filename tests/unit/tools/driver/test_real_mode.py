@@ -491,7 +491,7 @@ class TestRealCli:
         # Given
         asked: list[bool] = []
 
-        def open_session(name, real=False):
+        def open_session(name, real=False, app=None):
             asked.append(real)
             return lifecycle.State(name, True, 42, {"window": [1240, 800]})
 
@@ -506,7 +506,7 @@ class TestRealCli:
 
     def test_open_real_with_json_says_the_mode(self, monkeypatch: pytest.MonkeyPatch, capsys):
         # Given
-        monkeypatch.setattr(lifecycle, "open_session", lambda name, real=False: lifecycle.State(name, True, 42, {"window": [1, 2]}))
+        monkeypatch.setattr(lifecycle, "open_session", lambda name, real=False, app=None: lifecycle.State(name, True, 42, {"window": [1, 2]}))
 
         # When
         cli.main(["open", "--real", "--json"])
