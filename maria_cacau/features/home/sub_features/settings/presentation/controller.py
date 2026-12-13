@@ -16,6 +16,7 @@ from maria_cacau.features.sheets.domain.events import \
 from maria_cacau.features.sheets.domain.signals import \
     signals as sheets_signals
 from maria_cacau.features.sheets.presentation import SheetsViewModel
+from maria_cacau.features.updates import UpdatesSectionController
 
 from ..domain.models import LinkCheck, SettingsScreenModel
 from ..domain.signals import signals
@@ -25,7 +26,8 @@ from .viewmodel import SettingsViewModel
 
 class SettingsController:
     def __init__(self) -> None:
-        self.view            = SettingsView()
+        self.updates         = UpdatesSectionController()
+        self.view            = SettingsView(self.updates.view)
         self.viewmodel       = SettingsViewModel()
         self.auth_viewmodel  = AuthViewModel()
         self.sheets_viewmodel = SheetsViewModel()

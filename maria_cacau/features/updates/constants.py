@@ -13,3 +13,7 @@ DOWNLOAD_TIMEOUT: Final = (10, 30)
 # Download
 DOWNLOAD_CHUNK_SIZE: Final = 64 * 1024  # bytes
 PROGRESS_INTERVAL: Final   = 0.1        # segundos entre dois avisos de progresso para a tela
+
+# Tela
+FOOTER_FAILURE_LIMIT: Final = 2     # falhas até o rodapé parar de insistir; daí em diante, só Configurações
+QUIT_DELAY_MS: Final        = 1500  # tempo para ler a mensagem; o instalador espera até 15 s o app fechar
