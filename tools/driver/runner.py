@@ -6,9 +6,10 @@ perfil de sandbox. Nada de `maria_cacau` é importado antes de o isolamento ser 
 import argparse
 import os
 import sys
+from functools import partial
 from pathlib import Path
 
-from . import data_mode, isolation, session
+from . import data_mode, isolation, output_guard, session
 from .actions import WINDOW_SIZE, Driver
 from .network import NetworkCommands, flask_route_exists
 from .protocol import DriverError
@@ -19,7 +20,10 @@ from .waiting import RequestTracker, Settler
 
 def _check_isolation(directory: Path) -> None:
     problems = isolation.violations(os.environ, directory)
-    if sys.platform == "darwin" and not isolation.sandbox_active():
+    real = data_mode.real_dir_of(os.environ) is not None
+    if sys.platform == "darwin" and real and not isolation.write_denied(isolation.canary_path(directory)):
+        problems.append("o sandbox do macOS não está ativo (escrita permitida onde o perfil a nega)")
+    elif sys.platform == "darwin" and not real and not isolation.sandbox_active():
         problems.append("o sandbox do macOS não está ativo (rede IP de saída permitida)")
     if problems:
         raise DriverError("Isolamento incompleto, o app não sobe: " + "; ".join(problems) + ".")
@@ -36,8 +40,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--session-dir", required=True, type=Path)
     directory = parser.parse_args(argv).session_dir
+    real_dir = data_mode.real_dir_of(os.environ)
     try:
         _check_isolation(directory)
+        if real_dir is not None:
+            data_mode.install_locks(real_dir, directory)
     except DriverError as error:
         print(error, file=sys.stderr)
         return 2
@@ -61,7 +68,10 @@ def main(argv: list[str] | None = None) -> int:
     override(traffic)
     tracker = RequestTracker(bus.request_started, bus.request_finished)
     network = NetworkCommands(traffic, flask_route_exists(_app))
-    driver = Driver(window, tracker, Settler(tracker, modal_dialog, dialog_title), network, app.quit)
+    driver = Driver(
+        window, tracker, Settler(tracker, modal_dialog, dialog_title), network, app.quit,
+        partial(output_guard.refuse_output, real_dir=real_dir) if real_dir is not None else None,
+    )
     server = DriverServer(
         session.server_name(directory),
         driver.handle,
@@ -74,7 +84,8 @@ def main(argv: list[str] | None = None) -> int:
 
     bus.app_init_finished.connect(initialized)
     server.start()
-    data_mode.prepare_data()
+    if real_dir is None:
+        data_mode.prepare_data()
     status = app.exec()
     server.stop()
     session.remove(directory)

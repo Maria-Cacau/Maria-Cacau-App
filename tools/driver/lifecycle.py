@@ -8,7 +8,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import isolation, session
+from . import data_mode, isolation, session
 from .client import call
 from .protocol import Command, DriverError
 
@@ -42,10 +42,10 @@ def state(name: str) -> State:
         return State(name, True, meta.pid, None)
 
 
-def _launch(directory: Path) -> subprocess.Popen:
+def _launch(directory: Path, real_dir: Path | None = None) -> subprocess.Popen:
     isolation.prepare_directories(directory)
     profile = directory / "isolation.sb"
-    profile.write_text(isolation.sandbox_profile(isolation.real_homes()))
+    profile.write_text(isolation.sandbox_profile(isolation.real_homes(), real_dir, isolation.canary_path(directory)))
     argv = [sys.executable, "-m", "tools.driver.runner", "--session-dir", str(directory)]
     options: dict = {"start_new_session": True} if sys.platform != "win32" else {
         "creationflags": subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
@@ -54,7 +54,7 @@ def _launch(directory: Path) -> subprocess.Popen:
         return subprocess.Popen(
             isolation.wrap_command(argv, profile),
             cwd=_REPO_ROOT,
-            env=isolation.build_environment(os.environ, directory),
+            env=isolation.build_environment(os.environ, directory, real_dir),
             stdin=subprocess.DEVNULL,
             stdout=log,
             stderr=subprocess.STDOUT,
@@ -70,17 +70,21 @@ def _log_tail(directory: Path) -> str:
     return " | ".join(lines[-3:])
 
 
-def open_session(name: str, timeout: float = OPEN_TIMEOUT) -> State:
+def open_session(name: str, timeout: float = OPEN_TIMEOUT, real: bool = False) -> State:
     """Sobe o app isolado e só volta quando a inicialização terminou. Sessão já aberta é erro;
-    sessão cujo app morreu é limpa e recriada."""
+    sessão cujo app morreu é limpa e recriada. Com `real`, o app lê os dados reais da máquina, só para leitura;
+    o modo vale pela sessão toda."""
     current = state(name)
     if current.alive:
         raise DriverError(f"A sessão {name!r} já está aberta (pid {current.pid}). Feche com: python -m tools.driver close --session {name}")
+    real_dir = data_mode.real_data_dir() if real else None
+    if real_dir is not None:
+        data_mode.check_real_folder(real_dir)
     directory = session.create(name)
     process = None
     try:
-        process = _launch(directory)
-        session.write_meta(directory, session.SessionMeta(process.pid, session.server_name(directory), time.time()))
+        process = _launch(directory, real_dir)
+        session.write_meta(directory, session.SessionMeta(process.pid, session.server_name(directory), time.time(), real))
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             if process.poll() is not None:
@@ -125,6 +129,12 @@ def _wait_exit(pid: int, timeout: float) -> bool:
             return True
         time.sleep(_POLL)
     return not session.pid_alive(pid)
+
+
+def is_real(name: str) -> bool:
+    """Se a sessão aberta usa os dados reais."""
+    meta = session.read_meta(session.session_dir(name))
+    return meta is not None and meta.real
 
 
 def close_session(name: str) -> bool:

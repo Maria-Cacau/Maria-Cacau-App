@@ -25,6 +25,7 @@ class SessionMeta:
     pid: int
     server: str
     started: float
+    real: bool = False
 
 
 def validate_name(name: str) -> str:
