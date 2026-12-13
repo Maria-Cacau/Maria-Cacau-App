@@ -9,11 +9,13 @@ from mc_designsystem.components import (DSButton, DSButtonState, DSButtonType,
                                         DSNotice, DSScrollArea,
                                         DSSectionHeader, DSTable, DSTableBadge,
                                         DSTableColumn, DSTextInput)
+from mc_designsystem.helpers import ds_part_name
 from mc_designsystem.tokens import LAYOUT, DSIcon, DSLabelStyle, DSStatusType
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from maria_cacau.assets import strings
+from maria_cacau.core.ids import SettingsId
 
 from ..domain.models import (CertificateModel, CertificateRowModel,
                              SettingsScreenModel, SheetRowModel)
@@ -143,9 +145,14 @@ class _SheetFormCard(DSContainer):
         title: str,
         fields: Sequence[DSTextInput],
         notice: QWidget | None = None,
+        identifier: str | None = None,
+        save_id: str | None = None,
+        cancel_id: str | None = None,
     ) -> None:
-        super().__init__()
+        super().__init__(identifier=identifier)
         self._title_text = title
+        self._save_id = save_id
+        self._cancel_id = cancel_id
         self._fields = list(fields)
         self._notice = notice
         self._setup_ui()
@@ -159,8 +166,12 @@ class _SheetFormCard(DSContainer):
 
     def _setup_components(self) -> None:
         self._title = DSLabel(self._title_text, DSLabelStyle.overline)
-        self._but_save = DSButton(strings.BTN_SALVAR, DSButtonType.PRIMARY, _BUTTON_WIDTH)
-        self._but_cancel = DSButton(strings.BTN_CANCELAR, DSButtonType.SECONDARY, _BUTTON_WIDTH)
+        self._but_save = DSButton(
+            strings.BTN_SALVAR, DSButtonType.PRIMARY, _BUTTON_WIDTH, identifier=self._save_id
+        )
+        self._but_cancel = DSButton(
+            strings.BTN_CANCELAR, DSButtonType.SECONDARY, _BUTTON_WIDTH, identifier=self._cancel_id
+        )
 
     def _setup_layout(self) -> None:
         card_layout = QVBoxLayout(self)
@@ -219,17 +230,28 @@ class _SecuritySection(QWidget):
 
     def _setup_components(self) -> None:
         self._header = DSSectionHeader(strings.SETTINGS_SECTION_SECURITY)
-        self._cert_details = DSDetailList(label_width=_LABEL_WIDTH, row_spacing=_ROW_SPACING)
+        self._cert_details = DSDetailList(
+            label_width=_LABEL_WIDTH, row_spacing=_ROW_SPACING, identifier=SettingsId.CERT_DETAILS
+        )
         self._but_select_cert = DSButton(
-            strings.SETTINGS_BTN_SELECT_CERT, DSButtonType.SECONDARY, _BUTTON_WIDTH
+            strings.SETTINGS_BTN_SELECT_CERT,
+            DSButtonType.SECONDARY,
+            _BUTTON_WIDTH,
+            identifier=SettingsId.CERT_SELECT,
         )
         self._but_clear_cert = DSButton(
-            strings.SETTINGS_BTN_CLEAR_CERT, DSButtonType.DESTRUCTIVE, _BUTTON_WIDTH
+            strings.SETTINGS_BTN_CLEAR_CERT,
+            DSButtonType.DESTRUCTIVE,
+            _BUTTON_WIDTH,
+            identifier=SettingsId.CERT_CLEAR,
         )
-        self._cert_card = DSContainer()
+        self._cert_card = DSContainer(identifier=SettingsId.CERT_CARD)
 
         self._but_pick_cert = DSButton(
-            strings.SETTINGS_BTN_SELECT_CERT, DSButtonType.PRIMARY, _BUTTON_WIDTH
+            strings.SETTINGS_BTN_SELECT_CERT,
+            DSButtonType.PRIMARY,
+            _BUTTON_WIDTH,
+            identifier=SettingsId.CERT_PICK,
         )
         self._cert_empty_state = DSEmptyState(
             strings.SETTINGS_CERT_EMPTY_TITLE,
@@ -237,6 +259,7 @@ class _SecuritySection(QWidget):
             image=DSImage.from_icon(DSIcon.WARNING),
             bordered=True,
             actions=[self._but_pick_cert],
+            identifier=SettingsId.CERT_EMPTY,
         )
 
     def _setup_layout(self) -> None:
@@ -305,22 +328,45 @@ class _SheetsSection(QWidget):
             DSButtonType.PRIMARY,
             _BUTTON_WIDTH,
             image=DSImage.from_icon(DSIcon.PLUS),
+            identifier=SettingsId.CONNECT,
         )
         self._header.add_action(self._but_connect)
 
         self._exists_notice = DSNotice(
-            "", image=DSImage.from_icon(DSIcon.WARNING), status=DSStatusType.WARNING
+            "",
+            image=DSImage.from_icon(DSIcon.WARNING),
+            status=DSStatusType.WARNING,
+            identifier=SettingsId.EXISTS_NOTICE,
         )
-        self._link = DSTextInput(strings.SETTINGS_FIELD_LINK, placeholder=strings.DLG_CONECTAR_PLACEHOLDER_LINK)
-        self._name = DSTextInput(strings.SETTINGS_FIELD_NAME, placeholder=strings.SETTINGS_PLACEHOLDER_NAME)
+        self._link = DSTextInput(
+            strings.SETTINGS_FIELD_LINK,
+            placeholder=strings.DLG_CONECTAR_PLACEHOLDER_LINK,
+            identifier=SettingsId.LINK,
+        )
+        self._name = DSTextInput(
+            strings.SETTINGS_FIELD_NAME,
+            placeholder=strings.SETTINGS_PLACEHOLDER_NAME,
+            identifier=SettingsId.NAME,
+        )
         self._name.setFixedWidth(_NAME_FIELD_WIDTH)
         self._connect_card = _SheetFormCard(
-            strings.SETTINGS_CONNECT_TITLE, [self._link, self._name], notice=self._exists_notice
+            strings.SETTINGS_CONNECT_TITLE,
+            [self._link, self._name],
+            notice=self._exists_notice,
+            identifier=SettingsId.CONNECT_FORM,
+            save_id=SettingsId.CONNECT_SAVE,
+            cancel_id=SettingsId.CONNECT_CANCEL,
         )
 
-        self._new_name = DSTextInput(strings.SETTINGS_FIELD_NEW_NAME)
+        self._new_name = DSTextInput(strings.SETTINGS_FIELD_NEW_NAME, identifier=SettingsId.NEW_NAME)
         self._new_name.setFixedWidth(_NAME_FIELD_WIDTH)
-        self._rename_card = _SheetFormCard(strings.SETTINGS_RENAME_TITLE, [self._new_name])
+        self._rename_card = _SheetFormCard(
+            strings.SETTINGS_RENAME_TITLE,
+            [self._new_name],
+            identifier=SettingsId.RENAME_FORM,
+            save_id=SettingsId.RENAME_SAVE,
+            cancel_id=SettingsId.RENAME_CANCEL,
+        )
 
         self._table = DSTable([
             DSTableColumn(strings.SETTINGS_COLUMN_NAME, width=_LABEL_WIDTH, style=DSLabelStyle.body_strong),
@@ -332,12 +378,13 @@ class _SheetsSection(QWidget):
                 align=Qt.AlignmentFlag.AlignRight,
                 key=_ACTIONS_KEY,
             ),
-        ])
+        ], identifier=SettingsId.TABLE)
         self._sheets_empty = DSEmptyState(
             strings.SETTINGS_SHEETS_EMPTY_TITLE,
             strings.SETTINGS_SHEETS_EMPTY_MESSAGE,
             image=DSImage.from_icon(DSIcon.SETTINGS),
             bordered=True,
+            identifier=SettingsId.SHEETS_EMPTY,
         )
 
     def _setup_layout(self) -> None:
@@ -372,8 +419,9 @@ class _SheetsSection(QWidget):
         callback: Callable[[], None],
         enabled: bool = True,
         height: int | None = None,
+        identifier: str | None = None,
     ) -> DSButton:
-        button = DSButton(text, type, _BUTTON_WIDTH, height=height)
+        button = DSButton(text, type, _BUTTON_WIDTH, height=height, identifier=identifier)
         button.set_action(callback)
         if not enabled:
             button.update_state(DSButtonState.DISABLED)
@@ -390,18 +438,21 @@ class _SheetsSection(QWidget):
             lambda: self.use_requested.emit(row.sheet_id),
             enabled=not row.active,
             height=_TABLE_BUTTON_HEIGHT,
+            identifier=ds_part_name(SettingsId.SHEET_USE, row.sheet_id),
         ))
         layout.addWidget(self._action_button(
             strings.SETTINGS_BTN_RENAME,
             DSButtonType.SECONDARY,
             lambda: self.rename_requested.emit(row.sheet_id, row.name),
             height=_TABLE_BUTTON_HEIGHT,
+            identifier=ds_part_name(SettingsId.SHEET_RENAME, row.sheet_id),
         ))
         layout.addWidget(self._action_button(
             strings.SETTINGS_BTN_REMOVE,
             DSButtonType.DESTRUCTIVE,
             lambda: self.remove_requested.emit(row.sheet_id, row.name),
             height=_TABLE_BUTTON_HEIGHT,
+            identifier=ds_part_name(SettingsId.SHEET_REMOVE, row.sheet_id),
         ))
         return actions
 
@@ -459,6 +510,7 @@ class _SheetsSection(QWidget):
             strings.SETTINGS_BTN_RENAME,
             DSButtonType.SECONDARY,
             lambda: self.rename_requested.emit(sheet_id, name),
+            identifier=SettingsId.EXISTS_RENAME,
         ))
         self._exists_notice.setVisible(True)
 

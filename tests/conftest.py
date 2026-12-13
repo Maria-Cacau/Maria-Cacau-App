@@ -1,5 +1,8 @@
 """Configuração global dos testes: liga o ambiente de teste antes de qualquer import do app e expõe as
-fixtures de `tests/support`."""
+fixtures de `tests/support`.
+
+Os testes rodam sem abrir janela; `QT_QPA_PLATFORM` definido antes sobrepõe. No Windows fica a
+plataforma nativa: a offscreen usa outra fonte, mais larga, que corta textos e desloca os botões."""
 
 import os
 import sys
@@ -13,6 +16,8 @@ if "maria_cacau.core.environment" in sys.modules and os.environ.get("MC_ENVIRONM
     )
 
 os.environ["MC_ENVIRONMENT"] = "test"
+if sys.platform != "win32":
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from tests.support.app import main_window  # noqa: F401
 from tests.support.faults import sheet_fault  # noqa: F401
@@ -20,7 +25,9 @@ from tests.support.guards import (dialog_guard, expected_dialog,  # noqa: F401
                                   guards, network_guard)
 from tests.support.screens.deliveries import deliveries  # noqa: F401
 from tests.support.screens.products import products  # noqa: F401
-from tests.support.system import clipboard, save_dialog  # noqa: F401
+from tests.support.screens.settings import settings  # noqa: F401
+from tests.support.system import (clipboard, open_dialog,  # noqa: F401
+                                  save_dialog)
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:

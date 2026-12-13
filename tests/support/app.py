@@ -35,3 +35,34 @@ def main_window(qapp: QApplication, guards: object) -> Iterator[object]:
     window = find_main_window()
     yield window
     window.close()
+
+
+def reopen_app(qtbot) -> None:
+    """Reabre o app no mesmo processo: zera a sessão e roda a inicialização de verdade sobre o que
+    está guardado. A tela de Configurações precisa já ter sido criada."""
+    from maria_cacau.core.bus import bus
+    from maria_cacau.core.session import AppSession, session
+    from maria_cacau.features import AppInitUseCase
+    from maria_cacau.features.home.sub_features.settings.domain.signals import \
+        signals
+
+    vars(session).update(vars(AppSession()))
+    AppInitUseCase().initialize()
+    with qtbot.waitSignal(signals.screen_loaded, timeout=_INIT_TIMEOUT_MS):
+        bus.app_init_finished.emit()
+
+
+def restore_standard_state(qtbot) -> None:
+    """Devolve o app ao estado inicial do ambiente de teste: armazenamento semeado, sessão, backend e
+    barra de status reinicializados pelo mesmo caminho de abertura."""
+    from maria_cacau.core.environment import DATA_DIR
+    from maria_cacau.core.storage import (CacheStorage, SecurityStorage,
+                                          StorageKey)
+    from maria_cacau.testing import seed_storage
+
+    SecurityStorage().delete(StorageKey.META_ACCESS_TOKEN)
+    cache = CacheStorage(DATA_DIR)
+    cache.delete(StorageKey.GOOGLE_CREDENTIALS_FILE)
+    cache.delete(StorageKey.META_SETTINGS)
+    seed_storage()
+    reopen_app(qtbot)

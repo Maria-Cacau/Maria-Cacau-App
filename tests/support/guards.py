@@ -8,9 +8,29 @@ import socket
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
+from enum import Enum, auto
 
 import pytest
 from mc_designsystem.components import DSDialog
+
+
+class DialogAnswer(Enum):
+    CONFIRM = auto()
+    CANCEL = auto()
+
+
+_answers: list[DialogAnswer] = []
+
+
+def _press(dialog: DSDialog, answer: DialogAnswer) -> None:
+    """Aciona o botão real do diálogo: o que cancela, ou o primeiro que não cancela."""
+    cancelling = answer is DialogAnswer.CANCEL
+    buttons = [
+        button for button, action in zip(dialog.buttons, dialog.actions)
+        if action.role.cancels is cancelling
+    ]
+    assert buttons, f"O diálogo {dialog.title!r} não tem botão para {answer.name}"
+    buttons[0].click()
 
 
 @pytest.fixture(scope="session")
@@ -27,9 +47,13 @@ def guards() -> Iterator[tuple[list[object], list[tuple[str, str]]]]:
         connections.append((host, port))
         raise OSError(f"Resolução de nome bloqueada no teste: {host!r}")
 
-    def reject_exec(self: DSDialog) -> None:
+    def reject_exec(self: DSDialog):
         message = self.model.message if self.model else ""
         dialogs.append((self.title, message))
+        if not _answers:
+            return None
+        _press(self, _answers[-1])
+        return self.chosen
 
     patch.setattr(socket.socket, "connect", refuse_connect)
     patch.setattr(socket.socket, "connect_ex", refuse_connect)
@@ -66,18 +90,26 @@ class ShownDialog:
 @pytest.fixture
 def expected_dialog(guards: tuple[list[object], list[tuple[str, str]]]):
     """Declara que o bloco abre exatamente um diálogo; título e mensagem ficam em `ShownDialog`.
-    Diálogo fora de um bloco declarado continua reprovando o teste."""
+    Sem `answer` o diálogo é fechado sem escolha; com `answer`, o botão correspondente é acionado e o
+    app segue como se o usuário o tivesse clicado. Diálogo fora de um bloco declarado continua
+    reprovando o teste."""
     _, dialogs = guards
 
     @contextmanager
-    def declare() -> Iterator[ShownDialog]:
+    def declare(answer: DialogAnswer | None = None) -> Iterator[ShownDialog]:
         before = len(dialogs)
         shown = ShownDialog()
+        if answer is not None:
+            _answers.append(answer)
         try:
             yield shown
-        except BaseException:
+        except BaseException as error:
+            error.add_note(f"Diálogos abertos até a falha: {dialogs[before:]}")
             del dialogs[before:]
             raise
+        finally:
+            if answer is not None:
+                _answers.pop()
         opened = dialogs[before:]
         assert len(opened) == 1, f"Esperado 1 diálogo, abertos {len(opened)}: {opened}"
         shown.title, shown.message = opened[0]
