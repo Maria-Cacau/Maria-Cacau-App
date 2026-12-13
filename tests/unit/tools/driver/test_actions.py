@@ -10,6 +10,8 @@ Cenários:
 - `tree` lista os elementos, só um elemento com o id, e as marcas;
 - `shot` grava a imagem da janela ou de um elemento e recusa pasta inexistente;
 - `click` que abre diálogo com `exec()` responde com o diálogo aberto, e o comando seguinte clica nele;
+- `click`, `set` e `press` dizem quantas requests do app a ação causou e quais falharam; `wait` não diz;
+- os comandos de rede são delegados ao `NetworkCommands`;
 - `status` informa janela, pedidos e diálogo; `wait` sem nada pendente assenta; comando desconhecido e argumento
   faltando viram resposta de erro.
 """
@@ -20,10 +22,14 @@ import pytest
 from PyQt6.QtCore import QTimer
 from PyQt6.QtGui import QImage
 
+from maria_cacau.core.network import HTTPRequest, HTTPResponse
 from tests.mocks.driver import DriverWindow, RequestSignals
+from tests.mocks.network import RecordingClient
 from tools.driver import locate
 from tools.driver.actions import Driver, parse_key
+from tools.driver.network import NetworkCommands
 from tools.driver.protocol import Command, DriverError
+from tools.driver.traffic import Traffic
 from tools.driver.waiting import RequestTracker, Settler
 
 
@@ -49,11 +55,16 @@ def window(qtbot) -> DriverWindow:
 
 
 @pytest.fixture
-def driver(window: DriverWindow) -> Driver:
+def traffic() -> Traffic:
+    return Traffic(RecordingClient(), HTTPRequest, HTTPResponse)
+
+
+@pytest.fixture
+def driver(window: DriverWindow, traffic: Traffic) -> Driver:
     signals = RequestSignals()
     tracker = RequestTracker(signals.started, signals.finished)
     settler = Settler(tracker, locate.modal_dialog, locate.dialog_title)
-    return Driver(window, tracker, settler, lambda: None)
+    return Driver(window, tracker, settler, NetworkCommands(traffic), lambda: None)
 
 
 @pytest.fixture
@@ -68,6 +79,52 @@ def send(driver: Driver, replies: Replies, command: Command, qtbot=None, **argum
     if qtbot is not None:
         qtbot.waitUntil(lambda: len(replies.messages) > before, timeout=3000)
     return replies.last
+
+
+class TestDriverRequests:
+    def test_action_reports_the_requests_it_caused_and_which_failed(
+        self, driver: Driver, window: DriverWindow, traffic: Traffic, replies: Replies, qtbot
+    ):
+        # Given
+        traffic.add_rule("GET", "/second", 500, False, None, 0.0, 1, no_route=False)
+        window.button.clicked.connect(lambda: [traffic.execute(HTTPRequest(path=p)) for p in ("/first", "/second")])
+
+        # When
+        reply = send(driver, replies, Command.CLICK, qtbot, id="screen.query")
+
+        # Then
+        caused = reply["data"]["requests"]
+        assert caused["count"] == 2 and [f["path"] for f in caused["failed"]] == ["/second"]
+
+    def test_action_without_requests_says_zero_and_wait_says_nothing(
+        self, driver: Driver, replies: Replies, qtbot
+    ):
+        # When
+        clicked = send(driver, replies, Command.CLICK, qtbot, id="screen.query")
+        waited = send(driver, replies, Command.WAIT, qtbot)
+
+        # Then
+        assert clicked["data"]["requests"] == {"count": 0, "failed": []}
+        assert "requests" not in waited["data"]
+
+    def test_network_commands_are_delegated(self, driver: Driver, traffic: Traffic, replies: Replies):
+        # Given
+        traffic.execute(HTTPRequest(path="/orders"))
+
+        # When
+        listed = send(driver, replies, Command.REQUESTS)
+        detail = send(driver, replies, Command.REQUEST, number=1)
+        rules = send(driver, replies, Command.RESPOND, list=True)
+
+        # Then
+        assert listed["data"]["total"] == 1 and detail["data"]["path"] == "/orders" and rules["data"] == {"rules": []}
+
+    def test_a_network_error_is_a_reply_of_failure(self, driver: Driver, replies: Replies):
+        # When
+        reply = send(driver, replies, Command.REQUEST, number=9)
+
+        # Then
+        assert not reply["ok"] and "requests" in reply["error"]
 
 
 class TestDriverClick:

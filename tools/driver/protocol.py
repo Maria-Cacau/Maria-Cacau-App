@@ -14,6 +14,10 @@ class Command(StrEnum):
     READ = "read"
     SHOT = "shot"
     WAIT = "wait"
+    REQUESTS = "requests"
+    REQUEST = "request"
+    RESPOND = "respond"
+    CALL = "call"
     QUIT = "quit"
 
 

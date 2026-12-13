@@ -10,8 +10,10 @@ from pathlib import Path
 
 from . import data_mode, isolation, session
 from .actions import WINDOW_SIZE, Driver
+from .network import NetworkCommands, flask_route_exists
 from .protocol import DriverError
 from .server import DriverServer
+from .traffic import Traffic
 from .waiting import RequestTracker, Settler
 
 
@@ -44,15 +46,22 @@ def main(argv: list[str] | None = None) -> int:
 
     from maria_cacau.app import AppCoordinator
     from maria_cacau.app.window import MainWindow
+    from maria_cacau.backend._server import _app
     from maria_cacau.core.bus import bus
+    from maria_cacau.core.network import HTTPRequest, HTTPResponse, override
+    from maria_cacau.core.network._config import get_client
 
     from .locate import dialog_title, modal_dialog
 
     app = QApplication(sys.argv[:1])
     coordinator = AppCoordinator(app)
     window = next(w for w in app.topLevelWidgets() if isinstance(w, MainWindow))
+    coordinator.launch()
+    traffic = Traffic(get_client(), HTTPRequest, HTTPResponse)
+    override(traffic)
     tracker = RequestTracker(bus.request_started, bus.request_finished)
-    driver = Driver(window, tracker, Settler(tracker, modal_dialog, dialog_title), app.quit)
+    network = NetworkCommands(traffic, flask_route_exists(_app))
+    driver = Driver(window, tracker, Settler(tracker, modal_dialog, dialog_title), network, app.quit)
     server = DriverServer(
         session.server_name(directory),
         driver.handle,
@@ -65,7 +74,6 @@ def main(argv: list[str] | None = None) -> int:
 
     bus.app_init_finished.connect(initialized)
     server.start()
-    coordinator.launch()
     data_mode.prepare_data()
     status = app.exec()
     server.stop()

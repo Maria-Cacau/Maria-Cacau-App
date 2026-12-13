@@ -24,12 +24,20 @@ Da raiz do repositório, `python -m tools.driver <comando>`. Todos aceitam `--se
 | `read ID` | valor completo: tabela, texto, data |
 | `shot ARQUIVO [--id ID]` | print da janela (com o diálogo por cima) ou de um elemento |
 | `wait [--timeout S]` | espera o app assentar |
+| `requests [--last N] [--clear]` | as requests do app desde a abertura (ou desde o `--clear`), uma linha cada |
+| `request N [--save ARQUIVO]` | pedido e resposta completos; `--save` grava o corpo da resposta em JSON |
+| `respond MÉTODO CAMINHO [...]` | troca a próxima resposta que casar, sem chegar ao backend |
+| `respond --list` / `respond --clear [N]` | mostra as regras ativas / remove a regra N ou todas |
+| `call MÉTODO CAMINHO [--param k=v] [--body JSON]` | chama o backend direto, sem passar pela tela |
 | `status` | estado da sessão; sessão morta é reconhecida e limpa |
 | `close` | encerra o app e apaga a pasta da sessão |
 
 `click`, `set` e `press` só voltam quando o app assentou: pedidos em andamento terminados e
 eventos processados, ou um diálogo aberto. Passado o limite (`--timeout`, 10 s), avisam que ainda
-está carregando, sem travar. Erros saem com código 1 e uma linha que diz o que fazer.
+está carregando, sem travar. Dizem também quantas requests a ação causou e quais falharam
+(`ok · 2 request(s); falharam: #5 GET /orders?... 500`). Com `--no-wait` voltam na hora, sem
+esperar: serve para ver a tela carregando (`tree`, `shot`) enquanto uma resposta está atrasada, e
+depois `wait` espera terminar. Erros saem com código 1 e uma linha que diz o que fazer.
 
 Elemento interativo sem identificador aparece como `[sem id]`. O diálogo do app (`DSDialog`) não
 recebe identificador do app, então o driver o chama de `dialog`: `dialog.title`, `dialog.message`,
@@ -37,6 +45,49 @@ recebe identificador do app, então o driver o chama de `dialog`: `dialog.title`
 Escape` fecha qualquer diálogo modal.
 
 Um processo sem comando por 30 minutos encerra sozinho.
+
+## Rede: ver as requests e trocar a resposta
+
+Como numa ferramenta de proxy ao lado do simulador. O driver entra na camada de rede do app
+(`override` do client) sem mudar o app: a request segue pela thread e pelos signals de sempre, e a
+resposta trocada percorre o mesmo caminho de sucesso ou de erro, até o diálogo que a tela mostra.
+
+```sh
+python -m tools.driver click products.query
+python -m tools.driver requests
+# #2 GET /orders?start=07/12/2026&end=13/12/2026 200 8ms 2.9KB
+python -m tools.driver request 2 --save /tmp/pedidos.json     # edite o JSON salvo
+python -m tools.driver respond GET /orders --body-file /tmp/pedidos.json
+python -m tools.driver click products.query                   # a tela com a resposta trocada
+python -m tools.driver respond GET /orders --status 401 --body '{"code": "DS05", "user_message": "...", "dev_message": "..."}'
+python -m tools.driver respond GET '/orders/*' --delay 4      # só atrasa; a resposta vem do backend
+python -m tools.driver click products.query --no-wait
+python -m tools.driver shot /tmp/carregando.png               # o carregamento
+python -m tools.driver wait
+```
+
+- **`requests`**: número, método, caminho com parâmetros, status, duração e tamanho. Marcas:
+  `[trocada]`, `[atrasada Ns]`, `[driver]` (veio de `call`) e `[em andamento]`. Guarda as últimas
+  200; um número que saiu do histórico diz isso.
+- **`respond`**: o caminho é exato ou tem `*` (vale qualquer trecho). `--times` é quantas respostas
+  trocar (padrão 1; `0` = sempre). `--status` sem `--body` devolve `{}`; `--body` sem `--status`, 200;
+  `--delay` sozinho atrasa de verdade e a resposta vem do backend. A resposta do contrato de erro do
+  backend é `{"code", "user_message", "dev_message"}`. Regra cujo método e caminho não casam com
+  nenhuma rota do backend é registrada com um aviso, e `respond --list` mostra quantas vezes cada
+  regra casou.
+- **`call`**: vai direto ao backend, sem regras, numa thread própria (não trava o app nem o `wait`),
+  e aparece em `requests` como `[driver]`.
+- Entrada inválida (JSON, método, status, número de request ou de regra inexistente) sai com código 1
+  e uma linha dizendo o que fazer.
+
+### Segredos
+
+Nada secreto é mostrado nem gravado: o driver guarda o tráfego já mascarado (`[mascarado]`), então
+`requests`, `request`, `--save`, `--json` e `respond --list` nunca o têm. Mascara o valor de qualquer
+campo, cabeçalho ou parâmetro cujo nome indique senha, token, segredo, credencial, certificado,
+chave privada ou cookie (em qualquer nível do JSON), texto com cabeçalho de chave privada e o corpo
+inteiro, pedido e resposta, de `/auth`. A resposta trocada que o app recebe é a que você mandou,
+sem máscara; só o que o driver mostra é mascarado.
 
 ## Exemplo
 
@@ -68,5 +119,8 @@ python -m tools.driver close
 | `actions` | os comandos sobre a janela, com `QTest` no widget real |
 | `locate` | acha o widget pelo identificador, sugere parecidos, recusa invisível e desabilitado |
 | `describe` / `element` | descrição compacta do que está visível |
+| `traffic` | o client de rede do driver: grava as últimas 200 requests, aplica as regras de troca e atraso |
+| `masking` | máscara de segredos de tudo que o driver mostra ou grava |
+| `network` | `requests`, `request`, `respond` e `call`; `call` roda em thread própria |
 | `waiting` | pedidos em andamento (`bus.request_started/finished`) e espera de assentar |
 | `protocol` | mensagens JSON e `DriverError` |
