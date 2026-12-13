@@ -3,7 +3,8 @@
 from datetime import date
 
 import pytest
-from mc_designsystem.components import DSDateInput, DSEmptyState, DSLabel
+from mc_designsystem.components import (DSDateInput, DSEmptyState, DSLabel,
+                                        DSTable)
 from mc_designsystem.helpers import DSIdentifierPart, ds_part_name
 from pytestqt.qtbot import QtBot
 
@@ -14,6 +15,11 @@ from maria_cacau.features.home.sub_features.summary.domain.signals import \
 from ._screen import Screen
 
 _QUERY_TIMEOUT_MS = 5_000
+
+
+def _quantity(cell: str) -> int:
+    """Extrai o número de células como "30 un" ou "1.234 un/kits"."""
+    return int(cell.split()[0].replace(".", ""))
 
 
 class ProductsScreen(Screen):
@@ -43,6 +49,19 @@ class ProductsScreen(Screen):
     @property
     def unique_count(self) -> str:
         return self._stat_value(ProductsId.STAT_UNIQUE)
+
+    @property
+    def quantities(self) -> dict[str, int]:
+        """Linhas da tabela do período como o usuário as vê: nome do produto -> quantidade."""
+        lines = self._table_lines()
+        return {name: _quantity(cell) for name, cell in (line.split("\t") for line in lines[1:-1])}
+
+    @property
+    def grand_total(self) -> int:
+        return _quantity(self._table_lines()[-1].split("\t")[1])
+
+    def _table_lines(self) -> list[str]:
+        return self.find(DSTable, ProductsId.TABLE).to_text().split("\n")
 
     def _stat_value(self, stat: ProductsId) -> str:
         return self.find(DSLabel, ds_part_name(stat, DSIdentifierPart.VALUE)).text()

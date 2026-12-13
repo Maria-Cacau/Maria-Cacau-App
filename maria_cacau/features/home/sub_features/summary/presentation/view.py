@@ -152,7 +152,7 @@ class SummaryView(QWidget):
                 align=Qt.AlignmentFlag.AlignRight,
                 width=160,
             ),
-        ])
+        ], identifier=ProductsId.TABLE)
 
         # Gráfico de produtos
         self._chart_panel = DSContainer(shadow=False)

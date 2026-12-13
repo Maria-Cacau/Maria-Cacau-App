@@ -25,6 +25,7 @@ class _Order:
     items:     tuple[_Item, ...]
     shipping:  float
     paid:      float
+    note:      str = ""
 
 
 _ORDINALS = {1: "Um", 2: "Dois", 3: "Três", 4: "Quatro"}
@@ -33,6 +34,7 @@ _PIRULITO   = 2.50
 _TRUFA      = 4.00
 _BOMBOM     = 3.00
 _PAO_DE_MEL = 6.50
+_BROWNIE    = 8.00
 
 
 def _money(value: float) -> str:
@@ -75,6 +77,8 @@ def _row(order: _Order) -> list[str]:
             ProductCols.PRICE.slot(slot): _money(item.price),
             ProductCols.TOTAL.slot(slot): _money(item.qty * item.price),
         }
+    if order.note:
+        cells[SheetCols.PRODUCTS_NOTE] = order.note
     cells |= {
         PaymentCols.DATE.slot(1):      "01/12/2026",
         PaymentCols.AMOUNT.slot(1):    _money(order.paid),
@@ -89,6 +93,11 @@ _ORDERS = (
     _Order("90002,0", 2, "08/12/2026", "Motoboy", (_Item("Pirulito", 5, _PIRULITO), _Item("Bombom", 30, _BOMBOM)), 15.0, 67.5),
     _Order("90003,0", 3, "08/12/2026", "Correio", (_Item("Trufa", 15, _TRUFA),), 25.0, 85.0),
     _Order("90004,0", 4, "15/12/2026", "Motoboy", (_Item("Pão de Mel", 12, _PAO_DE_MEL),), 15.0, 13.0),
+    _Order("90005,0", 1, "21/12/2026", "Retirada", (_Item("Pirulito", 20, _PIRULITO), _Item("Trufa", 10, _TRUFA)), 0.0, 90.0, "5 Trufa // 3 Pirulito"),
+    _Order("90006,0", 2, "28/12/2026", "Motoboy", (_Item("Brownie", 5, _BROWNIE),), 15.0, 40.0),
+    _Order("90007,0", 3, "29/12/2026", "Correio", (_Item("brownie", 3, _BROWNIE),), 25.0, 40.0),
+    _Order("90008,0", 4, "04/01/2027", "Retirada", (_Item("Pirulito", 20, _PIRULITO),), 0.0, 50.0),
+    _Order("90009,0", 1, "05/01/2027", "Motoboy", (_Item("Pirulitos", 5, _PIRULITO),), 15.0, 27.5),
 )
 
 ROWS: list[list[str]] = [_row(order) for order in _ORDERS]

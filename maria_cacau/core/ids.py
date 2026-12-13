@@ -12,3 +12,4 @@ class ProductsId(StrEnum):
     STAT_ORDERS = "products.stat_orders"
     STAT_ITEMS = "products.stat_items"
     STAT_UNIQUE = "products.stat_unique"
+    TABLE = "products.table"
