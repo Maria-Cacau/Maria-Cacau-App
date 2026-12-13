@@ -1,10 +1,10 @@
 """Entregas: copiar e salvar o relatório do dia.
 
 Cenários:
-- MCBDD-38: Copiar coloca o relatório na área de transferência;
-- MCBDD-39: Salvar grava o relatório no arquivo escolhido;
-- MCBDD-40: cancelar o Salvar não grava nada;
-- MCBDD-41: erro ao gravar o arquivo avisa o usuário.
+- MCBDD-39: Copiar coloca o relatório na área de transferência;
+- MCBDD-40: Salvar grava o relatório no arquivo escolhido;
+- MCBDD-41: cancelar o Salvar não grava nada;
+- MCBDD-42: erro ao gravar o arquivo avisa o usuário.
 """
 
 from collections.abc import Callable
@@ -26,7 +26,7 @@ def pendent_day(deliveries: DeliveriesScreen) -> DeliveriesScreen:
 
 
 class TestDeliveriesReport:
-    @pytest.mark.scenario("MCBDD-38")
+    @pytest.mark.scenario("MCBDD-39")
     def test_copy_puts_report_on_clipboard(
         self, pendent_day: DeliveriesScreen, clipboard: QApplication
     ):
@@ -43,7 +43,7 @@ class TestDeliveriesReport:
         assert "Correio = 1" in report
         assert "90002,0 -> Cliente Dois | Motoboy | 11 90000-0002" in report
 
-    @pytest.mark.scenario("MCBDD-39")
+    @pytest.mark.scenario("MCBDD-40")
     def test_save_writes_report_to_chosen_file(
         self,
         pendent_day: DeliveriesScreen,
@@ -63,7 +63,7 @@ class TestDeliveriesReport:
         assert target.read_text(encoding="utf-8") == clipboard.text()
         assert clipboard.text().startswith("Para o dia 08/12/26")
 
-    @pytest.mark.scenario("MCBDD-40")
+    @pytest.mark.scenario("MCBDD-41")
     def test_cancelled_save_writes_nothing(
         self, pendent_day: DeliveriesScreen, save_dialog: SaveDialog, tmp_path: Path
     ):
@@ -77,7 +77,7 @@ class TestDeliveriesReport:
         assert list(tmp_path.iterdir()) == []
         assert pendent_day.total_count == "2"
 
-    @pytest.mark.scenario("MCBDD-41")
+    @pytest.mark.scenario("MCBDD-42")
     def test_write_failure_warns_the_user(
         self,
         pendent_day: DeliveriesScreen,

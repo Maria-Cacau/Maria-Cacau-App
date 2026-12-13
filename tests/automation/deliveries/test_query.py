@@ -3,11 +3,11 @@
 Cenários:
 - MCBDD-32: nova consulta substitui o resultado;
 - MCBDD-33: falha com a tela vazia mantém a tela vazia e permite tentar de novo;
-- MCBDD-34: falha na consulta mantém o resultado que estava na tela;
-- MCBDD-35: abre com a data de hoje;
-- MCBDD-36: Limpar volta para a tela vazia;
-- MCBDD-37: Limpar fica desativado durante a consulta (falha hoje);
-- MCBDD-42: clicar duas vezes em Consultar não muda o resultado.
+- MCBDD-36: falha na consulta mantém o resultado que estava na tela;
+- MCBDD-34: abre com a data de hoje;
+- MCBDD-37: Limpar volta para a tela vazia;
+- MCBDD-38: Limpar fica desativado durante a consulta (falha hoje);
+- MCBDD-35: clicar duas vezes em Consultar não muda o resultado.
 """
 
 from collections.abc import Callable
@@ -63,7 +63,7 @@ class TestDeliveriesQuery:
         deliveries.query()
         assert deliveries.total_count == "2"
 
-    @pytest.mark.scenario("MCBDD-34")
+    @pytest.mark.scenario("MCBDD-36")
     def test_failed_query_keeps_previous_result(
         self, deliveries: DeliveriesScreen, sheet_fault: Callable, expected_dialog: Callable
     ):
@@ -83,7 +83,7 @@ class TestDeliveriesQuery:
         assert deliveries.total_count == "2"
         assert deliveries.deliveries_by_type == {"Motoboy": 1, "Correio": 1}
 
-    @pytest.mark.scenario("MCBDD-35")
+    @pytest.mark.scenario("MCBDD-34")
     def test_opens_with_todays_date(self, products: ProductsScreen, deliveries: DeliveriesScreen):
         # Given
         products.open()
@@ -95,7 +95,7 @@ class TestDeliveriesQuery:
         assert deliveries.date == date.today()
         assert deliveries.is_empty
 
-    @pytest.mark.scenario("MCBDD-36")
+    @pytest.mark.scenario("MCBDD-37")
     def test_clear_returns_to_empty_screen(self, deliveries: DeliveriesScreen):
         # Given
         deliveries.set_date(_PENDENT_DAY)
@@ -108,7 +108,7 @@ class TestDeliveriesQuery:
         assert deliveries.is_empty
         assert deliveries.date == date.today()
 
-    @pytest.mark.scenario("MCBDD-37")
+    @pytest.mark.scenario("MCBDD-38")
     @pytest.mark.xfail(
         strict=True, reason="Limpar aceita clique durante a consulta; correção pendente"
     )
@@ -133,7 +133,7 @@ class TestDeliveriesQuery:
             deliveries.finish_query(failing)
         assert deliveries.is_enabled(DeliveriesId.CLEAR)
 
-    @pytest.mark.scenario("MCBDD-42")
+    @pytest.mark.scenario("MCBDD-35")
     def test_double_click_on_query_does_not_change_the_result(self, deliveries: DeliveriesScreen):
         # Given
         deliveries.set_date(_PENDENT_DAY)
