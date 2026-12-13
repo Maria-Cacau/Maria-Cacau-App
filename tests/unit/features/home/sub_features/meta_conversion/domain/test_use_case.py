@@ -23,10 +23,10 @@ import pytest
 
 from maria_cacau.features.home.sub_features.meta_conversion.domain import \
     use_case as use_case_module
-from maria_cacau.features.home.sub_features.meta_conversion.domain.use_case import \
-    MetaConversionUseCase
 from maria_cacau.features.home.sub_features.meta_conversion.domain.models import \
     NoticeLevel
+from maria_cacau.features.home.sub_features.meta_conversion.domain.use_case import \
+    MetaConversionUseCase
 from tests.mocks.clock import frozen_datetime
 from tests.mocks.orders import conversion_order
 

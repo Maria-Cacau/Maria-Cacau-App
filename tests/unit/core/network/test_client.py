@@ -14,8 +14,7 @@ import logging
 import pytest
 
 from maria_cacau.core.network import (HTTPMethod, HTTPRequest, HTTPResponse,
-                                      LocalClient)
-from maria_cacau.core.network import _observability
+                                      LocalClient, _observability)
 from tests.mocks.network import FailingClient, RecordingClient, json_response
 
 

@@ -15,9 +15,8 @@ import pytest
 
 from maria_cacau.backend.data_source import PaymentCols, SheetCols
 from maria_cacau.backend.features.orders.subfeatures.conversion.meta import (
-    build_event, event_id_from_order_number, event_time_from_payment_date)
-from maria_cacau.backend.features.orders.subfeatures.conversion.meta import \
-    payload
+    build_event, event_id_from_order_number, event_time_from_payment_date,
+    payload)
 from maria_cacau.backend.utils import TIMEZONE
 from tests.mocks.clock import frozen_datetime
 
