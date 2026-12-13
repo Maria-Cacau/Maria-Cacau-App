@@ -1,4 +1,4 @@
-"""Keyring em memória: o modo de teste nunca toca no cofre do sistema."""
+"""Keyring em memória: o ambiente de teste nunca toca no cofre do sistema."""
 
 from keyring.backend import KeyringBackend
 from keyring.errors import PasswordDeleteError

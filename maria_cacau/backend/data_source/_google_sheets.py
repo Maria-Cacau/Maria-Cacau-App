@@ -4,7 +4,7 @@ from typing import Final
 import gspread
 from google.oauth2.service_account import Credentials
 
-from ...core.environment import is_test_mode
+from ...core.environment import ENVIRONMENT, AppEnvironment
 from . import _utils as utils
 from ._normalizer import SheetNormalizer
 from ._usage import track_api_usage
@@ -15,7 +15,7 @@ _SCOPES = ["https://www.googleapis.com/auth/spreadsheets"] # Leitura e escrita: 
 
 
 def _create_client(credentials: dict) -> gspread.Client:
-    if is_test_mode():
+    if ENVIRONMENT is AppEnvironment.TEST:
         from maria_cacau.testing import create_sheets_client
         return create_sheets_client()
     creds  = Credentials.from_service_account_info(credentials, scopes=_SCOPES)
