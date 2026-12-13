@@ -1,4 +1,4 @@
-"""Teste de fumaça: o app abre autenticado no modo de teste e consulta produtos.
+"""Teste de fumaça: o app abre autenticado no ambiente de teste e consulta produtos.
 
 Cenários:
 - abre autenticado, com a planilha de teste ativa e Produtos no estado vazio;

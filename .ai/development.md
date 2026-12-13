@@ -42,7 +42,7 @@ pip install -e ".[test]"
 pytest
 QT_QPA_PLATFORM=offscreen pytest   # sem abrir janelas
 ```
-- `tests/smoke/` — o app inteiro no modo de teste, pelo clique (abre autenticado, consulta produtos).
+- `tests/smoke/` — o app inteiro no ambiente de teste, pelo clique (abre autenticado, consulta produtos).
 - `tests/support/` — fixtures e utilitários: janela principal, guardas de rede e diálogo, telas.
 
 ## Instalar dependências de build

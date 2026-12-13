@@ -1,4 +1,4 @@
-"""Configuração global dos testes: liga o modo de teste antes de qualquer import do app e expõe as
+"""Configuração global dos testes: liga o ambiente de teste antes de qualquer import do app e expõe as
 fixtures de `tests/support`."""
 
 import os
@@ -6,13 +6,13 @@ import sys
 
 import pytest
 
-if "maria_cacau.core.environment" in sys.modules and os.environ.get("MC_TEST_MODE") != "1":
+if "maria_cacau.core.environment" in sys.modules and os.environ.get("MC_ENVIRONMENT") != "test":
     raise pytest.UsageError(
-        "maria_cacau.core.environment foi carregado fora do modo de teste: "
+        "maria_cacau.core.environment foi carregado fora do ambiente de teste: "
         "o diretório de dados seria o real."
     )
 
-os.environ["MC_TEST_MODE"] = "1"
+os.environ["MC_ENVIRONMENT"] = "test"
 
 from tests.support.app import main_window  # noqa: F401
 from tests.support.guards import dialog_guard, guards, network_guard  # noqa: F401
