@@ -9,19 +9,25 @@ Cenários de `validate`:
 Cenário de concordância:
 - backend e tela decidem igual nas fronteiras de 7 e 8 dias.
 
-Fora deste arquivo: contato, pedido ignorado e total zerado (regras do envio, ficam na frente da
-Meta) e o evento enviado.
+Cenários de `validate` das demais regras:
+- pedido ignorado (com espaços ao redor); outros status não barram;
+- contato: telefone ou e-mail, cada um sozinho basta; vazio ou só espaços nos dois barra;
+- total: zero, negativo, ilegível, vazio ou ausente barram; centavos e milhar passam;
+- ordem: ignorado, contato, data, prazo e total, nessa ordem.
+
+Fora deste arquivo: o evento enviado e o que o serviço grava (service).
 """
 
 from datetime import UTC, date, datetime
 
 import pytest
 
-from maria_cacau.backend.data_source import PaymentCols
+from maria_cacau.backend.data_source import PaymentCols, SheetCols
 from maria_cacau.backend.features.orders.subfeatures.conversion import \
     validation
 from maria_cacau.backend.features.orders.subfeatures.conversion.errors import (
-    NoPaymentDateError, OutsideWindowError)
+    NoContactError, NoPaymentDateError, OrderIgnoredError, OutsideWindowError,
+    ZeroTotalError)
 from maria_cacau.backend.features.orders.subfeatures.conversion.validation import \
     validate
 from maria_cacau.backend.utils import TIMEZONE
@@ -118,3 +124,135 @@ class TestValidateAgreesWithFront:
 
         # Then
         assert front_allows is backend_allows
+
+
+class TestValidateIgnored:
+    @pytest.mark.parametrize("status", ["Ignorado", "  Ignorado  "])
+    def test_ignored_order_is_rejected(self, status: str) -> None:
+        """Pedido marcado para não enviar não vai, mesmo com tudo certo."""
+        # Given
+        order = sheet_order(**{SheetCols.META_STATUS: status})
+
+        # When / Then
+        with pytest.raises(OrderIgnoredError):
+            validate(order, now=NOW)
+
+    @pytest.mark.parametrize("status", ["", "Teste", "Negado", "ignorado"])
+    def test_other_status_does_not_block(self, status: str) -> None:
+        """Só `Ignorado` barra; `Negado` e `Teste` podem ser reenviados."""
+        # Given
+        order = sheet_order(**{SheetCols.META_STATUS: status})
+
+        # When / Then
+        validate(order, now=NOW)
+
+
+class TestValidateContact:
+    @pytest.mark.parametrize(("phone", "email"), [
+        ("11 90000-0001", ""),
+        ("", "cliente@example.com"),
+        ("   ", "cliente@example.com"),
+        ("11 90000-0001", "   "),
+    ])
+    def test_any_contact_is_enough(self, phone: str, email: str) -> None:
+        """Telefone ou e-mail, cada um sozinho, basta."""
+        # Given
+        order = sheet_order(**{SheetCols.CUSTOMER_PHONE: phone, SheetCols.CUSTOMER_EMAIL: email})
+
+        # When / Then
+        validate(order, now=NOW)
+
+    @pytest.mark.parametrize(("phone", "email"), [("", ""), ("   ", "  "), ("", "   ")])
+    def test_no_contact_is_rejected(self, phone: str, email: str) -> None:
+        """Sem telefone e sem e-mail a Meta não reconheceria o cliente."""
+        # Given
+        order = sheet_order(**{SheetCols.CUSTOMER_PHONE: phone, SheetCols.CUSTOMER_EMAIL: email})
+
+        # When / Then
+        with pytest.raises(NoContactError):
+            validate(order, now=NOW)
+
+    def test_missing_contact_columns_are_rejected(self) -> None:
+        """Pedido sem as colunas de contato conta como sem contato."""
+        # Given
+        order = sheet_order()
+        del order[SheetCols.CUSTOMER_PHONE]
+        del order[SheetCols.CUSTOMER_EMAIL]
+
+        # When / Then
+        with pytest.raises(NoContactError):
+            validate(order, now=NOW)
+
+
+class TestValidateTotal:
+    @pytest.mark.parametrize("total", ["25,00", "0,01", "1.234,56", "10"])
+    def test_positive_total_is_accepted(self, total: str) -> None:
+        """Qualquer valor acima de zero passa, inclusive um centavo."""
+        # Given
+        order = sheet_order(**{SheetCols.TOTAL: total})
+
+        # When / Then
+        validate(order, now=NOW)
+
+    @pytest.mark.parametrize("total", ["0", "0,00", "-5,00", "-0,01", "", "abc", "R$ 25,00"])
+    def test_zero_negative_or_unreadable_total_is_rejected(self, total: str) -> None:
+        """Total zerado, negativo ou ilegível indica pedido cancelado."""
+        # Given
+        order = sheet_order(**{SheetCols.TOTAL: total})
+
+        # When / Then
+        with pytest.raises(ZeroTotalError):
+            validate(order, now=NOW)
+
+    def test_missing_total_column_is_rejected(self) -> None:
+        """Sem a coluna do total o valor é zero."""
+        # Given
+        order = sheet_order()
+        del order[SheetCols.TOTAL]
+
+        # When / Then
+        with pytest.raises(ZeroTotalError):
+            validate(order, now=NOW)
+
+
+class TestValidateOrder:
+    def test_ignored_wins_over_everything(self) -> None:
+        """Pedido ignorado é o primeiro aviso, mesmo com todo o resto errado."""
+        # Given
+        order = sheet_order(
+            "", **{SheetCols.META_STATUS: "Ignorado", SheetCols.CUSTOMER_PHONE: "",
+                   SheetCols.CUSTOMER_EMAIL: "", SheetCols.TOTAL: "0"},
+        )
+
+        # When / Then
+        with pytest.raises(OrderIgnoredError):
+            validate(order, now=NOW)
+
+    def test_no_contact_wins_over_date_and_total(self) -> None:
+        """Sem contato vem antes da data e do total."""
+        # Given
+        order = sheet_order(
+            "", **{SheetCols.CUSTOMER_PHONE: "", SheetCols.CUSTOMER_EMAIL: "", SheetCols.TOTAL: "0"},
+        )
+
+        # When / Then
+        with pytest.raises(NoContactError):
+            validate(order, now=NOW)
+
+    def test_missing_date_wins_over_total(self) -> None:
+        """Sem data vem antes do total."""
+        # Given
+        order = sheet_order("", **{SheetCols.TOTAL: "0"})
+
+        # When / Then
+        with pytest.raises(NoPaymentDateError):
+            validate(order, now=NOW)
+
+    def test_window_wins_over_total(self) -> None:
+        """Fora do prazo vem antes do total zerado."""
+        # Given
+        order = sheet_order(days_ago(TODAY, 8), **{SheetCols.TOTAL: "0"})
+
+        # When / Then
+        with pytest.raises(OutsideWindowError):
+            validate(order, now=NOW)
