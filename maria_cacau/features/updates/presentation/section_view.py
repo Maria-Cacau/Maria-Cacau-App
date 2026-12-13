@@ -11,7 +11,7 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from maria_cacau.assets import strings
-from maria_cacau.core.build import BuildChannel, BuildInfo
+from maria_cacau.core.app_info import AppChannel, AppInfo
 from maria_cacau.core.helpers import format_datetime, format_relative_datetime
 from maria_cacau.core.ids import UpdatesId
 
@@ -166,25 +166,25 @@ class UpdatesSectionView(QWidget):
 
     ## MARK: - Public
 
-    def show_details(self, build: BuildInfo, last_check: datetime | None) -> None:
-        if build.channel is BuildChannel.STABLE:
+    def show_details(self, info: AppInfo, last_check: datetime | None) -> None:
+        if info.channel is AppChannel.STABLE:
             checked = format_relative_datetime(last_check) if last_check else strings.UPDATES_NEVER_CHECKED
             rows = [
-                DSDetailRow(strings.UPDATES_ROW_VERSION, build.version, value_style=DSLabelStyle.mono),
+                DSDetailRow(strings.UPDATES_ROW_VERSION, info.version, value_style=DSLabelStyle.mono),
                 DSDetailRow(strings.UPDATES_ROW_CHANNEL, strings.UPDATES_CHANNEL_STABLE),
                 DSDetailRow(strings.UPDATES_ROW_LAST_CHECK, checked),
             ]
         else:
             rows = [
-                DSDetailRow(strings.UPDATES_ROW_VERSION, build.version, value_style=DSLabelStyle.mono),
+                DSDetailRow(strings.UPDATES_ROW_VERSION, info.version, value_style=DSLabelStyle.mono),
                 DSDetailRow(strings.UPDATES_ROW_CHANNEL, strings.UPDATES_CHANNEL_DEV),
             ]
-            if build.branch:
-                rows.append(DSDetailRow(strings.UPDATES_ROW_BRANCH, build.branch, value_style=DSLabelStyle.mono))
-            if build.commit:
-                rows.append(DSDetailRow(strings.UPDATES_ROW_COMMIT, build.commit, value_style=DSLabelStyle.mono))
-            if build.built_at:
-                rows.append(DSDetailRow(strings.UPDATES_ROW_BUILT_AT, format_datetime(build.built_at)))
+            if info.branch:
+                rows.append(DSDetailRow(strings.UPDATES_ROW_BRANCH, info.branch, value_style=DSLabelStyle.mono))
+            if info.commit:
+                rows.append(DSDetailRow(strings.UPDATES_ROW_COMMIT, info.commit, value_style=DSLabelStyle.mono))
+            if info.built_at:
+                rows.append(DSDetailRow(strings.UPDATES_ROW_BUILT_AT, format_datetime(info.built_at)))
         self._details.set_rows(rows)
 
     def show_status(self, status: UpdateStatusModel) -> None:
