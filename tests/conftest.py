@@ -19,6 +19,10 @@ os.environ["MC_ENVIRONMENT"] = "test"
 if sys.platform != "win32":
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from tests.support.keychain import block_system_keychain
+
+block_system_keychain()
+
 from tests.support.app import main_window  # noqa: F401
 from tests.support.faults import (connect_fault, meta_events,  # noqa: F401
                                   meta_fault, sheet_fault)

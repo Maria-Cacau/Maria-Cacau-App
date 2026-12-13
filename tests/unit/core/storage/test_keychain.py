@@ -4,14 +4,22 @@ Cenários:
 - salvar e ler devolve o mesmo texto; chave nunca salva lê nulo;
 - apagar devolve verdadeiro se existia e falso se não;
 - limpar tudo não apaga nada (o cofre não tem "apagar tudo");
-- no ambiente de teste, o cofre usado é o em memória, nunca o do sistema.
+- no ambiente de teste, o cofre usado é o em memória, nunca o do sistema;
+- em produção, o cofre escolhido é o do sistema (Windows, macOS ou outro), com o cofre do teste
+  nunca ligado.
 
-Fora deste arquivo: a escolha entre cofre e arquivo (SecurityStorage) e os cofres reais de cada
-sistema, que não rodam em teste.
+Fora deste arquivo: a escolha entre cofre e arquivo (SecurityStorage). Os cofres reais de cada sistema
+são trocados por dublês: nenhum deles roda em teste.
 """
 
-import keyring
+import sys
+import types
 
+import keyring
+import pytest
+
+from maria_cacau.core.environment import AppEnvironment
+from maria_cacau.core.storage import _keychain
 from maria_cacau.core.storage._keychain import KeychainStorage
 from maria_cacau.testing import memory_keyring
 
@@ -70,3 +78,61 @@ class TestKeychainStorage:
 
         # Then
         assert storage.retrieve("chave") == "v"
+
+
+class BackendDouble:
+    """Dublê de um cofre do sistema: só existe para ser entregue ao `keyring.set_keyring`."""
+
+
+class TestKeychainStoragePlatformChoice:
+    @pytest.fixture
+    def installed(self, monkeypatch: pytest.MonkeyPatch) -> list[object]:
+        chosen: list[object] = []
+        monkeypatch.setattr(keyring, "set_keyring", chosen.append)
+        for module, name in [
+            ("keyring.backends.Windows", "WinVaultKeyring"),
+            ("keyring.backends.macOS", "Keyring"),
+            ("keyring.backends.SecretService", "Keyring"),
+        ]:
+            double = types.ModuleType(module)
+            setattr(double, name, type(f"{module}.{name}", (BackendDouble,), {}))
+            monkeypatch.setitem(sys.modules, module, double)
+        return chosen
+
+    @pytest.mark.parametrize(("platform", "module"), [
+        ("win32", "keyring.backends.Windows"),
+        ("darwin", "keyring.backends.macOS"),
+        ("linux", "keyring.backends.SecretService"),
+    ])
+    def test_production_installs_the_system_keyring(
+        self, monkeypatch: pytest.MonkeyPatch, installed: list[object], platform: str, module: str
+    ) -> None:
+        """Em produção o cofre instalado é o do sistema e nunca o em memória."""
+        # Given
+        monkeypatch.setattr(_keychain, "ENVIRONMENT", AppEnvironment.PROD)
+
+        # When
+        with monkeypatch.context() as scoped:
+            scoped.setattr(sys, "platform", platform)
+            KeychainStorage()
+
+        # Then
+        assert len(installed) == 1
+        assert type(installed[0]).__name__.startswith(module)
+        assert installed[0] is not memory_keyring
+
+    @pytest.mark.parametrize("platform", ["win32", "darwin", "linux"])
+    def test_test_environment_installs_only_the_memory_keyring(
+        self, monkeypatch: pytest.MonkeyPatch, installed: list[object], platform: str
+    ) -> None:
+        """Em teste só o cofre em memória é instalado, em qualquer sistema."""
+        # Given
+        monkeypatch.setattr(_keychain, "ENVIRONMENT", AppEnvironment.TEST)
+
+        # When
+        with monkeypatch.context() as scoped:
+            scoped.setattr(sys, "platform", platform)
+            KeychainStorage()
+
+        # Then
+        assert installed == [memory_keyring]
