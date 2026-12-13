@@ -1,4 +1,4 @@
-"""Grava `maria_cacau/assets/build.json` com a origem do executável.
+"""Grava `maria_cacau/assets/app_info.json` com a origem do executável.
 
 Só biblioteca padrão: roda no build antes de qualquer dependência do projeto. Fora do CI
 (`GITHUB_REF_NAME` ausente) não grava nada, e o app trata a ausência do arquivo como canal dev.
@@ -9,7 +9,7 @@ import os
 from datetime import UTC, datetime
 from pathlib import Path
 
-TARGET = Path(__file__).resolve().parent.parent / 'maria_cacau' / 'assets' / 'build.json'
+TARGET = Path(__file__).resolve().parent.parent / 'maria_cacau' / 'assets' / 'app_info.json'
 
 
 def main() -> int:

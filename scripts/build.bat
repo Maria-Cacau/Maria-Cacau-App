@@ -26,7 +26,7 @@ python -m pip install --upgrade pip
 python -m pip install -e ".[%EXTRA%]"
 
 REM Grava a origem do executavel (branch e commit) para o app saber o canal de atualizacao
-python scripts\write_build_info.py
+python scripts\write_app_info.py
 
 REM Registra a pasta de hooks do projeto
 git config core.hooksPath .githooks
