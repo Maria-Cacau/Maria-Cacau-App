@@ -10,13 +10,13 @@ Cenários:
 """
 
 import errno
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
 from tools.driver import isolation
 
-_REAL_HOME = Path("/Users/pessoa")
+_REAL_HOME = PurePosixPath("/Users/pessoa")
 
 
 @pytest.fixture
@@ -61,18 +61,18 @@ class TestIsolationEnvironment:
 class TestIsolationSandbox:
     def test_profile_denies_network_keychain_and_real_paths(self):
         # When
-        profile = isolation.sandbox_profile([_REAL_HOME, Path("/Users/outra")])
+        profile = isolation.sandbox_profile([_REAL_HOME, PurePosixPath("/Users/outra")])
 
         # Then
         assert "(deny network-outbound (remote ip))" in profile
         assert "com.apple.SecurityServer" in profile and "com.apple.securityd" in profile
-        for home in (_REAL_HOME, Path("/Users/outra")):
+        for home in (_REAL_HOME, PurePosixPath("/Users/outra")):
             assert f'(subpath "{home / ".mariacacau"}")' in profile
             assert f'(subpath "{home / "Library" / "Keychains"}")' in profile
 
     def test_profile_escapes_quotes_in_paths(self):
         # When
-        profile = isolation.sandbox_profile([Path('/Users/a"b')])
+        profile = isolation.sandbox_profile([PurePosixPath('/Users/a"b')])
 
         # Then
         assert 'a\\"b' in profile
@@ -87,7 +87,7 @@ class TestIsolationSandbox:
     @pytest.mark.parametrize(("platform", "wrapped"), [("darwin", True), ("win32", False), ("linux", False)])
     def test_only_macos_runs_inside_sandbox_exec(self, platform: str, wrapped: bool):
         # When
-        command = isolation.wrap_command(["python", "-m", "x"], Path("/p/perfil.sb"), platform)
+        command = isolation.wrap_command(["python", "-m", "x"], PurePosixPath("/p/perfil.sb"), platform)
 
         # Then
         expected = ["sandbox-exec", "-f", "/p/perfil.sb", "python", "-m", "x"] if wrapped else ["python", "-m", "x"]
