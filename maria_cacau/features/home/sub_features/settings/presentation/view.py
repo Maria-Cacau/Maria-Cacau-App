@@ -53,21 +53,11 @@ class SettingsView(QWidget):
     def _setup_ui(self) -> None:
         self._setup_components()
         self._setup_layout()
+        self._setup_actions()
 
     def _setup_components(self) -> None:
         self._sheets = _SheetsSection()
-        self._sheets.connect_requested.connect(self.connect_requested)
-        self._sheets.connect_submitted.connect(self.connect_submitted)
-        self._sheets.connect_cancelled.connect(self.connect_cancelled)
-        self._sheets.use_requested.connect(self.use_requested)
-        self._sheets.rename_requested.connect(self.rename_requested)
-        self._sheets.rename_submitted.connect(self.rename_submitted)
-        self._sheets.rename_cancelled.connect(self.rename_cancelled)
-        self._sheets.remove_requested.connect(self.remove_requested)
-
         self._security = _SecuritySection()
-        self._security.select_requested.connect(self.select_certificate_requested)
-        self._security.clear_requested.connect(self.clear_certificate_requested)
 
     def _setup_layout(self) -> None:
         content = QWidget()
@@ -87,6 +77,19 @@ class SettingsView(QWidget):
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.addWidget(DSScrollArea(content))
+
+    def _setup_actions(self) -> None:
+        self._sheets.connect_requested.connect(self.connect_requested)
+        self._sheets.connect_submitted.connect(self.connect_submitted)
+        self._sheets.connect_cancelled.connect(self.connect_cancelled)
+        self._sheets.use_requested.connect(self.use_requested)
+        self._sheets.rename_requested.connect(self.rename_requested)
+        self._sheets.rename_submitted.connect(self.rename_submitted)
+        self._sheets.rename_cancelled.connect(self.rename_cancelled)
+        self._sheets.remove_requested.connect(self.remove_requested)
+
+        self._security.select_requested.connect(self.select_certificate_requested)
+        self._security.clear_requested.connect(self.clear_certificate_requested)
 
     def _make_header(self) -> QVBoxLayout:
         header = QVBoxLayout()
@@ -153,15 +156,12 @@ class _SheetFormCard(DSContainer):
     def _setup_ui(self) -> None:
         self._setup_components()
         self._setup_layout()
+        self._setup_actions()
 
     def _setup_components(self) -> None:
         self._title = DSLabel(self._title_text, DSLabelStyle.overline)
         self._but_save = DSButton(strings.BTN_SALVAR, DSButtonType.PRIMARY, _BUTTON_WIDTH)
-        self._but_save.set_action(self.submitted.emit)
         self._but_cancel = DSButton(strings.BTN_CANCELAR, DSButtonType.SECONDARY, _BUTTON_WIDTH)
-        self._but_cancel.set_action(self.cancelled.emit)
-        for field in self._fields:
-            field.submitted.connect(lambda _: self.submitted.emit())
 
     def _setup_layout(self) -> None:
         card_layout = QVBoxLayout(self)
@@ -187,6 +187,12 @@ class _SheetFormCard(DSContainer):
         buttons.addWidget(self._but_cancel)
         card_layout.addLayout(buttons)
 
+    def _setup_actions(self) -> None:
+        self._but_save.set_action(self.submitted.emit)
+        self._but_cancel.set_action(self.cancelled.emit)
+        for field in self._fields:
+            field.submitted.connect(lambda _: self.submitted.emit())
+
     ## MARK: - Public
 
     def set_busy(self, busy: bool) -> None:
@@ -210,6 +216,7 @@ class _SecuritySection(QWidget):
     def _setup_ui(self) -> None:
         self._setup_components()
         self._setup_layout()
+        self._setup_actions()
 
     def _setup_components(self) -> None:
         self._header = DSSectionHeader(strings.SETTINGS_SECTION_SECURITY)
@@ -217,17 +224,14 @@ class _SecuritySection(QWidget):
         self._but_select_cert = DSButton(
             strings.SETTINGS_BTN_SELECT_CERT, DSButtonType.SECONDARY, _BUTTON_WIDTH
         )
-        self._but_select_cert.set_action(self.select_requested.emit)
         self._but_clear_cert = DSButton(
             strings.SETTINGS_BTN_CLEAR_CERT, DSButtonType.DESTRUCTIVE, _BUTTON_WIDTH
         )
-        self._but_clear_cert.set_action(self.clear_requested.emit)
         self._cert_card = DSContainer()
 
         self._but_pick_cert = DSButton(
             strings.SETTINGS_BTN_SELECT_CERT, DSButtonType.PRIMARY, _BUTTON_WIDTH
         )
-        self._but_pick_cert.set_action(self.select_requested.emit)
         self._cert_empty_state = DSEmptyState(
             strings.SETTINGS_CERT_EMPTY_TITLE,
             strings.SETTINGS_CERT_EMPTY_MESSAGE,
@@ -250,6 +254,11 @@ class _SecuritySection(QWidget):
         root.addWidget(self._header)
         root.addWidget(self._cert_card)
         root.addWidget(self._cert_empty_state)
+
+    def _setup_actions(self) -> None:
+        self._but_select_cert.set_action(self.select_requested.emit)
+        self._but_clear_cert.set_action(self.clear_requested.emit)
+        self._but_pick_cert.set_action(self.select_requested.emit)
 
     ## MARK: - Private
 
@@ -288,6 +297,7 @@ class _SheetsSection(QWidget):
     def _setup_ui(self) -> None:
         self._setup_components()
         self._setup_layout()
+        self._setup_actions()
 
     def _setup_components(self) -> None:
         self._header = DSSectionHeader(strings.SETTINGS_SECTION_SHEETS)
@@ -297,29 +307,21 @@ class _SheetsSection(QWidget):
             _BUTTON_WIDTH,
             image=DSImage.from_icon(DSIcon.PLUS),
         )
-        self._but_connect.set_action(self.connect_requested.emit)
         self._header.add_action(self._but_connect)
 
         self._exists_notice = DSNotice(
             "", image=DSImage.from_icon(DSIcon.WARNING), status=DSStatusType.WARNING
         )
         self._link = DSTextInput(strings.SETTINGS_FIELD_LINK, placeholder=strings.DLG_CONECTAR_PLACEHOLDER_LINK)
-        self._link.text_changed.connect(lambda _: self._clear_link_feedback())
         self._name = DSTextInput(strings.SETTINGS_FIELD_NAME, placeholder=strings.SETTINGS_PLACEHOLDER_NAME)
-        self._name.text_changed.connect(lambda _: self._name.set_status(None))
         self._name.setFixedWidth(_NAME_FIELD_WIDTH)
         self._connect_card = _SheetFormCard(
             strings.SETTINGS_CONNECT_TITLE, [self._link, self._name], notice=self._exists_notice
         )
-        self._connect_card.submitted.connect(self._emit_connect)
-        self._connect_card.cancelled.connect(self.connect_cancelled)
 
         self._new_name = DSTextInput(strings.SETTINGS_FIELD_NEW_NAME)
-        self._new_name.text_changed.connect(lambda _: self._new_name.set_status(None))
         self._new_name.setFixedWidth(_NAME_FIELD_WIDTH)
         self._rename_card = _SheetFormCard(strings.SETTINGS_RENAME_TITLE, [self._new_name])
-        self._rename_card.submitted.connect(self._emit_rename)
-        self._rename_card.cancelled.connect(self.rename_cancelled)
 
         self._table = DSTable([
             DSTableColumn(strings.SETTINGS_COLUMN_NAME, width=_LABEL_WIDTH, style=DSLabelStyle.body_strong),
@@ -351,6 +353,16 @@ class _SheetsSection(QWidget):
 
         self.hide_connect_form()
         self.hide_rename_form()
+
+    def _setup_actions(self) -> None:
+        self._but_connect.set_action(self.connect_requested.emit)
+        self._link.text_changed.connect(lambda _: self._clear_link_feedback())
+        self._name.text_changed.connect(lambda _: self._name.set_status(None))
+        self._connect_card.submitted.connect(self._emit_connect)
+        self._connect_card.cancelled.connect(self.connect_cancelled)
+        self._new_name.text_changed.connect(lambda _: self._new_name.set_status(None))
+        self._rename_card.submitted.connect(self._emit_rename)
+        self._rename_card.cancelled.connect(self.rename_cancelled)
 
     ## MARK: - Private
 
