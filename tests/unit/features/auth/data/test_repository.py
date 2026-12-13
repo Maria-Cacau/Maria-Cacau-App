@@ -12,7 +12,8 @@ Cenários de `configure`:
   chamar o backend nem salvar nada, nem do certificado;
 - bloco do app que não é objeto: AUTH002;
 - dataset numérico no arquivo é aceito e guardado como veio;
-- arquivo sem bloco do app, ou com bloco sem Meta: nada da Meta é salvo;
+- arquivo sem bloco do app, ou com bloco sem Meta: nada da Meta é salvo, e os dados da Meta do
+  certificado anterior são apagados;
 - falha com certificado, nome do arquivo e Meta já guardados (arquivo ruim, recusa DS04 e DS05, outro
   erro do backend, Meta inválida): tudo continua como estava.
 
@@ -354,6 +355,26 @@ class TestAuthRepositoryConfigureMeta:
 
 
 class TestAuthRepositoryConfigureOverExistingCertificate:
+    @pytest.mark.parametrize("extra", [
+        {}, {"maria_cacau": {}}, {"maria_cacau": {"outra": 1}},
+    ], ids=["no-app-block", "empty-app-block", "app-block-without-meta"])
+    def test_new_certificate_without_meta_clears_the_previous_meta(
+        self, tmp_path: Path, backend: BackendSpy, extra: dict,
+    ) -> None:
+        """O certificado novo substitui o antigo por inteiro: sem Meta no arquivo, a anterior sai."""
+        # Given
+        new = service_account(client_email="novo@x.example")
+        block = {"meta": {"access_token": "tok-antigo", "dataset_id": "ds-antigo"}}
+        AuthRepository().configure(write_json(tmp_path, "antigo.json", {**service_account(), "maria_cacau": block}))
+
+        # When
+        AuthRepository().configure(write_json(tmp_path, "novo.json", {**new, **extra}))
+
+        # Then
+        assert _saved_meta() == (None, None)
+        assert AuthRepository().read_credentials() == new
+        assert AuthRepository().read_credentials_file_name() == "novo.json"
+
     @pytest.mark.parametrize(("content", "status", "body"), [
         (b"isto nao e json", None, None),
         (b"[1, 2]", None, None),
