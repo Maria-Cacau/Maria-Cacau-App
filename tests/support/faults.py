@@ -4,9 +4,9 @@ from collections.abc import Callable, Iterator
 
 import pytest
 
-from maria_cacau.testing import (fail_next_meta_post, fail_next_read,
-                                 received_meta_events, reset_faults,
-                                 reset_meta_post)
+from maria_cacau.testing import (fail_next_connect, fail_next_meta_post,
+                                 fail_next_read, received_meta_events,
+                                 reset_faults, reset_meta_post)
 
 
 @pytest.fixture
@@ -14,6 +14,14 @@ def sheet_fault() -> Iterator[Callable[[Exception], None]]:
     yield fail_next_read
     unconsumed = reset_faults()
     assert unconsumed == 0, f"{unconsumed} falha(s) da planilha não foram consumidas"
+
+
+@pytest.fixture
+def connect_fault() -> Iterator[Callable[[Exception], None]]:
+    """Recusa do backend à credencial: a próxima conexão da planilha levanta a exceção dada."""
+    yield fail_next_connect
+    unconsumed = reset_faults()
+    assert unconsumed == 0, f"{unconsumed} falha(s) de conexão não foram consumidas"
 
 
 @pytest.fixture

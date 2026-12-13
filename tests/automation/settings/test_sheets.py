@@ -12,7 +12,8 @@ Cenários:
 - MCBDD-56: remover e cancelar na confirmação não muda nada;
 - MCBDD-57: remover uma planilha fora de uso mantém a em uso;
 - MCBDD-60: só um formulário aberto por vez;
-- MCBDD-61: duplo clique em Salvar ao conectar cria uma linha só.
+- MCBDD-61: duplo clique em Salvar ao conectar cria uma linha só;
+- MCBDD-85: cancelar o formulário de conectar o fecha, não salva e reabre vazio.
 """
 
 from collections.abc import Callable
@@ -227,3 +228,25 @@ class TestSheets:
 
         # Then
         assert settings.sheets == [_SEEDED_IDLE, _OTHER_IN_USE]
+
+    @pytest.mark.scenario("MCBDD-85")
+    def test_cancel_connect_form_closes_it_and_reopens_empty(self, settings: SettingsScreen):
+        # Given
+        settings.open_connect_form()
+        settings.fill_connect_form(link(OTHER_ID), OTHER_NAME)
+
+        # When
+        settings.cancel_connect_form()
+
+        # Then
+        assert not settings.connect_form_open
+        assert settings.can_connect
+        assert settings.sheets == [SEEDED]
+        assert settings.status_bar == _in_use_bar(SHEET_NAME, SHEET_ID)
+
+        # When
+        settings.open_connect_form()
+
+        # Then
+        assert settings.link == ""
+        assert settings.name == ""

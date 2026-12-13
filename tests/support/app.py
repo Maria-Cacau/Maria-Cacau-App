@@ -52,6 +52,27 @@ def reopen_app(qtbot) -> None:
         bus.app_init_finished.emit()
 
 
+def open_app_with(qtbot, *, certificate: bool = True, sheet: bool = True) -> None:
+    """Abre o app como num processo novo sobre o estado guardado dado: o backend começa sem
+    credencial nem planilha e a inicialização de verdade o reconstrói a partir do que há guardado."""
+    from maria_cacau.core.environment import DATA_DIR
+    from maria_cacau.core.storage import (CacheStorage, SecurityStorage,
+                                          StorageKey)
+    from maria_cacau.features.auth.data.apis import DisconnectAuthAPI
+    from maria_cacau.features.sheets.data.apis import RemoveSheetAPI
+
+    DisconnectAuthAPI().call()
+    RemoveSheetAPI().call()
+    cache = CacheStorage(DATA_DIR)
+    if not certificate:
+        SecurityStorage().delete(StorageKey.GOOGLE_CREDENTIALS)
+        cache.delete(StorageKey.GOOGLE_CREDENTIALS_FILE)
+    if not sheet:
+        cache.delete(StorageKey.SHEETS)
+        cache.delete(StorageKey.ACTIVE_SHEET)
+    reopen_app(qtbot)
+
+
 def restore_standard_state(qtbot) -> None:
     """Devolve o app ao estado inicial do ambiente de teste: armazenamento semeado, sessão, backend e
     barra de status reinicializados pelo mesmo caminho de abertura."""
