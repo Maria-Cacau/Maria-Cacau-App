@@ -19,9 +19,9 @@ from tests.mocks.orders import conversion_order
 
 class TestMetaConversionUseCaseShopDay:
     @pytest.mark.parametrize(("instant", "payment", "can_send"), [
-        (datetime(2026, 12, 14, 2, 30, tzinfo=UTC), "06/12/2026", True),
-        (datetime(2026, 12, 14, 2, 30, tzinfo=UTC), "05/12/2026", False),
-        (datetime(2026, 12, 14, 3, 30, tzinfo=UTC), "06/12/2026", False),
+        (datetime(2031, 3, 6, 2, 30, tzinfo=UTC), "26/02/2031", True),
+        (datetime(2031, 3, 6, 2, 30, tzinfo=UTC), "25/02/2031", False),
+        (datetime(2031, 3, 6, 3, 30, tzinfo=UTC), "26/02/2031", False),
     ])
     def test_can_send_follows_the_shop_day(
         self, monkeypatch: pytest.MonkeyPatch,

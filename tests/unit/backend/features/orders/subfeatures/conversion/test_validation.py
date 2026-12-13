@@ -30,8 +30,8 @@ from maria_cacau.features.home.sub_features.meta_conversion.domain.models import
 from tests.mocks.clock import days_ago, frozen_datetime
 from tests.mocks.orders import conversion_order, sheet_order
 
-TODAY = date(2026, 12, 13)
-NOW = datetime(2026, 12, 13, 12, 0, tzinfo=TIMEZONE)
+TODAY = date(2031, 3, 5)
+NOW = datetime(2031, 3, 5, 12, 0, tzinfo=TIMEZONE)
 
 
 class TestValidateWindow:
@@ -57,7 +57,7 @@ class TestValidateWindow:
         # When / Then
         validate(order, now=NOW)
 
-    @pytest.mark.parametrize("payment", ["", "   ", "2026-12-13", "31/02/2026", "ontem"])
+    @pytest.mark.parametrize("payment", ["", "   ", "2031-03-05", "31/02/2031", "ontem"])
     def test_invalid_payment_date_is_rejected(self, payment: str) -> None:
         """Sem data legível não há como contar a janela."""
         # Given
@@ -80,9 +80,9 @@ class TestValidateWindow:
 
 class TestValidateShopTimezone:
     @pytest.mark.parametrize(("instant", "payment", "accepted"), [
-        (datetime(2026, 12, 14, 2, 30, tzinfo=UTC), "06/12/2026", True),
-        (datetime(2026, 12, 14, 2, 30, tzinfo=UTC), "05/12/2026", False),
-        (datetime(2026, 12, 14, 3, 30, tzinfo=UTC), "06/12/2026", False),
+        (datetime(2031, 3, 6, 2, 30, tzinfo=UTC), "26/02/2031", True),
+        (datetime(2031, 3, 6, 2, 30, tzinfo=UTC), "25/02/2031", False),
+        (datetime(2031, 3, 6, 3, 30, tzinfo=UTC), "26/02/2031", False),
     ])
     def test_today_is_the_shop_day_not_the_machine_day(
         self, monkeypatch: pytest.MonkeyPatch,
