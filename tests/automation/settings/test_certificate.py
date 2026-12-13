@@ -5,7 +5,8 @@ Cenários:
 - MCBDD-46: selecionar o certificado de novo devolve a planilha que estava em uso;
 - MCBDD-47: consultar Produtos sem certificado mostra erro;
 - MCBDD-58: cancelar a limpeza não muda nada;
-- MCBDD-59: arquivo que não é certificado mostra erro e mantém o anterior.
+- MCBDD-59: arquivo que não é certificado mostra erro e mantém o anterior;
+- MCBDD-84: cancelar a janela do arquivo do certificado não muda nada.
 """
 
 from collections.abc import Callable
@@ -128,3 +129,20 @@ class TestCertificate:
         assert dialog.title
         assert dialog.message == _INVALID_FILE_MESSAGE
         assert settings.certificate == Certificate(_STATUS, _ACCOUNT, "valid.json")
+
+    @pytest.mark.scenario("MCBDD-84")
+    def test_file_window_cancelled_changes_nothing(
+        self, settings: SettingsScreen, open_dialog: OpenDialog
+    ):
+        # Given
+        before = settings.certificate
+        assert before is not None
+        open_dialog.cancel()
+
+        # When
+        settings.select_certificate_cancelled()
+
+        # Then
+        assert settings.certificate == before
+        assert settings.status_bar == strings.SB_PLANILHA.format(nome=SHEET_NAME, id=SHEET_ID)
+        assert settings.sheets == [SEEDED]

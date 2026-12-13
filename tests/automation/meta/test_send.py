@@ -3,7 +3,8 @@
 Cenários:
 - MCBDD-62: enviar um pedido pago e completo mostra a data do envio e some com o botão;
 - MCBDD-67: duplo clique em Enviar entrega o pedido uma vez só;
-- MCBDD-78: durante o envio o campo e o Buscar ficam desativados.
+- MCBDD-78: durante o envio o campo e o Buscar ficam desativados;
+- MCBDD-83: enviar um pedido com dados incompletos funciona e a Meta recebe o evento sem os campos que faltam.
 """
 
 from collections.abc import Callable
@@ -13,7 +14,7 @@ import pytest
 from maria_cacau.assets import strings
 from tests.support.screens.meta import MetaScreen
 
-from ._data import NUMBER_COMPLETE, sent_label
+from ._data import NUMBER_COMPLETE, NUMBER_PHONE_ONLY, sent_label
 
 
 class TestMetaSend:
@@ -60,3 +61,20 @@ class TestMetaSend:
         # Then
         assert meta.number_enabled
         assert meta.can_search
+
+    @pytest.mark.scenario("MCBDD-83")
+    def test_send_incomplete_order_delivers_event_without_missing_fields(
+        self, meta: MetaScreen, meta_events: Callable
+    ):
+        # Given
+        meta.search(NUMBER_PHONE_ONLY)
+
+        # When
+        meta.send()
+
+        # Then
+        assert meta.notice == strings.META_SENT.format(date=sent_label())
+        assert meta.send_label is None
+        events = meta_events()
+        assert len(events) == 1
+        assert set(events[0]["user_data"]) == {"ph", "fn", "country"}

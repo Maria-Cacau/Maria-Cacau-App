@@ -22,7 +22,7 @@ from maria_cacau.features.home.sub_features.settings.presentation.view import \
 from maria_cacau.features.home.sub_features.sidebar.domain.models import \
     SidebarItem
 
-from ..app import reopen_app, restore_standard_state
+from ..app import open_app_with, reopen_app, restore_standard_state
 from ._screen import Screen
 
 _LOAD_TIMEOUT_MS = 5_000
@@ -55,6 +55,10 @@ class SettingsScreen(Screen):
 
     def reopen_app(self) -> None:
         reopen_app(self._qtbot)
+        self.discard_replaced_widgets()
+
+    def reopen_app_with(self, *, certificate: bool = True, sheet: bool = True) -> None:
+        open_app_with(self._qtbot, certificate=certificate, sheet=sheet)
         self.discard_replaced_widgets()
 
     def discard_replaced_widgets(self) -> None:
@@ -141,6 +145,10 @@ class SettingsScreen(Screen):
         with self._qtbot.waitSignal(auth_signals.error, timeout=_LOAD_TIMEOUT_MS):
             self._click_visible(SettingsId.CERT_SELECT, SettingsId.CERT_PICK)
 
+    def select_certificate_cancelled(self) -> None:
+        """Abre a janela do arquivo e cancela: nada é carregado, então não há o que esperar."""
+        self._click_visible(SettingsId.CERT_SELECT, SettingsId.CERT_PICK)
+
     def clear_certificate(self) -> None:
         """Confirma a limpeza: o teste declara o diálogo de confirmação."""
         with self._loading():
@@ -189,6 +197,14 @@ class SettingsScreen(Screen):
     @property
     def can_connect(self) -> bool:
         return self.is_enabled(SettingsId.CONNECT)
+
+    @property
+    def link(self) -> str:
+        return self.find(DSTextInput, SettingsId.LINK).text
+
+    @property
+    def name(self) -> str:
+        return self.find(DSTextInput, SettingsId.NAME).text
 
     @property
     def new_name(self) -> str:
