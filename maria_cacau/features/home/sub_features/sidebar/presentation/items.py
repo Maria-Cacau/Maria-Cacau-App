@@ -5,8 +5,7 @@ from maria_cacau.features.home.sub_features.delivery.presentation import \
     DeliveryController
 from maria_cacau.features.home.sub_features.meta_conversion import \
     MetaConversionController
-from maria_cacau.features.home.sub_features.settings import \
-    SettingsController
+from maria_cacau.features.home.sub_features.settings import SettingsController
 from maria_cacau.features.home.sub_features.summary import SummaryController
 
 from ..domain.models import SidebarItem, SidebarItemModel

@@ -4,13 +4,12 @@ from collections.abc import Callable, Sequence
 
 from mc_designsystem.components import (DSButton, DSButtonState, DSButtonType,
                                         DSButtonWidth, DSCellKind, DSContainer,
-                                        DSDetailList, DSDetailRow, DSEmptyState,
-                                        DSImage, DSLabel, DSNotice,
-                                        DSScrollArea, DSSectionHeader, DSTable,
-                                        DSTableBadge, DSTableColumn,
-                                        DSTextInput)
-from mc_designsystem.tokens import (LAYOUT, DSIcon, DSLabelStyle,
-                                    DSStatusType)
+                                        DSDetailList, DSDetailRow,
+                                        DSEmptyState, DSImage, DSLabel,
+                                        DSNotice, DSScrollArea,
+                                        DSSectionHeader, DSTable, DSTableBadge,
+                                        DSTableColumn, DSTextInput)
+from mc_designsystem.tokens import LAYOUT, DSIcon, DSLabelStyle, DSStatusType
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 

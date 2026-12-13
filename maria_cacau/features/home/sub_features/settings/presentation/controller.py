@@ -11,8 +11,10 @@ from maria_cacau.core.observability import observability
 from maria_cacau.features.auth.domain.events import FeatureEvents as AuthObsEv
 from maria_cacau.features.auth.domain.signals import signals as auth_signals
 from maria_cacau.features.auth.presentation import AuthViewModel
-from maria_cacau.features.sheets.domain.events import FeatureEvents as SheetsObsEv
-from maria_cacau.features.sheets.domain.signals import signals as sheets_signals
+from maria_cacau.features.sheets.domain.events import \
+    FeatureEvents as SheetsObsEv
+from maria_cacau.features.sheets.domain.signals import \
+    signals as sheets_signals
 from maria_cacau.features.sheets.presentation import SheetsViewModel
 
 from ..domain.models import LinkCheck, SettingsScreenModel
