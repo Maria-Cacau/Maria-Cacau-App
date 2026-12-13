@@ -3,7 +3,8 @@
 Cenários:
 - no ambiente de teste, o estado inicial falso é semeado uma vez antes de ligar o backend;
 - em produção, nada é semeado: o app abre com o que o usuário já tem salvo;
-- nos dois casos o backend é ligado à rede local e a janela é mostrada.
+- nos dois casos o backend é ligado à rede local e a janela é mostrada;
+- a inicialização é agendada uma vez, sem espera, e só depois de a janela aparecer.
 
 Fora deste arquivo: a abertura da janela de verdade (testes de tela) e a inicialização (`AppInitUseCase`).
 """
@@ -57,6 +58,15 @@ def launched(monkeypatch: pytest.MonkeyPatch):
     return run
 
 
+class TimerSpy:
+    def __init__(self, window: WindowSpy) -> None:
+        self._window = window
+        self.scheduled: list[tuple[int, object, int]] = []
+
+    def singleShot(self, delay: int, callback: object) -> None:
+        self.scheduled.append((delay, callback, self._window.shown))
+
+
 class TestAppCoordinatorLaunch:
     def test_test_environment_seeds_the_fake_state(self, launched) -> None:
         """Em teste o estado inicial falso é semeado uma vez."""
@@ -77,3 +87,20 @@ class TestAppCoordinatorLaunch:
         assert seed.calls == []
         assert len(configure.calls) == 1
         assert window.shown == 1
+
+    def test_initialization_is_scheduled_after_the_window_is_shown(
+        self, launched, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Sem o agendamento o app abre, mas nunca carrega o certificado e a planilha salvos."""
+        # Given
+        coordinator = AppCoordinator.__new__(AppCoordinator)
+        window = WindowSpy()
+        timer = TimerSpy(window)
+        coordinator._window = window
+        monkeypatch.setattr(coordinator_module, "QTimer", timer)
+
+        # When
+        coordinator.launch()
+
+        # Then
+        assert timer.scheduled == [(0, coordinator._on_launch, 1)]
