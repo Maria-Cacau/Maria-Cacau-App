@@ -1,5 +1,7 @@
 """Controllers da feature Atualizações: rodapé com pop-ups e seção de Configurações."""
 
+from collections.abc import Callable
+
 from mc_designsystem.components import (DSDialog, DSDialogAction,
                                         DSDialogActionRole, DSDialogModel)
 from mc_designsystem.tokens import DSStatusType
@@ -9,12 +11,13 @@ from PyQt6.QtWidgets import QApplication
 from maria_cacau import __app_name__
 from maria_cacau.assets import strings
 from maria_cacau.core.app_info import APP_INFO
+from maria_cacau.core.background_tasks import BackgroundTasks
 
 from ..constants import QUIT_DELAY_MS
 from ..domain.models import UpdateOfferModel, UpdateState, UpdateStatusModel
 from ..domain.signals import signals
 from .footer_view import UpdatesFooterView
-from .installing_dialog import UpdatesInstallingDialog
+from .progress_dialogs import UpdatesInstallingDialog, UpdatesWaitingDialog
 from .section_view import UpdatesSectionView
 from .viewmodel import updates
 
@@ -22,7 +25,7 @@ from .viewmodel import updates
 class UpdatesController:
     def __init__(self) -> None:
         self.footer = UpdatesFooterView()
-        self._installing: UpdatesInstallingDialog | None = None
+        self._dialog: DSDialog | None = None
         self._setup_actions()
 
     def _setup_actions(self) -> None:
@@ -42,10 +45,12 @@ class UpdatesController:
 
     def handle_status_changed(self, status: UpdateStatusModel) -> None:
         self.footer.show_status(status)
-        if status.state is UpdateState.INSTALLING:
-            self._open_installing()
+        if status.state is UpdateState.WAITING and not BackgroundTasks.all_finished():
+            self._open_dialog(UpdatesWaitingDialog, on_close=updates.cancel_wait)
+        elif status.state is UpdateState.INSTALLING:
+            self._open_dialog(UpdatesInstallingDialog)
         else:
-            self._close_installing()
+            self._close_dialog()
 
     def handle_found_on_launch(self, offer: UpdateOfferModel) -> None:
         if self._ask(offer):
@@ -70,16 +75,20 @@ class UpdatesController:
         dialog.deleteLater()
         return chosen is confirm
 
-    def _open_installing(self) -> None:
-        if self._installing is None:
-            self._installing = UpdatesInstallingDialog(self.footer.window())
-            self._installing.open()
+    def _open_dialog(self, kind: type[DSDialog], on_close: Callable[[], None] | None = None) -> None:
+        if isinstance(self._dialog, kind):
+            return
+        self._close_dialog()
+        self._dialog = kind(self.footer.window())
+        if on_close is not None:
+            self._dialog.rejected.connect(on_close)
+        self._dialog.open()
 
-    def _close_installing(self) -> None:
-        if self._installing is not None:
-            self._installing.close()
-            self._installing.deleteLater()
-            self._installing = None
+    def _close_dialog(self) -> None:
+        if self._dialog is not None:
+            dialog, self._dialog = self._dialog, None
+            dialog.close()
+            dialog.deleteLater()
 
 
 class UpdatesSectionController:

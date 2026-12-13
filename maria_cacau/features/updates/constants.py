@@ -17,3 +17,6 @@ PROGRESS_INTERVAL: Final   = 0.1        # segundos entre dois avisos de progress
 # Tela
 FOOTER_FAILURE_LIMIT: Final = 2     # falhas até o rodapé parar de insistir; daí em diante, só Configurações
 QUIT_DELAY_MS: Final        = 1500  # tempo para ler a mensagem; o instalador espera até 15 s o app fechar
+
+# Espera pelo que está em andamento
+READINESS_INTERVAL_MS: Final = 200  # de quanto em quanto tempo pergunta às features se já pode atualizar

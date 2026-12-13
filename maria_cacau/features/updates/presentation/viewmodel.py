@@ -5,19 +5,22 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Final
 
+from PyQt6.QtCore import QTimer
+
 from maria_cacau.assets import strings
 from maria_cacau.core.app_info import APP_INFO, AppChannel
 from maria_cacau.core.ids import UpdatesId
 from maria_cacau.core.observability import observability
+from maria_cacau.core.background_tasks import BackgroundTasks
 
-from ..constants import PROGRESS_INTERVAL
+from ..constants import PROGRESS_INTERVAL, READINESS_INTERVAL_MS
 from ..domain.errors import UpdateCancelledError, UpdateVerificationError
 from ..domain.events import FeatureEvents
 from ..domain.models import UpdateOfferModel, UpdateState, UpdateStatusModel
 from ..domain.signals import signals
 from ..domain.use_cases import InstallUpdateUseCase, UpdatesUseCase
 
-_BUSY: Final = {UpdateState.CHECKING, UpdateState.DOWNLOADING, UpdateState.INSTALLING}
+_BUSY: Final = {UpdateState.CHECKING, UpdateState.DOWNLOADING, UpdateState.WAITING, UpdateState.INSTALLING}
 _DOWNLOADABLE: Final = {UpdateState.AVAILABLE, UpdateState.DOWNLOAD_FAILED, UpdateState.VERIFY_FAILED}
 _INSTALLABLE: Final = {UpdateState.READY, UpdateState.INSTALL_FAILED}
 
@@ -28,10 +31,12 @@ class UpdatesViewModel:
     def __init__(self) -> None:
         self.use_case  = UpdatesUseCase()
         self.install_use_case = InstallUpdateUseCase()
+        # Fora do BackgroundTasks: a atualização espera as outras features, não a si mesma.
         self.executor  = ThreadPoolExecutor(max_workers=1)
         self._status   = UpdateStatusModel()
         self._lock     = threading.RLock()
         self._cancel   = threading.Event()
+        self._before_wait = self._status
 
     @property
     def status(self) -> UpdateStatusModel:
@@ -160,8 +165,25 @@ class UpdatesViewModel:
             current = self._status
             if current.state not in _INSTALLABLE or current.release is None:
                 return
-            self._set_status(replace(current, state=UpdateState.INSTALLING))
-        self.executor.submit(self._run_install, current)
+            self._before_wait = current
+            self._set_status(replace(current, state=UpdateState.WAITING))
+        self._install_when_ready()
+
+    def cancel_wait(self) -> None:
+        """Desiste de atualizar enquanto espera; com a instalação já iniciada, não tem efeito."""
+        with self._lock:
+            if self._status.state is UpdateState.WAITING:
+                self._set_status(self._before_wait)
+
+    def _install_when_ready(self) -> None:
+        with self._lock:
+            if self._status.state is not UpdateState.WAITING:
+                return
+            if not BackgroundTasks.all_finished():
+                QTimer.singleShot(READINESS_INTERVAL_MS, self._install_when_ready)
+                return
+            self._set_status(replace(self._before_wait, state=UpdateState.INSTALLING))
+        self.executor.submit(self._run_install, self._before_wait)
 
     def _run_install(self, before: UpdateStatusModel) -> None:
         try:

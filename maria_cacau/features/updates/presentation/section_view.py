@@ -145,6 +145,8 @@ class UpdatesSectionView(QWidget):
                         strings.UPDATES_BTN_INSTALL, DSButtonType.PRIMARY, self.install_requested
                     ),
                 )
+            case UpdateState.WAITING:
+                self._set_notice(strings.UPDATES_NOTICE_WAITING)
             case UpdateState.INSTALLING:
                 self._set_notice(strings.UPDATES_NOTICE_INSTALLING)
             case _ if status.failed:
@@ -198,7 +200,7 @@ class UpdatesSectionView(QWidget):
             self._show_notice(status)
         if self._percent is not None:
             self._percent.setText(strings.UPDATES_PERCENT.format(percent=status.percent))
-        busy = status.state in (UpdateState.DOWNLOADING, UpdateState.INSTALLING)
+        busy = status.state in (UpdateState.DOWNLOADING, UpdateState.WAITING, UpdateState.INSTALLING)
         self._but_check.update_state(
             DSButtonState.LOADING if status.state is UpdateState.CHECKING
             else DSButtonState.DISABLED if busy
