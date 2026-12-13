@@ -7,7 +7,7 @@ from typing import Final
 
 from PyQt6.QtCore import QTimer
 
-from maria_cacau.core.build import BUILD, BuildChannel
+from maria_cacau.core.app_info import APP_INFO, AppChannel
 from maria_cacau.core.observability import observability
 from maria_cacau.core.readiness import readiness
 
@@ -40,7 +40,7 @@ class UpdatesViewModel:
 
     @property
     def enabled(self) -> bool:
-        return BUILD.channel is BuildChannel.STABLE
+        return APP_INFO.channel is AppChannel.STABLE
 
     def last_check(self) -> datetime | None:
         return self.use_case.last_check()

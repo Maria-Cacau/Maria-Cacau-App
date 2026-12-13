@@ -87,4 +87,4 @@ graphify-out/*
 */obsidian
 
 # Gerado no build do executável (branch e commit de origem)
-maria_cacau/assets/build.json
+maria_cacau/assets/app_info.json

@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import QApplication
 
 from maria_cacau import __app_name__
 from maria_cacau.assets import strings
-from maria_cacau.core.build import BUILD
+from maria_cacau.core.app_info import APP_INFO
 from maria_cacau.core.ids import UpdatesId
 from maria_cacau.core.readiness import readiness
 
@@ -54,7 +54,7 @@ class UpdatesController:
             self._close_dialog()
 
     def handle_found_on_launch(self, status: UpdateStatusModel) -> None:
-        current = BUILD.version
+        current = APP_INFO.version
         new = status.release.version
         if status.state is UpdateState.READY:
             title, message = strings.UPDATES_DLG_READY_TITLE, strings.UPDATES_DLG_READY_MSG
@@ -112,7 +112,7 @@ class UpdatesSectionController:
         signals.status_changed.connect(self.handle_status_changed)
 
     def _refresh_details(self) -> None:
-        self.view.show_details(BUILD, updates.last_check())
+        self.view.show_details(APP_INFO, updates.last_check())
 
     ## Respostas
 
