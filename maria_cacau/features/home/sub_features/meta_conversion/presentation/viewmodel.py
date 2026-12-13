@@ -2,7 +2,6 @@
 
 from maria_cacau.core.error import ErrorModel, unexpected_error
 from maria_cacau.core.executor import FeatureExecutor
-from maria_cacau.core.readiness import readiness
 
 from ..domain.signals import signals
 from ..domain.use_case import MetaConversionUseCase
@@ -12,10 +11,6 @@ class MetaConversionViewModel:
     def __init__(self) -> None:
         self.use_case = MetaConversionUseCase()
         self.executor = FeatureExecutor()
-        readiness.register(self)
-
-    def is_ready(self) -> bool:
-        return self.executor.is_idle
 
     def search(self, number: str) -> None:
         self.executor.submit(lambda: self._search(number))

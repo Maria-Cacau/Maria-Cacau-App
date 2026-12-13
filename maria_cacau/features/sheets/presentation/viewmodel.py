@@ -1,7 +1,6 @@
 from maria_cacau.core.bus import bus
 from maria_cacau.core.error import unexpected_error
 from maria_cacau.core.executor import FeatureExecutor
-from maria_cacau.core.readiness import readiness
 
 from ..domain.models import SheetModel
 from ..domain.signals import signals
@@ -12,10 +11,6 @@ class SheetsViewModel:
     def __init__(self) -> None:
         self.use_case = SheetsUseCase()
         self.executor = FeatureExecutor()
-        readiness.register(self)
-
-    def is_ready(self) -> bool:
-        return self.executor.is_idle
 
     # --- sync: leitura de cache local, sem necessidade de thread ---
 
