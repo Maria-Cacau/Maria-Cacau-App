@@ -1,4 +1,4 @@
-"""Estado inicial do modo de teste: app já autenticado e com uma planilha conectada."""
+"""Estado inicial do ambiente de teste: app já autenticado e com uma planilha conectada."""
 
 import json
 

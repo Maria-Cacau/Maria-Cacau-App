@@ -8,7 +8,7 @@ from PyQt6.QtWidgets import QApplication
 from maria_cacau import __icon_mac__, __icon_win__
 from maria_cacau.backend._server import BackendServer
 from maria_cacau.core.bus import bus
-from maria_cacau.core.environment import is_test_mode
+from maria_cacau.core.environment import ENVIRONMENT, AppEnvironment
 from maria_cacau.core.network import LocalClient, configure
 from maria_cacau.core.observability import AppEvent, observability
 from maria_cacau.features import AppInitUseCase
@@ -24,7 +24,7 @@ class AppCoordinator:
         app.aboutToQuit.connect(self._on_quit)
 
     def launch(self) -> None:
-        if is_test_mode():
+        if ENVIRONMENT is AppEnvironment.TEST:
             from maria_cacau.testing import seed_storage
             seed_storage()
 

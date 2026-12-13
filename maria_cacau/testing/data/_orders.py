@@ -1,4 +1,4 @@
-"""Pedidos fixos do modo de teste, no formato de texto brasileiro que a planilha usa."""
+"""Pedidos fixos do ambiente de teste, no formato de texto brasileiro que a planilha usa."""
 
 from dataclasses import dataclass
 

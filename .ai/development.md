@@ -25,9 +25,9 @@ Faz o mesmo sem direnv — o VS Code detecta o venv automaticamente.
 python -m maria_cacau
 ```
 
-## Modo de teste
+## Ambiente de teste
 ```bash
-MC_TEST_MODE=1 python -m maria_cacau
+MC_ENVIRONMENT=test python -m maria_cacau
 ```
 Abre o app completo, já autenticado e com a planilha "Planilha de teste", sem rede, sem Keychain
 real e sem ler nem gravar `~/.mariacacau` (o diretório de dados vira uma pasta temporária). A

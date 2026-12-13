@@ -1,5 +1,5 @@
-"""Dublês do modo de teste (`MC_TEST_MODE=1`). Só é importado de dentro dos ramos
-`is_test_mode()`; fora do modo de teste este pacote nunca é carregado."""
+"""Dublês do ambiente de teste (`MC_ENVIRONMENT=test`). Só é importado de dentro dos ramos
+`AppEnvironment.TEST`; em produção este pacote nunca é carregado."""
 
 from ._keyring import memory_keyring
 from ._meta import fake_meta_post

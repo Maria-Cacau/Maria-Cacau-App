@@ -12,14 +12,14 @@ import sys
 import keyring
 import keyring.errors
 
-from ..environment import is_test_mode
+from ..environment import ENVIRONMENT, AppEnvironment
 from ._handler import StorageHandler
 
 _SERVICE = "maria-cacau"
 
 
 def _set_platform_backend() -> None:
-    if is_test_mode():
+    if ENVIRONMENT is AppEnvironment.TEST:
         from maria_cacau.testing import memory_keyring
         keyring.set_keyring(memory_keyring)
         return

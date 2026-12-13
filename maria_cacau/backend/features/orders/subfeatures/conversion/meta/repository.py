@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 import requests
 
-from .......core.environment import DATA_DIR, is_test_mode
+from .......core.environment import DATA_DIR, ENVIRONMENT, AppEnvironment
 from .......core.storage import CacheStorage, SecurityStorage, StorageKey
 from ..errors import (MetaAuthError, MetaNotConfiguredError, MetaRejectedError,
                       MetaUnavailableError)
@@ -25,7 +25,7 @@ _AUTH_CODES       = frozenset({102, 190, 10})
 
 
 def _post(url: str, data: dict, timeout: float) -> requests.Response:
-    if is_test_mode():
+    if ENVIRONMENT is AppEnvironment.TEST:
         from maria_cacau.testing import fake_meta_post
         return fake_meta_post(url, data=data, timeout=timeout)
     return requests.post(url, data=data, timeout=timeout)
