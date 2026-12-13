@@ -23,7 +23,6 @@ from maria_cacau.features.updates.domain.models import (UpdateState,
                                                         UpdateStatusModel)
 from maria_cacau.features.updates.domain.signals import signals
 from maria_cacau.features.updates.presentation import controller as controller_module
-from maria_cacau.features.updates.presentation import handler as handler_module
 from maria_cacau.features.updates.presentation import viewmodel as viewmodel_module
 from maria_cacau.features.updates.domain import use_case as use_case_module
 from maria_cacau.features.updates.presentation.section_view import \
@@ -47,7 +46,7 @@ _FOOTER_CONTROLS = (
     UpdatesId.FOOTER_PROGRESS,
     UpdatesId.FOOTER_RETRY,
 )
-_BUILD_MODULES = (use_case_module, viewmodel_module, handler_module, controller_module)
+_BUILD_MODULES = (use_case_module, viewmodel_module, controller_module)
 
 
 class UpdatesScreen(Screen):
