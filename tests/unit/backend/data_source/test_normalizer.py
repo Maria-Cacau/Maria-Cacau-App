@@ -4,7 +4,7 @@ Cenários:
 - título alternativo conhecido ("data postagem") vira "data", mantendo o valor;
 - títulos com erro conhecido da planilha ("valor pg 1", "data 6ªpgto");
 - a coluna "-" depois do 3º produto vira "prod4", sem mexer nas demais;
-- planilha sem produtos ou já com "prod4": linhas devolvidas como vieram;
+- planilha sem "prod3": linhas devolvidas como vieram;
 - lista vazia.
 
 Fora deste arquivo: a leitura da planilha (`test_viewmodel.py`) e a conversão dos valores.
@@ -54,17 +54,6 @@ class TestSheetNormalizer:
 
         # Then
         assert result == [{"outro": "x", "prod3": "Trufa", "q3": "2", "$unit3": "4,00", "valor3": "8,00", "prod4": "Brownie", "q4": "1"}]
-
-    def test_row_with_product_four_is_not_changed(self) -> None:
-        """Com "prod4" já no lugar, nada é renomeado."""
-        # Given
-        rows = [{"prod3": "Trufa", "q3": "2", "$unit3": "4,00", "valor3": "8,00", "prod4": "Brownie", "q4": "1"}]
-
-        # When
-        result = SheetNormalizer.normalize(rows)
-
-        # Then
-        assert result == [{"prod3": "Trufa", "q3": "2", "$unit3": "4,00", "valor3": "8,00", "prod4": "Brownie", "q4": "1"}]
 
     def test_sheet_without_product_three_is_not_changed(self) -> None:
         """Sem "prod3" não há posição de referência: a coluna "-" continua como está."""

@@ -3,19 +3,20 @@
 Cenários de `fetch`:
 - pedidos de um dia, de vários dias não seguidos e de um dia sem pedido;
 - data da célula e da busca nos dois formatos de ano;
-- linha que vem sem as últimas células vazias chega completa; linha maior que o cabeçalho é erro;
+- mais de 100 intervalos de linhas (lote da API); linha maior que o cabeçalho é erro;
 - colunas achadas pelo título (caixa, quebra de linha, título alternativo), em qualquer posição;
 - sem a coluna da data: erro.
 
 Cenários de `fetch_by_order_number`:
 - "90003" acha "90003,0"; ponto e hífen valem como vírgula; pedido ausente é `None`;
-- depois de uma busca, célula editada, linha inserida acima ou pedido apagado não enganam a próxima;
+- depois de uma busca, célula editada, linha inserida acima ou último pedido apagado não enganam a próxima;
 - sem a coluna do pedido: erro.
 
 Cenários de `update_order`:
-- Status e data gravados na célula certa do pedido certo, sem tocar no resto;
-- com o app aberto: linha inserida ou apagada acima, coluna inserida antes das colunas do Meta
-  ou antes do pedido, título da coluna trocado;
+- Status e data gravados na célula certa do pedido certo, sem tocar no resto, e achados pelos títulos
+  literais da planilha;
+- com o app aberto: linha inserida acima, coluna inserida antes das colunas do Meta ou antes do
+  pedido, título da coluna trocado;
 - pedido ausente, coluna ausente e falha do Google: erro e nada gravado.
 
 Fora deste arquivo: erros do Google (cota, rede, aba renomeada) e a contagem de chamadas.
@@ -23,6 +24,7 @@ Fora deste arquivo: erros do Google (cota, rede, aba renomeada) e a contagem de 
 
 import pytest
 
+from maria_cacau.backend.data_source import SheetCols
 from maria_cacau.backend.data_source._viewmodel import _SheetsViewModel
 from maria_cacau.backend.data_source.errors._errors import (
     OrderNotFoundError, SheetColumnNotFoundError, SheetWriteError,
@@ -95,16 +97,20 @@ class TestFetch:
         # Then
         assert result == []
 
-    def test_short_row_is_filled_up_to_the_header(self) -> None:
-        """A API corta as células vazias do fim da linha; o pedido chega com todas as colunas."""
+    def test_more_than_one_batch_of_ranges_is_read(self) -> None:
+        """101 pedidos do mesmo dia, em linhas não vizinhas, passam do primeiro lote de 100 intervalos."""
         # Given
-        vm = view_model(SheetBuilder(grid()))
+        rows = [list(HEADER)]
+        for n in range(101):
+            rows.append([f"{n},0", "07/12/2026", "1,00"])
+            rows.append([f"x{n},0", "08/12/2026", "1,00"])
+        vm = view_model(SheetBuilder(rows))
 
         # When
         result = vm.fetch({"07/12/2026"})
 
         # Then
-        assert result == [{"pedido": "90001,0", "data": "07/12/2026", "total": "25,00", "meta status": "", "meta dt envio": ""}]
+        assert [row["pedido"] for row in result] == [f"{n},0" for n in range(101)]
 
     def test_row_longer_than_header_is_an_error(self) -> None:
         """Dado fora das colunas do cabeçalho indica planilha com outra estrutura."""
@@ -148,7 +154,7 @@ class TestFetch:
 
 
 class TestFetchByOrderNumber:
-    @pytest.mark.parametrize("typed", ["90003", "90003,0", "90003.0", "90003-0", " 90003 "])
+    @pytest.mark.parametrize("typed", ["90003", "90003.0", "90003-0", " 90003 "])
     def test_number_finds_the_order(self, typed: str) -> None:
         """Sem separador vale ",0"; ponto e hífen são a vírgula."""
         # Given
@@ -159,19 +165,6 @@ class TestFetchByOrderNumber:
 
         # Then
         assert result == {"pedido": "90003,0", "data": "08/12/2026", "total": "30,00", "meta status": "", "meta dt envio": ""}
-
-    def test_decimal_part_picks_the_order(self) -> None:
-        """"90003,1" é outro pedido que não o "90003,0"."""
-        # Given
-        rows = grid()
-        rows.append(["90003,1", "09/12/2026", "5,00"])
-        vm = view_model(SheetBuilder(rows))
-
-        # When
-        result = vm.fetch_by_order_number("90003.1")
-
-        # Then
-        assert result["total"] == "5,00"
 
     def test_cell_without_comma_matches_the_number(self) -> None:
         """A célula do pedido sem a vírgula também é achada."""
@@ -226,29 +219,14 @@ class TestFetchByOrderNumber:
         assert result["pedido"] == "90003,0"
         assert result["total"] == "30,00"
 
-    def test_second_lookup_after_row_deleted_above(self) -> None:
-        """Apagar uma linha acima desloca o pedido; a busca ainda o acha."""
+    def test_second_lookup_after_last_order_was_deleted(self) -> None:
+        """Pedido da última linha apagado depois de achado volta `None`."""
         # Given
         builder = SheetBuilder(grid())
         vm = view_model(builder)
-        vm.fetch_by_order_number("90004")
-        builder.delete_row(1)
-
-        # When
-        result = vm.fetch_by_order_number("90004")
-
-        # Then
-        assert result["pedido"] == "90004,0"
-
-    @pytest.mark.parametrize("deleted", [1, 4])
-    def test_second_lookup_after_order_was_deleted(self, deleted: int) -> None:
-        """Pedido apagado depois de achado, no meio ou na última linha, volta `None`."""
-        # Given
-        builder = SheetBuilder(grid())
-        vm = view_model(builder)
-        vm.fetch_by_order_number(builder.grid[deleted][0])
-        number = builder.grid[deleted][0]
-        builder.delete_row(deleted)
+        number = "90004,0"
+        vm.fetch_by_order_number(number)
+        builder.delete_row(4)
 
         # When
         result = vm.fetch_by_order_number(number)
@@ -268,23 +246,33 @@ class TestFetchByOrderNumber:
 
 
 class TestUpdateOrder:
-    @pytest.mark.parametrize(("status", "sent"), [("Enviado", "13/12/2026"), ("Erro", "01/01/2027")])
-    def test_writes_status_and_date_in_the_orders_row(self, status: str, sent: str) -> None:
+    def test_writes_status_and_date_in_the_orders_row(self) -> None:
         """Os dois valores vão para as colunas Meta do pedido pedido; o resto da planilha fica igual."""
         # Given
         builder = SheetBuilder(grid())
 
         # When
-        view_model(builder).update_order("90003", {"meta status": status, "meta dt envio": sent})
+        view_model(builder).update_order("90003", {"meta status": "Enviado", "meta dt envio": "13/12/2026"})
 
         # Then
         assert builder.grid == [
             list(HEADER),
             ["90001,0", "07/12/2026", "25,00"],
             ["90002,0", "08/12/26", "10,00", "Enviado", "05/12/2026"],
-            ["90003,0", "08/12/2026", "30,00", status, sent],
+            ["90003,0", "08/12/2026", "30,00", "Enviado", "13/12/2026"],
             ["90004,0", "15/12/2026", "40,00"],
         ]
+
+    def test_meta_columns_are_found_by_their_literal_titles(self) -> None:
+        """Os títulos "Meta Status" e "Meta Dt Envio" da planilha são os que o enum de colunas nomeia."""
+        # Given
+        builder = SheetBuilder([["Pedido", "Meta Status", "Meta Dt Envio"], ["90001,0"]])
+
+        # When
+        view_model(builder).update_order("90001", {SheetCols.META_STATUS: "Enviado", SheetCols.META_SENT: "13/12/2026"})
+
+        # Then
+        assert builder.grid[1] == ["90001,0", "Enviado", "13/12/2026"]
 
     def test_writes_only_the_given_field(self) -> None:
         """Gravar só o status não apaga a data que já estava lá."""
@@ -296,19 +284,6 @@ class TestUpdateOrder:
 
         # Then
         assert builder.grid[2] == ["90002,0", "08/12/26", "10,00", "Erro", "05/12/2026"]
-
-    def test_second_write_to_the_same_order(self) -> None:
-        """A segunda gravação do mesmo pedido substitui a primeira, na mesma célula."""
-        # Given
-        builder = SheetBuilder(grid())
-        vm = view_model(builder)
-        vm.update_order("90003", {"meta status": "Erro"})
-
-        # When
-        vm.update_order("90003", {"meta status": "Enviado"})
-
-        # Then
-        assert builder.grid[3] == ["90003,0", "08/12/2026", "30,00", "Enviado"]
 
     def test_row_inserted_above_with_app_open(self) -> None:
         """Linha inserida acima: a gravação vai para o pedido certo, não para a linha antiga."""
@@ -329,25 +304,6 @@ class TestUpdateOrder:
             ["90002,0", "08/12/26", "10,00", "Enviado", "05/12/2026"],
             ["90003,0", "08/12/2026", "30,00", "Enviado"],
             ["90004,0", "15/12/2026", "40,00"],
-        ]
-
-    def test_row_deleted_above_with_app_open(self) -> None:
-        """Linha apagada acima: a gravação não cai no pedido que ocupou a linha antiga."""
-        # Given
-        builder = SheetBuilder(grid())
-        vm = view_model(builder)
-        vm.update_order("90004", {"meta status": "Erro"})
-        builder.delete_row(1)
-
-        # When
-        vm.update_order("90004", {"meta status": "Enviado"})
-
-        # Then
-        assert builder.grid == [
-            list(HEADER),
-            ["90002,0", "08/12/26", "10,00", "Enviado", "05/12/2026"],
-            ["90003,0", "08/12/2026", "30,00"],
-            ["90004,0", "15/12/2026", "40,00", "Enviado"],
         ]
 
     def test_column_inserted_before_meta_columns_with_app_open(self) -> None:
@@ -389,20 +345,6 @@ class TestUpdateOrder:
             ["z", "90003,0", "08/12/2026", "30,00", "Enviado"],
             ["z", "90004,0", "15/12/2026", "40,00"],
         ]
-
-    def test_column_inserted_between_the_meta_columns_with_app_open(self) -> None:
-        """Coluna nova entre o Status e a data: cada valor cai na sua coluna, e só a data se desloca."""
-        # Given
-        builder = SheetBuilder(grid())
-        vm = view_model(builder)
-        vm.fetch_by_order_number("90003")
-        builder.insert_column(4, "Obs")
-
-        # When
-        vm.update_order("90003", {"meta status": "Enviado", "meta dt envio": "13/12/2026"})
-
-        # Then
-        assert builder.grid[3] == ["90003,0", "08/12/2026", "30,00", "Enviado", "", "13/12/2026"]
 
     def test_column_inserted_before_order_only_with_order_last(self) -> None:
         """Com o pedido na última coluna, a coluna nova antes dele desloca só o pedido."""

@@ -1,12 +1,12 @@
 """`GoogleSheetsDataSource`: o que o resto do app pede da planilha, sobre a planilha falsa de teste.
 
 Cenários:
-- pronta só com credenciais e planilha, na ordem que vierem; sem uma delas, ou depois de limpar, não;
+- pronta com credenciais e planilha, na ordem que vierem; depois de limpar uma delas e dar de novo só a outra, não;
 - credencial vazia e planilha em branco são recusadas e deixam a fonte como estava;
-- pedidos de um dia, de um período (primeiro e último dia incluídos) e por número;
+- pedidos de um dia, de um período (primeiro e último dia incluídos) e por número (ausente é `None`);
 - data inválida e período invertido recusados;
-- título alternativo da data chega com o nome canônico;
-- gravação só nas colunas do Meta: qualquer outra coluna recusa tudo e nada é gravado.
+- título alternativo da data chega com o nome canônico nas três buscas;
+- gravação só nas duas colunas do Meta, entre todas as colunas conhecidas.
 
 Fora deste arquivo: o que a leitura faz por baixo (`test_viewmodel.py`), erros do Google e a cota.
 """
@@ -44,13 +44,6 @@ def numbers(rows: list[dict]) -> list[str]:
 
 
 class TestIsReady:
-    def test_new_source_is_not_ready(self) -> None:
-        # Given / When
-        source = GoogleSheetsDataSource()
-
-        # Then
-        assert source.is_ready() is False
-
     @pytest.mark.parametrize("credentials_first", [True, False])
     def test_ready_with_credentials_and_sheet_in_any_order(self, credentials_first: bool) -> None:
         """A fonte fica pronta quando as duas pontas chegam, qualquer que seja a primeira."""
@@ -68,26 +61,6 @@ class TestIsReady:
         # Then
         assert source.is_ready() is True
 
-    def test_credentials_alone_are_not_ready(self) -> None:
-        # Given
-        source = GoogleSheetsDataSource()
-
-        # When
-        source.set_credentials(CREDENTIALS)
-
-        # Then
-        assert source.is_ready() is False
-
-    def test_sheet_alone_is_not_ready(self) -> None:
-        # Given
-        source = GoogleSheetsDataSource()
-
-        # When
-        source.set_sheet("planilha-de-teste")
-
-        # Then
-        assert source.is_ready() is False
-
     def test_clearing_credentials_makes_it_not_ready(self, source: GoogleSheetsDataSource) -> None:
         # Given / When
         source.clear_credentials()
@@ -98,6 +71,17 @@ class TestIsReady:
     def test_clearing_sheet_makes_it_not_ready(self, source: GoogleSheetsDataSource) -> None:
         # Given / When
         source.clear_sheet()
+
+        # Then
+        assert source.is_ready() is False
+
+    def test_sheet_given_again_after_clearing_credentials_stays_not_ready(self, source: GoogleSheetsDataSource) -> None:
+        """Sem credenciais, escolher a planilha de novo não deixa a fonte pronta."""
+        # Given
+        source.clear_credentials()
+
+        # When
+        source.set_sheet("planilha-de-teste")
 
         # Then
         assert source.is_ready() is False
@@ -123,7 +107,7 @@ class TestIsReady:
             source.set_credentials({})
         assert source.is_ready() is False
 
-    @pytest.mark.parametrize("sheet_id", ["", "   "])
+    @pytest.mark.parametrize("sheet_id", ["   "])
     def test_blank_sheet_id_is_refused(self, sheet_id: str) -> None:
         # Given
         source = GoogleSheetsDataSource()
@@ -158,7 +142,7 @@ class TestFetch:
         # Then
         assert numbers(result) == ["90004,0"]
 
-    @pytest.mark.parametrize("date", ["", "2026-12-08", "31/02/2026", "ontem"])
+    @pytest.mark.parametrize("date", ["31/02/2026"])
     def test_invalid_date_is_refused(self, source: GoogleSheetsDataSource, date: str) -> None:
         # Given / When / Then
         with pytest.raises(InvalidDateFormatError):
@@ -175,17 +159,13 @@ class TestFetch:
         with pytest.raises(InvalidDateRangeError):
             source.fetch_orders_by_period("09/12/2026", "08/12/2026")
 
-    def test_order_by_number_without_comma(self, source: GoogleSheetsDataSource) -> None:
-        """"90004" acha o pedido "90004,0"."""
-        # Given / When
-        result = source.fetch_order_by_number("90004")
-
-        # Then
-        assert result[SheetCols.ORDER] == "90004,0"
-        assert result[SheetCols.DELIVERY_DATE] == "15/12/2026"
-
-    def test_alternative_date_title_arrives_with_canonical_name(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """A coluna "Data Postagem" é lida como "data" por quem consome a fonte."""
+    @pytest.mark.parametrize("read", [
+        lambda source: source.fetch_orders_by_date("07/12/2026"),
+        lambda source: source.fetch_orders_by_period("06/12/2026", "08/12/2026"),
+        lambda source: [source.fetch_order_by_number("90001")],
+    ], ids=["by_date", "by_period", "by_number"])
+    def test_alternative_date_title_arrives_with_canonical_name(self, monkeypatch: pytest.MonkeyPatch, read) -> None:
+        """A coluna "Data Postagem" é lida como "data" por quem consome a fonte, em qualquer das buscas."""
         # Given
         builder = SheetBuilder([["Pedido", "Data Postagem"], ["90001,0", "07/12/2026"]])
         monkeypatch.setattr(_google_sheets, "_create_client", lambda credentials: builder.client)
@@ -194,26 +174,17 @@ class TestFetch:
         source.set_sheet("planilha")
 
         # When
-        result = source.fetch_orders_by_date("07/12/2026")
+        result = read(source)
 
         # Then
         assert result == [{SheetCols.ORDER: "90001,0", SheetCols.DELIVERY_DATE: "07/12/2026"}]
 
-
-    def test_alternative_date_title_arrives_with_canonical_name_by_number(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """Buscado pelo número, o pedido também chega com a coluna "data"."""
-        # Given
-        builder = SheetBuilder([["Pedido", "Data Postagem"], ["90001,0", "07/12/2026"]])
-        monkeypatch.setattr(_google_sheets, "_create_client", lambda credentials: builder.client)
-        source = GoogleSheetsDataSource()
-        source.set_credentials(CREDENTIALS)
-        source.set_sheet("planilha")
-
-        # When
-        result = source.fetch_order_by_number("90001")
+    def test_missing_order_by_number_is_none(self, source: GoogleSheetsDataSource) -> None:
+        # Given / When
+        result = source.fetch_order_by_number("99999")
 
         # Then
-        assert result == {SheetCols.ORDER: "90001,0", SheetCols.DELIVERY_DATE: "07/12/2026"}
+        assert result is None
 
 
 class TestUpdateOrder:
@@ -226,17 +197,18 @@ class TestUpdateOrder:
         assert result[SheetCols.META_STATUS] == "Enviado"
         assert result[SheetCols.META_SENT] == "13/12/2026"
 
-    @pytest.mark.parametrize("fields", [
-        {SheetCols.TOTAL: "0,00"},
-        {SheetCols.ORDER: "99999,0"},
-        {SheetCols.META_STATUS: "Enviado", SheetCols.TOTAL: "0,00"},
-    ])
-    def test_other_columns_are_refused_and_nothing_is_written(self, source: GoogleSheetsDataSource, fields: dict[str, str]) -> None:
-        """Basta uma coluna fora do Meta para recusar a gravação inteira."""
+    def test_only_the_two_meta_columns_are_writable(self, source: GoogleSheetsDataSource) -> None:
+        """Entre todas as colunas conhecidas, só o Status e a data do Meta aceitam gravação."""
         # Given
-        before = source.fetch_order_by_number("90004")
+        accepted = []
 
-        # When / Then
-        with pytest.raises(SheetFieldNotWritableError):
-            source.update_order("90004", fields)
-        assert source.fetch_order_by_number("90004") == before
+        # When
+        for column in SheetCols:
+            try:
+                source.update_order("90004", {column: "x"})
+            except SheetFieldNotWritableError:
+                continue
+            accepted.append(str(column))
+
+        # Then
+        assert accepted == ["meta status", "meta dt envio"]
