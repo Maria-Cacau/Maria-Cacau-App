@@ -10,6 +10,7 @@ from ..domain.errors import (InvalidMetaCredentialsError,
 from .apis import ConnectAuthAPI, DisconnectAuthAPI
 
 _CREDENTIALS_KEY = "google-credentials"
+_CREDENTIALS_FILE_KEY = "google-credentials-file"
 
 # Bloco próprio do app dentro do JSON da service account — sai antes de salvar, para a credencial
 # do Google guardada continuar idêntica ao arquivo original.
@@ -29,6 +30,7 @@ class AuthRepository:
 
         ConnectAuthAPI().with_credentials(credentials).call()
         _security.save(json.dumps(credentials), _CREDENTIALS_KEY)
+        _cache.save(Path(path).name, _CREDENTIALS_FILE_KEY)
 
         if meta:
             _security.save(meta["access_token"], StorageKey.META_ACCESS_TOKEN)
@@ -49,10 +51,15 @@ class AuthRepository:
         raw = _security.retrieve(_CREDENTIALS_KEY)
         return json.loads(raw) if raw else None
 
+    def read_credentials_file_name(self) -> str | None:
+        """Nome do arquivo (sem a pasta) escolhido na última configuração do certificado."""
+        return _cache.retrieve(_CREDENTIALS_FILE_KEY)
+
     def clear(self) -> bool:
         """Remove credenciais do storage e desautentica o backend."""
         removed = _security.delete(_CREDENTIALS_KEY)
         _security.delete(StorageKey.META_ACCESS_TOKEN)
+        _cache.delete(_CREDENTIALS_FILE_KEY)
         _cache.delete(StorageKey.META_SETTINGS)
         if removed:
             DisconnectAuthAPI().call()

@@ -11,6 +11,7 @@ class SidebarItem(Enum):
     PRODUCTS   = 'products'
     DELIVERIES = 'deliveries'
     META       = 'meta'
+    SETTINGS   = 'settings'
 
 
 class SidebarScreen(Protocol):
