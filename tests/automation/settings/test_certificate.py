@@ -26,7 +26,7 @@ from ._data import OTHER_ID, OTHER_NAME, SEEDED, SHEET_ID, SHEET_NAME, link
 
 _ACCOUNT = "store@example.com"
 _STATUS = "Configurado"
-_NOT_CONFIGURED_MESSAGE = "Configure o certificado e a planilha em Configurações."
+_NOT_CONFIGURED_MESSAGE = "Planilha e certificado não configurados."
 _INVALID_FILE_MESSAGE = "Dados inválidos. Confirme se o arquivo está correto e tente novamente."
 
 
