@@ -18,7 +18,7 @@ from ..domain.models import UpdateState, UpdateStatusModel
 from ..domain.signals import signals
 from ..domain.use_case import UpdatesUseCase
 
-_BUSY: Final = {UpdateState.CHECKING, UpdateState.DOWNLOADING, UpdateState.INSTALLING}
+_BUSY: Final = {UpdateState.CHECKING, UpdateState.DOWNLOADING, UpdateState.WAITING, UpdateState.INSTALLING}
 _DOWNLOADABLE: Final = {UpdateState.AVAILABLE, UpdateState.DOWNLOAD_FAILED, UpdateState.VERIFY_FAILED}
 _INSTALLABLE: Final = {UpdateState.READY, UpdateState.INSTALL_FAILED}
 
