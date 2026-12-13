@@ -181,7 +181,7 @@ class TestBuildUserData:
         # Then
         assert "ph" not in data
 
-    @pytest.mark.xfail(strict=True, reason="espaço duplo entre os nomes entra no hash do sobrenome")
+    @pytest.mark.xfail(strict=True, raises=AssertionError, reason="espaço duplo entre os nomes entra no hash do sobrenome")
     def test_double_space_does_not_leak_into_the_last_name(self) -> None:
         """Dois espaços entre os nomes não mudam o sobrenome enviado."""
         # Given
