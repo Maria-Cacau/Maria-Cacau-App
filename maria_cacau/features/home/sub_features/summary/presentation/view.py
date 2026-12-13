@@ -52,6 +52,7 @@ class SummaryView(QWidget):
     def _setup_ui(self) -> None:
         self._setup_components()
         self._setup_layout()
+        self._setup_actions()
         self._update_buttons_state(False)
         self._show_result(False)
 
@@ -71,12 +72,10 @@ class SummaryView(QWidget):
             image=DSImage.from_icon(DSIcon.SEARCH),
             identifier=ProductsId.QUERY,
         )
-        self._but_query.set_action(self.generate_report.emit)
 
         self._but_clear = DSButton(
             strings.PRODUCTS_CLEAR, DSButtonType.SECONDARY, identifier=ProductsId.CLEAR
         )
-        self._but_clear.set_action(self.clear_report.emit)
 
         self._but_save = DSButton(
             strings.BTN_SALVAR,
@@ -84,7 +83,6 @@ class SummaryView(QWidget):
             image=DSImage.from_icon(DSIcon.SAVE),
             identifier=ProductsId.SAVE,
         )
-        self._but_save.set_action(self.save_report.emit)
 
         self._but_copy = DSButton(
             strings.BTN_COPIAR,
@@ -93,7 +91,6 @@ class SummaryView(QWidget):
             image=DSImage.from_icon(DSIcon.COPY),
             identifier=ProductsId.COPY,
         )
-        self._but_copy.set_action(self.copy_report.emit)
 
         self._filters = DSInputGroup(
             inputs=[self._date_start, self._date_end],
@@ -145,7 +142,6 @@ class SummaryView(QWidget):
             current=_TAB_PERIOD,
             identifier=ProductsId.TABS,
         )
-        self._tabs.current_changed.connect(self._on_tab_changed)
 
         # Tabela do período
         self._table = DSTable([
@@ -209,6 +205,13 @@ class SummaryView(QWidget):
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.addWidget(scroll)
+
+    def _setup_actions(self) -> None:
+        self._but_query.set_action(self.generate_report.emit)
+        self._but_clear.set_action(self.clear_report.emit)
+        self._but_save.set_action(self.save_report.emit)
+        self._but_copy.set_action(self.copy_report.emit)
+        self._tabs.current_changed.connect(self._on_tab_changed)
 
     def _make_period_page(self) -> QWidget:
         page = QWidget()

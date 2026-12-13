@@ -1,6 +1,7 @@
 """Repository da feature Auth: gerencia storage seguro e chamadas ao backend."""
 
 import json
+from pathlib import Path
 
 from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
@@ -27,6 +28,7 @@ class AuthRepository:
 
         ConnectAuthAPI().with_credentials(credentials).call()
         _security.save(json.dumps(credentials), StorageKey.GOOGLE_CREDENTIALS)
+        _cache.save(Path(path).name, StorageKey.GOOGLE_CREDENTIALS_FILE)
 
         if meta:
             _security.save(meta["access_token"], StorageKey.META_ACCESS_TOKEN)
@@ -47,10 +49,15 @@ class AuthRepository:
         raw = _security.retrieve(StorageKey.GOOGLE_CREDENTIALS)
         return json.loads(raw) if raw else None
 
+    def read_credentials_file_name(self) -> str | None:
+        """Nome do arquivo (sem a pasta) escolhido na última configuração do certificado."""
+        return _cache.retrieve(StorageKey.GOOGLE_CREDENTIALS_FILE)
+
     def clear(self) -> bool:
         """Remove credenciais do storage e desautentica o backend."""
         removed = _security.delete(StorageKey.GOOGLE_CREDENTIALS)
         _security.delete(StorageKey.META_ACCESS_TOKEN)
+        _cache.delete(StorageKey.GOOGLE_CREDENTIALS_FILE)
         _cache.delete(StorageKey.META_SETTINGS)
         if removed:
             DisconnectAuthAPI().call()

@@ -21,8 +21,6 @@ class MetaConversionController:
         self.viewmodel = MetaConversionViewModel()
         self._number: str | None = None
         self._searched: str | None = None
-        # Uma requisição por vez: clique repetido ou Enter duplicado não dispara outra chamada.
-        self._busy = False
         self._setup_actions()
 
     def _setup_actions(self) -> None:
@@ -38,18 +36,16 @@ class MetaConversionController:
 
     def on_search(self) -> None:
         number = self.view.get_number().strip()
-        if not number or self._busy:
+        if not number:
             return
-        self._busy = True
         self._searched = number
         observability.log(ObsEv.SEARCH_ACTION)
         self.view.prepare_search()
         self.viewmodel.search(number)
 
     def on_send(self) -> None:
-        if not self._number or self._busy:
+        if not self._number:
             return
-        self._busy = True
         observability.log(ObsEv.SEND_ACTION)
         self.view.prepare_send()
         self.viewmodel.send(self._number)
@@ -57,13 +53,11 @@ class MetaConversionController:
     ## Respostas
 
     def handle_order_loaded(self, screen: ConversionScreenModel) -> None:
-        self._busy = False
         # O número devolvido pelo backend já vem completo (`26512` → `26512,0`) — é ele que vai no envio.
         self._number = screen.number
         self.view.show_screen(screen)
 
     def handle_order_failed(self, error: ErrorModel) -> None:
-        self._busy = False
         self._number = None
         self._log_error(error)
         if error.code == _ORDER_NOT_FOUND_CODE:
@@ -76,13 +70,11 @@ class MetaConversionController:
         ))
 
     def handle_sent(self, date: str) -> None:
-        self._busy = False
         self.view.show_sent(date)
         observability.log(ObsEv.SENT, order=self._number)
         self._number = None
 
     def handle_send_failed(self, error: ErrorModel) -> None:
-        self._busy = False
         self._log_error(error)
         self.view.show_send_failed(error.user_message)
 

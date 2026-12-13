@@ -33,19 +33,11 @@ TXT_ATIVAR_INSTRUCAO     = 'Pressiona "ativar" para desbloquear essa área.'
 
 # ── Menus ─────────────────────────────────────────────────────────────────────
 
-MNU_ARQUIVO           = "Arquivo"
 MNU_FUNCIONALIDADES   = "Funcionalidades"
-MNU_SEGURANCA         = "Segurança"
 MNU_AJUDA             = "Ajuda"
 
 ACT_VALIDAR_CPF           = "Validador de CPF"
 ACT_META_CONVERSAO        = "Enviar conversão para a Meta"
-ACT_CONECTAR_PLANILHA     = "Conectar nova planilha"
-ACT_PLANILHAS_CONECTADAS  = "Planilhas conectadas"
-ACT_SELECIONAR_PLANILHA   = "Selecionar"
-ACT_REMOVER_PLANILHA      = "Remover planilha"
-ACT_CONFIGURAR_CERT       = "Configurar certificado"
-ACT_LIMPAR_CERT           = "Limpar certificado"
 ACT_DOCUMENTACAO          = "Documentação"
 URL_DOCUMENTACAO          = "https://github.com/Maria-Cacau/.github/wiki"
 ACT_REPORTAR_PROBLEMA     = "Reportar problema"
@@ -60,17 +52,10 @@ DLG_CERT_FILTRO        = "JSON (*.json)"
 DLG_LIMPAR_CERT_TITULO = "Limpar certificado"
 DLG_LIMPAR_CERT_MSG    = "Tem certeza que deseja remover o certificado salvo?"
 
-DLG_PLANILHA_EXISTENTE_TITULO  = "Planilha já cadastrada"
-DLG_PLANILHA_EXISTENTE_MSG     = 'Esta planilha já está salva com o nome "{nome}". Deseja renomear?'
-DLG_REMOVER_PLANILHA_TITULO    = "Remover planilha"
-DLG_REMOVER_PLANILHA_MSG       = 'Deseja remover a planilha "{nome}"? Esta ação não pode ser desfeita.'
-DLG_RENOMEAR_TITULO            = "Renomear planilha"
-DLG_RENOMEAR_DESC              = "Escolha como a planilha aparece no app."
-DLG_RENOMEAR_MSG               = "Novo nome:"
-DLG_RENOMEAR_VAZIO             = "Informe um nome para a planilha"
+DLG_REMOVER_PLANILHA_TITULO    = 'Remover a planilha "{nome}"?'
+DLG_REMOVER_PLANILHA_MSG       = "Esta ação não pode ser desfeita."
 DLG_ACAO_LIMPAR                = "Limpar"
 DLG_ACAO_REMOVER               = "Remover"
-DLG_ACAO_RENOMEAR              = "Renomear"
 
 DLG_CPF_TITULO                 = "Validador de CPF"
 DLG_CPF_LBL_CPF               = "CPF:"
@@ -126,6 +111,41 @@ META_MISSING_CITY        = "cidade"
 META_MISSING_LAST_NAME   = "sobrenome"
 META_NO_LAST_NAME        = "sem sobrenome"
 
+# ── Configurações ─────────────────────────────────────────────────────────────
+
+SETTINGS_TITLE               = "Configurações"
+SETTINGS_SUBTITLE            = "Planilhas conectadas e certificado de acesso"
+SETTINGS_SECTION_SHEETS      = "Planilhas"
+SETTINGS_SECTION_SECURITY    = "Segurança"
+SETTINGS_BTN_CONNECT         = "Conectar planilha"
+SETTINGS_BTN_USE             = "Usar"
+SETTINGS_BTN_RENAME          = "Renomear"
+SETTINGS_BTN_REMOVE          = "Remover"
+SETTINGS_BTN_SELECT_CERT     = "Selecionar certificado"
+SETTINGS_BTN_CLEAR_CERT      = "Limpar certificado"
+SETTINGS_COLUMN_NAME         = "Nome"
+SETTINGS_COLUMN_ID           = "ID da planilha"
+SETTINGS_COLUMN_STATUS       = "Situação"
+SETTINGS_COLUMN_ACTIONS      = "Ações"
+SETTINGS_BADGE_IN_USE        = "Em uso"
+SETTINGS_SHEETS_EMPTY_TITLE  = "Nenhuma planilha conectada"
+SETTINGS_SHEETS_EMPTY_MESSAGE = "Conecte uma planilha do Google para consultar os pedidos"
+SETTINGS_CONNECT_TITLE       = "Conectar planilha"
+SETTINGS_FIELD_LINK          = "Link da planilha"
+SETTINGS_FIELD_NAME          = "Nome no app"
+SETTINGS_PLACEHOLDER_NAME    = "Ex.: Pedidos 2026"
+SETTINGS_LINK_INVALID        = "Link inválido. Abra a planilha no Google e copie o endereço completo da barra do navegador."
+SETTINGS_SHEET_EXISTS        = 'Esta planilha já está salva como "{name}"'
+SETTINGS_RENAME_TITLE        = "Renomear planilha"
+SETTINGS_FIELD_NEW_NAME      = "Novo nome"
+SETTINGS_NAME_EMPTY          = "Informe um nome para a planilha"
+SETTINGS_CERT_EMPTY_TITLE    = "Nenhum certificado configurado"
+SETTINGS_CERT_EMPTY_MESSAGE  = "Sem o certificado, o app não acessa as planilhas"
+SETTINGS_CERT_STATUS         = "Status"
+SETTINGS_CERT_STATUS_OK      = "Configurado"
+SETTINGS_CERT_ACCOUNT        = "Conta"
+SETTINGS_CERT_FILE           = "Arquivo"
+
 # ── Status bar ────────────────────────────────────────────────────────────────
 
 SB_SEM_CREDENCIAIS = "Credenciais não configuradas"
@@ -141,9 +161,11 @@ SIDEBAR_PROFILE_SUBTITLE = "Consultas"
 SIDEBAR_PROFILE_INITIALS = "MC"
 SIDEBAR_GROUP_QUERIES    = "Consultas"
 SIDEBAR_GROUP_INTEGRATIONS = "Integrações"
+SIDEBAR_GROUP_SYSTEM     = "Sistema"
 SIDEBAR_NAV_PRODUCTS     = "Produtos"
 SIDEBAR_NAV_DELIVERIES   = "Entregas"
 SIDEBAR_NAV_META         = "Meta"
+SIDEBAR_NAV_SETTINGS     = "Configurações"
 
 # ── Produtos ──────────────────────────────────────────────────────────────────
 

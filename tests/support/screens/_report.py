@@ -29,8 +29,7 @@ class ReportScreen(Screen):
 
     def query_twice(self) -> None:
         with self._qtbot.waitSignal(self._signals.report_generated, timeout=_QUERY_TIMEOUT_MS):
-            self.click(self._ids.QUERY)
-            self.click(self._ids.QUERY)
+            self.double_click(self._ids.QUERY)
 
     def begin_query(self, failing: bool = False) -> SignalBlocker:
         """Clica em Consultar sem esperar; `finish_query` espera o resultado (ou o erro, se `failing`)."""

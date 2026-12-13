@@ -35,6 +35,11 @@ class Screen:
         assert widget.isEnabled(), f"{str(identifier)!r} está desabilitado"
         self._qtbot.mouseClick(widget, Qt.MouseButton.LeftButton)
 
+    def double_click(self, identifier: str) -> None:
+        """Segundo clique sem esperar o botão: ele pode já estar desabilitado pelo primeiro."""
+        self.click(identifier)
+        self._qtbot.mouseClick(self.find(QWidget, identifier), Qt.MouseButton.LeftButton)
+
     def is_enabled(self, identifier: str) -> bool:
         return self.find(QWidget, identifier).isEnabled()
 
