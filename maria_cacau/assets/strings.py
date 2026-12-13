@@ -33,10 +33,8 @@ TXT_ATIVAR_INSTRUCAO     = 'Pressiona "ativar" para desbloquear essa área.'
 
 # ── Menus ─────────────────────────────────────────────────────────────────────
 
-MNU_FUNCIONALIDADES   = "Funcionalidades"
 MNU_AJUDA             = "Ajuda"
 
-ACT_VALIDAR_CPF           = "Validador de CPF"
 ACT_META_CONVERSAO        = "Enviar conversão para a Meta"
 ACT_DOCUMENTACAO          = "Documentação"
 URL_DOCUMENTACAO          = "https://github.com/Maria-Cacau/.github/wiki"
@@ -57,8 +55,6 @@ DLG_REMOVER_PLANILHA_MSG       = "Esta ação não pode ser desfeita."
 DLG_ACAO_LIMPAR                = "Limpar"
 DLG_ACAO_REMOVER               = "Remover"
 
-DLG_CPF_TITULO                 = "Validador de CPF"
-DLG_CPF_LBL_CPF               = "CPF:"
 
 DLG_META_TITULO                = "Enviar conversão para a Meta"
 DLG_META_PLACEHOLDER           = "Ex: 26512"
@@ -81,8 +77,6 @@ DLG_CONECTAR_PLACEHOLDER_NOME  = "Ex: Maria Cacau"
 
 # ── Labels ────────────────────────────────────────────────────────────────────
 
-LBL_CPF_INSTRUCAO  = "INSIRA O CPF NO CAMPO ACIMA"
-LBL_EM_BREVE       = "Em breve..."
 LBL_NAO_INFORMADO = "não informado"
 
 # ── Meta (conversão) ──────────────────────────────────────────────────────────
