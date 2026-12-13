@@ -20,7 +20,7 @@ from types import SimpleNamespace
 import pytest
 import requests
 
-from maria_cacau.core.build import BuildChannel, BuildInfo
+from maria_cacau.core.app_info import AppChannel, AppInfo
 from maria_cacau.features.updates.constants import (ASSET_URL_PREFIX,
                                                     MANIFEST_URL)
 from maria_cacau.features.updates.data import UpdateInstaller
@@ -28,8 +28,8 @@ from maria_cacau.features.updates.data import data_source as data_source_module
 from maria_cacau.features.updates.presentation import controller as controller_module
 from maria_cacau.testing._sheets import _FakeWorksheet
 
-PRODUCTION = BuildInfo("1.4.0", BuildChannel.STABLE, "main", "a1b2c3d", datetime(2026, 12, 1, 10, 0))
-DEVELOPMENT = BuildInfo("1.4.0", BuildChannel.DEV, "feature/updates", "9f8e7d6", datetime(2026, 12, 10, 18, 30))
+PRODUCTION = AppInfo("1.4.0", AppChannel.STABLE, "main", "a1b2c3d", datetime(2026, 12, 1, 10, 0))
+DEVELOPMENT = AppInfo("1.4.0", AppChannel.DEV, "feature/updates", "9f8e7d6", datetime(2026, 12, 10, 18, 30))
 
 _INSTALLER_SIZE = 2_000_000
 _CHUNK = 500_000

@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import QApplication, QWidget
 from pytestqt.qtbot import QtBot
 
 from maria_cacau.assets import strings
-from maria_cacau.core.build import BuildInfo
+from maria_cacau.core.app_info import AppInfo
 from maria_cacau.core.bus import bus
 from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.ids import UpdatesId
@@ -59,11 +59,11 @@ class UpdatesScreen(Screen):
 
     ## Ambiente
 
-    def use_build(self, build: BuildInfo) -> None:
+    def use_build(self, build: AppInfo) -> None:
         """Troca o executável em execução. A seção de Configurações lê o canal só ao ser criada; a
         instância que já existe é posta no canal novo e relê os detalhes pelo caminho normal."""
         for module in _BUILD_MODULES:
-            self._patch.setattr(module, "BUILD", build)
+            self._patch.setattr(module, "APP_INFO", build)
         self._sync_section()
 
     def save_last_check(self, moment: datetime) -> None:
