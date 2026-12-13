@@ -48,6 +48,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 qt_api = "pyqt6"
 timeout = 60
+markers = ["scenario(id): id do cenário aprovado que o teste de ponta a ponta cobre"]
 
 [tool.maria-cacau]
 year    = "2026"

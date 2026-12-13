@@ -33,7 +33,10 @@ Abre o app completo, já autenticado e com a planilha "Planilha de teste", sem r
 real e sem ler nem gravar `~/.mariacacau` (o diretório de dados vira uma pasta temporária). A
 planilha é falsa e fixa, com pedidos em dezembro de 2026: nos filtros de data, usar 07/12/2026 a
 13/12/2026 (3 pedidos, 80 itens, 3 produtos) ou o dia 08/12/2026 para entregas e pagamento
-pendente. Tudo o que o app grava (planilha, credenciais, cache, log) é descartado ao fechar. Sem a
+pendente. Também: 08/12/2026 a 15/12/2026 (3 pedidos, 62 itens, 4 produtos). Os demais casos
+ficam em semanas próprias, para não mexer nesses totais: 21/12/2026 (Outro Espec. "5 Trufa // 3
+Pirulito"), 28 e 29/12/2026 (Brownie e brownie), 04 e 05/01/2027 (Pirulito e Pirulitos). Tudo o que
+o app grava (planilha, credenciais, cache, log) é descartado ao fechar. Sem a
 variável, o comportamento é o de sempre.
 
 ## Rodar os testes
@@ -43,6 +46,9 @@ pytest
 QT_QPA_PLATFORM=offscreen pytest   # sem abrir janelas
 ```
 - `tests/smoke/` — o app inteiro no ambiente de teste, pelo clique (abre autenticado, consulta produtos).
+- `tests/e2e/` — uma tela por pasta, um teste por cenário aprovado. Cada teste leva
+  `@pytest.mark.scenario("MCBDD-n")`; o `conftest.py` aborta a coleta se faltar o marcador ou se um
+  id se repetir. Cenário que falha por defeito conhecido leva `xfail(strict=True)` citando o card.
 - `tests/support/` — fixtures e utilitários: janela principal, guardas de rede e diálogo, telas.
 
 ## Instalar dependências de build
