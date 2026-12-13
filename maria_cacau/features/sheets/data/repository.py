@@ -36,7 +36,7 @@ class SheetsRepository:
 
         if session.is_authenticated:
             SelectSheetAPI(sheet_id).call()
-            _cache.save(sheet_id, StorageKey.ACTIVE_SHEET)
+        _cache.save(sheet_id, StorageKey.ACTIVE_SHEET)
 
         return SheetModel(name=name, sheet_id=sheet_id)
 

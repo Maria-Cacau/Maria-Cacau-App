@@ -24,7 +24,7 @@ _cache    = CacheStorage(DATA_DIR)
 
 
 class AuthRepository:
-    def configure(self, path: str) -> None:
+    def configure(self, path: str, sheet_id: str | None = None) -> None:
         """Lê o JSON do caminho, envia ao backend e persiste apenas se der sucesso."""
         try:
             with open(path, encoding="utf-8") as f:
@@ -37,7 +37,7 @@ class AuthRepository:
         meta = self._parse_meta(credentials.pop(_APP_BLOCK, None))
 
         try:
-            ConnectAuthAPI().with_credentials(credentials).call()
+            ConnectAuthAPI().with_credentials(credentials, sheet_id=sheet_id).call()
         except HTTPResponseError as e:
             error = ErrorMapper.from_response(e)
             if error.code in _REJECTED_CREDENTIALS_CODES:

@@ -4,8 +4,8 @@ Cenários:
 - link: o id sai de `/spreadsheets/d/<id>` (com `_` e `-`, parando em `/`, `?` ou `#`, ou no fim do
   link); link sem isso é inválido;
 - conectar: nova entra no fim, repetida só troca o nome e mantém a posição, link inválido levanta
-  ValueError; sem sessão autenticada não chama o backend nem passa a ser a em uso; autenticado
-  seleciona no backend e guarda como em uso;
+  ValueError; sem sessão autenticada não chama o backend, mas guarda como em uso (vale ao selecionar
+  o certificado de novo); autenticado seleciona no backend e guarda como em uso;
 - falha do backend ao conectar, selecionar ou remover: o erro sobe e a planilha em uso guardada continua;
   ao conectar a planilha nova já ficou na lista, e ao remover a retirada da lista já foi feita
   (aceito: a lista é gravada antes da chamada);
@@ -88,7 +88,7 @@ class TestSheetsRepositoryConnect:
     def test_new_sheet_goes_to_the_end_without_backend_when_not_authenticated(
         self, backend: BackendSpy,
     ) -> None:
-        """Sem sessão autenticada só salva na lista."""
+        """Sem sessão autenticada não chama o backend; a nova planilha já fica guardada como em uso."""
         # Given
         seed_sheets([("Antiga", "s1")], active="s1")
 
@@ -98,7 +98,26 @@ class TestSheetsRepositoryConnect:
         # Then
         assert sheet == SheetModel(name="Nova", sheet_id="s2")
         assert _saved() == [{"nome": "Antiga", "sheet_id": "s1"}, {"nome": "Nova", "sheet_id": "s2"}]
-        assert _cache.retrieve(StorageKey.ACTIVE_SHEET) == "s1"
+        assert _cache.retrieve(StorageKey.ACTIVE_SHEET) == "s2"
+        assert backend.requests == []
+
+    def test_connecting_after_removing_the_one_in_use_without_certificate_keeps_it_for_reopening(
+        self, backend: BackendSpy,
+    ) -> None:
+        """Planilha removida, certificado limpo e outra conectada: ao reabrir a nova é a em uso."""
+        # Given
+        seed_sheets([("Primeira", "s1")], active="s1")
+        session.is_authenticated = True
+        session.active_sheet_id = "s1"
+        SheetsRepository().remove("s1")
+        session.is_authenticated = False
+        backend.requests.clear()
+
+        # When
+        SheetsRepository().connect(SHEET_URL.format("s2"), "Nova")
+
+        # Then
+        assert SheetsRepository().active_sheet_id_from_cache() == "s2"
         assert backend.requests == []
 
     def test_authenticated_selects_it_in_the_backend_and_keeps_it_as_in_use(

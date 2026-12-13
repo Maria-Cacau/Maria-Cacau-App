@@ -23,8 +23,6 @@ def build_user_data(order: dict[str, str]) -> dict[str, str]:
     email = order.get(SheetCols.CUSTOMER_EMAIL, "").strip().lower()
 
     phone = normalize_phone(order.get(SheetCols.CUSTOMER_PHONE, ""))
-    if phone == "55":
-        phone = ""
 
     full_name = " ".join(order.get(SheetCols.CUSTOMER_NAME, "").split())
     first_name, _, last_name = full_name.partition(" ")

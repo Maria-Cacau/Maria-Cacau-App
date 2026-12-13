@@ -3,6 +3,8 @@
 Cenários:
 - configurar com sucesso autentica a sessão; configurar com falha deixa a sessão como estava, inclusive
   com certificado já salvo e sessão autenticada (certificado e sessão intactos);
+- configurar devolve a planilha em uso guardada: o certificado é enviado com o id dela e a sessão
+  passa a tê-la; sem planilha guardada, ou removida, a sessão segue sem planilha em uso;
 - limpar com certificado desautentica a sessão; limpar sem certificado não mexe nela.
 
 Fora deste arquivo: o que é lido, enviado e guardado (repository).
@@ -15,8 +17,8 @@ import pytest
 from maria_cacau.core import session
 from maria_cacau.features.auth.domain.errors import InvalidCertificateFileError
 from maria_cacau.features.auth.domain.use_case import AuthUseCase
-from tests.mocks.settings import (BackendSpy, install_backend, service_account,
-                                  write_bytes, write_json)
+from tests.mocks.settings import (BackendSpy, install_backend, seed_sheets,
+                                  service_account, write_bytes, write_json)
 
 
 @pytest.fixture
@@ -49,6 +51,41 @@ class TestAuthUseCaseConfigure:
 
         # Then
         assert session.is_authenticated is False
+
+
+class TestAuthUseCaseConfigureRestoresSheet:
+    def test_stored_sheet_is_sent_and_becomes_the_one_in_use(
+        self, tmp_path: Path, backend: BackendSpy,
+    ) -> None:
+        """Planilha guardada como em uso vale de novo ao selecionar o certificado."""
+        # Given
+        seed_sheets([("Primeira", "s1"), ("Segunda", "s2")], active="s2")
+        path = write_json(tmp_path, "c.json", service_account())
+
+        # When
+        AuthUseCase().configure(path)
+
+        # Then
+        assert backend.requests[0].body["sheet_id"] == "s2"
+        assert session.active_sheet_id == "s2"
+        assert session.active_sheet_name == "Segunda"
+
+    @pytest.mark.parametrize("stored", ["", None])
+    def test_removed_or_missing_sheet_leaves_no_sheet_in_use(
+        self, tmp_path: Path, backend: BackendSpy, stored: str | None,
+    ) -> None:
+        """Planilha em uso removida (ou lista vazia): nenhuma assume sozinha."""
+        # Given
+        seed_sheets([("Primeira", "s1")] if stored == "" else [], active=stored)
+        path = write_json(tmp_path, "c.json", service_account())
+
+        # When
+        AuthUseCase().configure(path)
+
+        # Then
+        assert backend.requests[0].body["sheet_id"] is None
+        assert session.active_sheet_id is None
+        assert session.active_sheet_name is None
 
 
 class TestAuthUseCaseConfigureOverExisting:
