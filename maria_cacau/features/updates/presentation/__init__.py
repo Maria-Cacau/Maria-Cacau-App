@@ -1,2 +1,2 @@
-from .controller import UpdatesController, UpdatesSectionController
-from .viewmodel import UpdatesViewModel, updates
+from .controller import UpdatesSectionController
+from .handler import UpdatesHandler
