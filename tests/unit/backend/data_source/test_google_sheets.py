@@ -20,10 +20,10 @@ from maria_cacau.backend.data_source import SheetCols, _google_sheets
 from maria_cacau.backend.data_source._google_sheets import \
     GoogleSheetsDataSource
 from maria_cacau.backend.data_source._viewmodel import _SheetsViewModel
-from maria_cacau.core.environment import AppEnvironment
 from maria_cacau.backend.data_source.errors._errors import (
     CredentialsFormatError, InvalidDateFormatError, InvalidDateRangeError,
     SheetFieldNotWritableError, SheetIdInvalidError)
+from maria_cacau.core.environment import AppEnvironment
 from tests.mocks.sheet import SheetBuilder
 
 CREDENTIALS = {"type": "service_account"}

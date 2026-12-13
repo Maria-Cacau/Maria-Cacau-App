@@ -17,8 +17,7 @@ import pytest
 from maria_cacau.backend.features.orders.subfeatures.conversion.meta.repository import \
     MetaRepository
 from maria_cacau.core.environment import DATA_DIR
-from maria_cacau.core.storage import (CacheStorage, SecurityStorage,
-                                      StorageKey)
+from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
 from maria_cacau.testing import memory_keyring
 
 _SERVICE = "maria-cacau"
