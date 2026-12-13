@@ -7,17 +7,18 @@ from typing import Final
 
 from PyQt6.QtCore import QTimer
 
+from maria_cacau.assets import strings
 from maria_cacau.core.app_info import APP_INFO, AppChannel
+from maria_cacau.core.ids import UpdatesId
 from maria_cacau.core.observability import observability
 from maria_cacau.core.readiness import readiness
 
 from ..constants import PROGRESS_INTERVAL, READINESS_INTERVAL_MS
 from ..domain.errors import UpdateCancelledError, UpdateVerificationError
 from ..domain.events import FeatureEvents
-from ..domain.install_use_case import InstallUpdateUseCase
-from ..domain.models import UpdateState, UpdateStatusModel
+from ..domain.models import UpdateOfferModel, UpdateState, UpdateStatusModel
 from ..domain.signals import signals
-from ..domain.use_case import UpdatesUseCase
+from ..domain.use_cases import InstallUpdateUseCase, UpdatesUseCase
 
 _BUSY: Final = {UpdateState.CHECKING, UpdateState.DOWNLOADING, UpdateState.WAITING, UpdateState.INSTALLING}
 _DOWNLOADABLE: Final = {UpdateState.AVAILABLE, UpdateState.DOWNLOAD_FAILED, UpdateState.VERIFY_FAILED}
@@ -86,7 +87,31 @@ class UpdatesViewModel:
                     result = UpdateStatusModel(UpdateState.READY, release=ready)
         self._set_status(result)
         if on_launch and result.state in (UpdateState.AVAILABLE, UpdateState.READY):
-            signals.found_on_launch.emit(result)
+            signals.found_on_launch.emit(self._offer_for(result))
+
+    @staticmethod
+    def _offer_for(status: UpdateStatusModel) -> UpdateOfferModel:
+        new = status.release.version
+        if status.state is UpdateState.READY:
+            return UpdateOfferModel(
+                title=strings.UPDATES_DLG_READY_TITLE,
+                message=strings.UPDATES_DLG_READY_MSG.format(new=new),
+                confirm_text=strings.UPDATES_BTN_INSTALL,
+                identifier=UpdatesId.DIALOG_READY,
+            )
+        return UpdateOfferModel(
+            title=strings.UPDATES_DLG_AVAILABLE_TITLE,
+            message=strings.UPDATES_DLG_AVAILABLE_MSG.format(new=new, current=APP_INFO.version),
+            confirm_text=strings.UPDATES_BTN_DOWNLOAD,
+            identifier=UpdatesId.DIALOG_AVAILABLE,
+        )
+
+    def accept_offer(self) -> None:
+        """Resposta ao pop-up de abertura: versão já baixada instala direto, versão nova é baixada."""
+        if self._status.state is UpdateState.READY:
+            self.install()
+        else:
+            self.download()
 
     # --- download ---
 
