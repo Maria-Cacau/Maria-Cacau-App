@@ -1,7 +1,7 @@
-# Graph Report - Maria-Cacau-App  (2026-12-12)
+# Graph Report - Maria-Cacau-App  (2026-12-13)
 
 ## Corpus Check
-- 222 files · ~23,569 words
+- 222 files · ~23,575 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: (none) 7, .icns 1, .ico 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1e3027bb`
+- Built from commit: `47b95048`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -541,7 +541,7 @@ Nodes (3): meta, sent_at, status
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `call()` connect `call` to `Maria-Cacau-Contagem/maria_cacau/core/network/api.py`, `SheetsRepository`, `API`, `NetworkError`, `Maria-Cacau-Contagem/maria_cacau/core/network/_config.py`, `.json`, `Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/delivery/data/repository.py`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `SheetModel` (e.g. with `SheetsRepository` and `SheetsUseCase`) actually correct?**
   _`SheetModel` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `maria-cacau` to the rest of the system?**
