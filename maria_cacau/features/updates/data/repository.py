@@ -15,15 +15,10 @@ import requests
 from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.storage import CacheStorage
 
+from ..constants import ASSET_URL_PREFIX, DOWNLOAD_CHUNK_SIZE, DOWNLOAD_TIMEOUT, MANIFEST_TIMEOUT, MANIFEST_URL
 from ..domain.errors import UpdateCancelledError, UpdateError, UpdateVerificationError
 from ..domain.models import ReleaseModel, parse_version
 
-MANIFEST_URL = 'https://github.com/Maria-Cacau/Maria-Cacau-App/releases/latest/download/latest.json'
-ASSET_URL_PREFIX = 'https://github.com/Maria-Cacau/Maria-Cacau-App/releases/download/'
-
-_MANIFEST_TIMEOUT = (10, 15)
-_DOWNLOAD_TIMEOUT = (10, 30)
-_CHUNK_SIZE = 64 * 1024
 _SHA256_RE = re.compile(r'[0-9a-fA-F]{64}')
 _CHECK_KEY = 'update-check'
 
@@ -60,7 +55,7 @@ class UpdatesRepository:
         self._cache    = CacheStorage(DATA_DIR)
 
     def fetch_latest(self) -> ReleaseModel:
-        response = requests.get(MANIFEST_URL, timeout=_MANIFEST_TIMEOUT)
+        response = requests.get(MANIFEST_URL, timeout=MANIFEST_TIMEOUT)
         response.raise_for_status()
         return _parse_release(response.json())
 
@@ -89,11 +84,11 @@ class UpdatesRepository:
         digest   = hashlib.sha256()
         received = 0
         with (
-            requests.get(release.url, stream=True, timeout=_DOWNLOAD_TIMEOUT) as response,
+            requests.get(release.url, stream=True, timeout=DOWNLOAD_TIMEOUT) as response,
             open(self._part, 'wb') as file,
         ):
             response.raise_for_status()
-            for chunk in response.iter_content(_CHUNK_SIZE):
+            for chunk in response.iter_content(DOWNLOAD_CHUNK_SIZE):
                 if cancelled():
                     raise UpdateCancelledError('Download cancelado.')
                 received += len(chunk)
@@ -126,7 +121,7 @@ class UpdatesRepository:
             raise UpdateVerificationError('O arquivo da atualização não existe.')
         digest = hashlib.sha256()
         with open(self._zip, 'rb') as file:
-            for chunk in iter(lambda: file.read(_CHUNK_SIZE), b''):
+            for chunk in iter(lambda: file.read(DOWNLOAD_CHUNK_SIZE), b''):
                 digest.update(chunk)
         if digest.hexdigest() != release.sha256:
             raise UpdateVerificationError('O hash do arquivo da atualização não confere.')

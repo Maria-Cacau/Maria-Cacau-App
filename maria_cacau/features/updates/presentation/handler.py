@@ -15,13 +15,12 @@ from maria_cacau.core.build import BUILD
 from maria_cacau.core.ids import UpdatesId
 from maria_cacau.core.readiness import readiness
 
+from ..constants import QUIT_DELAY_MS
 from ..domain.models import UpdateState, UpdateStatusModel
 from ..domain.signals import signals
 from .footer_view import UpdatesFooterView
 from .progress_dialogs import UpdatesInstallingDialog, UpdatesWaitingDialog
 from .viewmodel import updates
-
-_QUIT_DELAY_MS = 1500  # o instalador espera até 15 s o app fechar; sobra tempo para ler a mensagem
 
 
 class UpdatesHandler:
@@ -82,7 +81,7 @@ class UpdatesHandler:
             on_confirm()
 
     def handle_install_started(self) -> None:
-        QTimer.singleShot(_QUIT_DELAY_MS, QApplication.quit)
+        QTimer.singleShot(QUIT_DELAY_MS, QApplication.quit)
 
     ## Interno
 
