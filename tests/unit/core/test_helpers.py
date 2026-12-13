@@ -25,7 +25,14 @@ class TestFormatInt:
     ])
     def test_thousands_separator(self, value: int, expected: str) -> None:
         """Ponto a cada três dígitos, só quando há mais de três."""
-        assert format_int(value) == expected
+        # Given
+        number = value
+
+        # When
+        label = format_int(number)
+
+        # Then
+        assert label == expected
 
 
 class TestFormatBrl:
@@ -35,7 +42,14 @@ class TestFormatBrl:
     ])
     def test_brazilian_currency(self, value: float, expected: str) -> None:
         """Duas casas, vírgula nos centavos e ponto no milhar."""
-        assert format_brl(value) == expected
+        # Given
+        amount = value
+
+        # When
+        label = format_brl(amount)
+
+        # Then
+        assert label == expected
 
 
 class TestSaveTextFile:
@@ -69,9 +83,12 @@ class TestSaveTextFile:
         # Given
         save_dialog.choose(tmp_path / "nao-existe" / "resumo.txt")
 
-        # Then
+        # When
         with pytest.raises(OSError):
             save_text_file(None, "Salvar", "resumo.txt", "Texto (*.txt)", "conteúdo")
+
+        # Then
+        assert list(tmp_path.iterdir()) == []
 
     def test_dialog_receives_title_default_name_and_filter(
         self, qapp, monkeypatch: pytest.MonkeyPatch,

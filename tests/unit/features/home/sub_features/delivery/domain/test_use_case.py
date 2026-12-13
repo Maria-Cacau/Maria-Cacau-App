@@ -40,8 +40,11 @@ def _run(deliveries: DeliveriesSummary, pendent: list[PendentRowModel], date: st
 class TestDeliveryUseCaseSummary:
     def test_both_queries_use_the_same_date(self) -> None:
         """Entregas e pagamentos pendentes são buscados para a data pedida."""
-        # Given / When
-        use_case, _ = _run(_summary(("Motoboy", 1)), [], date="09/01/27")
+        # Given
+        deliveries = _summary(("Motoboy", 1))
+
+        # When
+        use_case, _ = _run(deliveries, [], date="09/01/27")
 
         # Then
         assert sorted(use_case.repository.dates) == [("deliveries", "09/01/27"), ("payments", "09/01/27")]
@@ -61,8 +64,11 @@ class TestDeliveryUseCaseSummary:
 
     def test_total_comes_from_the_backend_not_from_the_rows(self) -> None:
         """O total de pedidos é o do backend, não a soma das linhas exibidas."""
-        # Given / When
-        _, summary = _run(_summary(("Motoboy", 2), total=9), [])
+        # Given
+        deliveries = _summary(("Motoboy", 2), total=9)
+
+        # When
+        _, summary = _run(deliveries, [])
 
         # Then
         assert summary.stats.total == 9
@@ -103,21 +109,25 @@ class TestDeliveryUseCaseSummary:
 
 class TestDeliveryUseCaseReport:
     def test_report_without_pendencies(self) -> None:
-        """Sem pendências o relatório diz que não há nenhuma."""
-        # Given / When
-        _, summary = _run(_summary(("Motoboy", 3), ("Sedex", 1)), [], date="05/12/26")
+        """Sem pendências o relatório diz que não há nenhuma; o total é o do backend e os tipos seguem a ordem recebida."""
+        # Given
+        deliveries = _summary(("Sedex", 1), ("Motoboy", 3), total=9)
+
+        # When
+        _, summary = _run(deliveries, [], date="05/12/26")
 
         # Then
         assert summary.report == (
-            "Para o dia 05/12/26 temos: 4 pedido(s)\n"
-            "Motoboy = 3\n"
+            "Para o dia 05/12/26 temos: 9 pedido(s)\n"
             "Sedex = 1\n"
+            "Motoboy = 3\n"
             "\n"
             "Sem nenhuma pendência!"
         )
 
     def test_report_with_pendencies(self) -> None:
-        """Uma linha por pendência, com o valor cru depois de "$:"."""
+        """Uma linha por pendência. O valor sai cru ("25.5", sem R$ nem vírgula) depois de "$:": é intencional,
+        definido pelo dono, ao contrário da tabela da tela, que formata em reais."""
         # Given
         pendent = [
             _pendent("10", "Ana", "Motoboy", "11 1", 25.5),
@@ -139,8 +149,11 @@ class TestDeliveryUseCaseReport:
 
     def test_report_without_deliveries(self) -> None:
         """Dia sem entregas: total zero e sem linhas de tipo."""
-        # Given / When
-        _, summary = _run(_summary(), [], date="05/12/26")
+        # Given
+        deliveries = _summary()
+
+        # When
+        _, summary = _run(deliveries, [], date="05/12/26")
 
         # Then
         assert summary.report == "Para o dia 05/12/26 temos: 0 pedido(s)\n\n\nSem nenhuma pendência!"

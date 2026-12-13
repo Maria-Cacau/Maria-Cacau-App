@@ -47,5 +47,8 @@ class TestOrdersSummaryMapper:
         # Given
         response = json_response({"total": 0, "orders": []})
 
+        # When
+        orders = OrdersSummaryMapper.from_response(response)
+
         # Then
-        assert OrdersSummaryMapper.from_response(response) == []
+        assert orders == []

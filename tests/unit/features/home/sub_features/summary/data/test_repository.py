@@ -18,7 +18,7 @@ from maria_cacau.core.network import HTTPRequestError, override
 from maria_cacau.core.services import Services
 from maria_cacau.features.home.sub_features.summary.data.repository import \
     SummaryRepository
-from tests.mocks.reports import (RequestSignals, StubClient, failing,
+from tests.mocks.reports import (MockHTTPClient, RequestSignals, failing,
                                  json_response, raw_response)
 
 
@@ -33,11 +33,11 @@ class TestSummaryRepository:
     def test_success_maps_orders_and_sends_the_period(self, signals: RequestSignals) -> None:
         """A busca vai para /orders com início e fim, e a resposta vira pedidos."""
         # Given
-        client = StubClient(json_response({"orders": [{
+        client = MockHTTPClient(json_response({"orders": [{
             "number": "7", "customer": {"phone": "11 9"},
             "delivery": {"type": "Sedex", "date": "10/12/2026"},
             "products": [{"name": "Bolo", "quantity": 3}],
-        }]}))
+        }]}), events=signals.events)
         override(client)
 
         # When
@@ -48,13 +48,14 @@ class TestSummaryRepository:
         assert [(r.path, r.params) for r in client.requests] == [
             ("/orders", {"start": "10/12/2026", "end": "12/12/2026"})
         ]
-        assert (signals.started, signals.finished) == ([Services.SUMMARY], [Services.SUMMARY])
+        assert signals.events == [
+            ("started", Services.SUMMARY), ("call", "/orders"), ("finished", Services.SUMMARY)]
 
     def test_http_error_becomes_the_backend_error(self, signals: RequestSignals) -> None:
         """O código e as mensagens do corpo do erro chegam à tela, e o fim da requisição é avisado."""
         # Given
         body = b'{"code": "DS22", "user_message": "Nao achou.", "dev_message": "detalhe"}'
-        override(StubClient(raw_response(body, 404)))
+        override(MockHTTPClient(raw_response(body, 404), events=signals.events))
 
         # When
         with pytest.raises(ErrorModel) as raised:
@@ -63,12 +64,13 @@ class TestSummaryRepository:
         # Then
         assert (raised.value.code, raised.value.user_message, raised.value.dev_message) == (
             "DS22", "Nao achou.", "detalhe")
-        assert (signals.started, signals.finished) == ([Services.SUMMARY], [Services.SUMMARY])
+        assert signals.events == [
+            ("started", Services.SUMMARY), ("call", "/orders"), ("finished", Services.SUMMARY)]
 
     def test_error_body_without_json_becomes_the_generic_http_error(self, signals: RequestSignals) -> None:
         """Corpo de erro que não é JSON dá o erro genérico com o status."""
         # Given
-        override(StubClient(raw_response(b"<html>boom</html>", 502)))
+        override(MockHTTPClient(raw_response(b"<html>boom</html>", 502)))
 
         # When
         with pytest.raises(ErrorModel) as raised:
@@ -76,12 +78,12 @@ class TestSummaryRepository:
 
         # Then
         assert raised.value.code == "HTTP502"
-        assert signals.finished == [Services.SUMMARY]
+        assert signals.events[-1] == ("finished", Services.SUMMARY)
 
     def test_error_json_without_fields_gets_the_defaults(self, signals: RequestSignals) -> None:
         """JSON de erro sem código nem mensagens usa os padrões."""
         # Given
-        override(StubClient(raw_response(b"{}", 500)))
+        override(MockHTTPClient(raw_response(b"{}", 500)))
 
         # When
         with pytest.raises(ErrorModel) as raised:
@@ -90,12 +92,12 @@ class TestSummaryRepository:
         # Then
         assert (raised.value.code, raised.value.user_message, raised.value.dev_message) == (
             "NET", "Erro inesperado.", "HTTP 500")
-        assert signals.finished == [Services.SUMMARY]
+        assert signals.events[-1] == ("finished", Services.SUMMARY)
 
     def test_failure_before_the_response_still_finishes_the_request(self, signals: RequestSignals) -> None:
         """Sem conexão o erro segue e a tela não fica esperando."""
         # Given
-        client = StubClient(json_response({}))
+        client = MockHTTPClient(json_response({}), events=signals.events)
         client.execute = failing(HTTPRequestError("sem rede"))
         override(client)
 
@@ -104,4 +106,4 @@ class TestSummaryRepository:
             SummaryRepository().get_by_period("10/12/2026", "12/12/2026")
 
         # Then
-        assert (signals.started, signals.finished) == ([Services.SUMMARY], [Services.SUMMARY])
+        assert signals.events == [("started", Services.SUMMARY), ("finished", Services.SUMMARY)]

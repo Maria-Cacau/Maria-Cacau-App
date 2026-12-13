@@ -17,12 +17,12 @@ from maria_cacau.backend.features.orders.subfeatures.payments import \
     repository as repository_module
 from maria_cacau.backend.features.orders.subfeatures.payments.service import (
     PaymentsMapper, PaymentsService)
-from tests.mocks.reports import SpySheet
+from tests.mocks.reports import MockDataSource
 
 
 def _service(monkeypatch: pytest.MonkeyPatch, amounts: list[str]) -> PaymentsService:
     rows = [{SheetCols.ORDER: str(n), SheetCols.AMOUNT_PENDENT: amount} for n, amount in enumerate(amounts)]
-    monkeypatch.setattr(repository_module, "data_source", SpySheet(rows=rows))
+    monkeypatch.setattr(repository_module, "data_source", MockDataSource(rows=rows))
     return PaymentsService()
 
 
@@ -57,8 +57,14 @@ class TestPaymentsServicePendent:
 
     def test_day_without_orders(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Sem pedidos a lista é vazia."""
+        # Given
+        service = _service(monkeypatch, [])
+
+        # When
+        orders = service.get_pendent("06/12/2026")
+
         # Then
-        assert _service(monkeypatch, []).get_pendent("06/12/2026") == []
+        assert orders == []
 
 
 class TestPaymentsMapper:
@@ -76,5 +82,11 @@ class TestPaymentsMapper:
 
     def test_empty_response(self) -> None:
         """Sem pendentes: total zero e lista vazia."""
+        # Given
+        orders: list = []
+
+        # When
+        response = PaymentsMapper.to_response(orders)
+
         # Then
-        assert PaymentsMapper.to_response([]) == {"total": 0, "orders": []}
+        assert response == {"total": 0, "orders": []}

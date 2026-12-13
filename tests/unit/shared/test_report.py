@@ -16,11 +16,12 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from PyQt6.QtWidgets import QApplication, QFileDialog, QWidget
+from PyQt6.QtWidgets import QApplication, QFileDialog
 
 from maria_cacau.core.error import ErrorModel
 from maria_cacau.shared import report as report_module
 from maria_cacau.shared.report import ReportControllerMixin
+from tests.mocks.reports import SpyReportView
 from tests.support.system import SaveDialog
 
 
@@ -29,24 +30,11 @@ class _Event(Enum):
     SAVE = "save"
 
 
-class _SpyView(QWidget):
-    def __init__(self) -> None:
-        super().__init__()
-        self.cleared = 0
-        self.activated = 0
-
-    def clear_content(self) -> None:
-        self.cleared += 1
-
-    def activate_button_state(self) -> None:
-        self.activated += 1
-
-
 class _Controller(ReportControllerMixin):
     _copy_event = _Event.COPY
     _save_event = _Event.SAVE
 
-    def __init__(self, view: _SpyView, text: str) -> None:
+    def __init__(self, view: SpyReportView, text: str) -> None:
         self.view = view
         self._summary = SimpleNamespace(report=text)
 
@@ -55,7 +43,7 @@ class _Controller(ReportControllerMixin):
 
 
 class _Setup:
-    def __init__(self, controller: _Controller, view: _SpyView, logged: list, popups: list) -> None:
+    def __init__(self, controller: _Controller, view: SpyReportView, logged: list, popups: list) -> None:
         self.controller = controller
         self.view = view
         self.logged = logged
@@ -68,15 +56,18 @@ def setup(qapp, monkeypatch: pytest.MonkeyPatch, clipboard: QApplication) -> _Se
     popups: list = []
     monkeypatch.setattr(report_module.observability, "log", lambda event, **extra: logged.append(event))
     monkeypatch.setattr(report_module.DSDialog, "message", lambda parent, model: popups.append(model))
-    view = _SpyView()
+    view = SpyReportView()
     return _Setup(_Controller(view, "Sem nenhuma pendência!"), view, logged, popups)
 
 
 class TestReportControllerMixinCopy:
     def test_copy_puts_the_report_on_the_clipboard(self, setup: _Setup) -> None:
         """O texto copiado é o do relatório e só o evento de cópia é registrado."""
+        # Given
+        controller = setup.controller
+
         # When
-        setup.controller.on_copy_report()
+        controller.on_copy_report()
 
         # Then
         assert QApplication.clipboard().text() == "Sem nenhuma pendência!"
@@ -162,8 +153,11 @@ class TestReportControllerMixinSave:
 class TestReportControllerMixinClearAndError:
     def test_clear_drops_the_summary_and_clears_the_view(self, setup: _Setup) -> None:
         """Limpar esquece o resumo e limpa a tela."""
+        # Given
+        controller = setup.controller
+
         # When
-        setup.controller.on_clear_report()
+        controller.on_clear_report()
 
         # Then
         assert setup.controller._summary is None

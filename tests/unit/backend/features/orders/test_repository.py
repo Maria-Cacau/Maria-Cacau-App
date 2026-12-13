@@ -15,10 +15,10 @@ import pytest
 from maria_cacau.backend.data_source import PaymentCols, ProductCols, SheetCols
 from maria_cacau.backend.features.orders import repository as repository_module
 from maria_cacau.backend.features.orders.repository import OrdersRepository
-from tests.mocks.reports import SpySheet
+from tests.mocks.reports import MockDataSource
 
 
-def _use(monkeypatch: pytest.MonkeyPatch, sheet: SpySheet) -> OrdersRepository:
+def _use(monkeypatch: pytest.MonkeyPatch, sheet: MockDataSource) -> OrdersRepository:
     monkeypatch.setattr(repository_module, "data_source", sheet)
     return OrdersRepository()
 
@@ -27,7 +27,7 @@ class TestOrdersRepositoryPeriod:
     def test_asks_the_sheet_for_the_period(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Início e fim chegam à planilha na ordem certa."""
         # Given
-        sheet = SpySheet(rows=[{SheetCols.ORDER: "1"}])
+        sheet = MockDataSource(rows=[{SheetCols.ORDER: "1"}])
         repository = _use(monkeypatch, sheet)
 
         # When
@@ -39,8 +39,14 @@ class TestOrdersRepositoryPeriod:
 
     def test_no_rows_gives_an_empty_frame(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Período sem pedidos devolve DataFrame vazio."""
+        # Given
+        repository = _use(monkeypatch, MockDataSource())
+
+        # When
+        frame = repository.get_by_period("01/12/2026", "07/12/2026")
+
         # Then
-        assert _use(monkeypatch, SpySheet()).get_by_period("01/12/2026", "07/12/2026").empty
+        assert frame.empty
 
     def test_brazilian_numbers_are_converted(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Cada coluna de valor vira número: milhar com ponto sai, vírgula vira ponto decimal."""
@@ -55,7 +61,7 @@ class TestOrdersRepositoryPeriod:
         }
 
         # When
-        frame = _use(monkeypatch, SpySheet(rows=[row])).get_by_period("01/12/2026", "07/12/2026")
+        frame = _use(monkeypatch, MockDataSource(rows=[row])).get_by_period("01/12/2026", "07/12/2026")
 
         # Then
         assert frame.iloc[0].to_dict() == {
@@ -74,7 +80,7 @@ class TestOrdersRepositoryPeriod:
         row = {SheetCols.AMOUNT_PENDENT: raw, ProductCols.QTY.slot(1): raw, PaymentCols.AMOUNT.slot(1): raw}
 
         # When
-        frame = _use(monkeypatch, SpySheet(rows=[row])).get_by_period("01/12/2026", "07/12/2026")
+        frame = _use(monkeypatch, MockDataSource(rows=[row])).get_by_period("01/12/2026", "07/12/2026")
 
         # Then
         assert frame.iloc[0].to_dict() == {
@@ -86,7 +92,7 @@ class TestOrdersRepositoryPeriod:
         row = {ProductCols.QTY.slot(8): "1,5", PaymentCols.AMOUNT.slot(7): "2,5"}
 
         # When
-        frame = _use(monkeypatch, SpySheet(rows=[row])).get_by_period("01/12/2026", "07/12/2026")
+        frame = _use(monkeypatch, MockDataSource(rows=[row])).get_by_period("01/12/2026", "07/12/2026")
 
         # Then
         assert frame.iloc[0].to_dict() == row
@@ -96,7 +102,7 @@ class TestOrdersRepositoryNumber:
     def test_asks_the_sheet_for_the_number_and_converts(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Uma linha só, com os valores já convertidos."""
         # Given
-        sheet = SpySheet(by_number={SheetCols.ORDER: "5,0", SheetCols.TOTAL: "7,5"})
+        sheet = MockDataSource(by_number={SheetCols.ORDER: "5,0", SheetCols.TOTAL: "7,5"})
 
         # When
         frame = _use(monkeypatch, sheet).get_by_number("5")
@@ -107,5 +113,11 @@ class TestOrdersRepositoryNumber:
 
     def test_missing_order_gives_an_empty_frame(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Pedido inexistente devolve DataFrame vazio."""
+        # Given
+        repository = _use(monkeypatch, MockDataSource(by_number=None))
+
+        # When
+        frame = repository.get_by_number("5")
+
         # Then
-        assert _use(monkeypatch, SpySheet(by_number=None)).get_by_number("5").empty
+        assert frame.empty

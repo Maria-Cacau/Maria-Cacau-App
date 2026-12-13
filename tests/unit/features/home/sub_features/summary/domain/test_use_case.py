@@ -150,8 +150,11 @@ class TestSummaryUseCaseStats:
 
     def test_no_orders_gives_an_empty_summary(self) -> None:
         """Sem pedidos tudo zera e as listas ficam vazias."""
-        # Given / When
-        _, summary = _summarize([])
+        # Given
+        orders: list[OrderModel] = []
+
+        # When
+        _, summary = _summarize(orders)
 
         # Then
         assert (summary.stats.items, summary.stats.orders, summary.stats.unique_products) == (0, 0, 0)
@@ -159,8 +162,11 @@ class TestSummaryUseCaseStats:
 
     def test_period_goes_to_the_repository_and_back_to_the_summary(self) -> None:
         """O período digitado é o consultado e o exibido."""
-        # Given / When
-        use_case, summary = _summarize([], start="01/12/2026", end="07/12/2026")
+        # Given
+        orders: list[OrderModel] = []
+
+        # When
+        use_case, summary = _summarize(orders, start="01/12/2026", end="07/12/2026")
 
         # Then
         assert use_case._repo.periods == [("01/12/2026", "07/12/2026")]
@@ -230,8 +236,11 @@ class TestSummaryUseCaseReport:
 
     def test_report_without_orders(self) -> None:
         """Sem pedidos o relatório traz só o cabeçalho e as duas linhas de traços."""
-        # Given / When
-        _, summary = _summarize([], start="01/12/2026", end="02/12/2026")
+        # Given
+        orders: list[OrderModel] = []
+
+        # When
+        _, summary = _summarize(orders, start="01/12/2026", end="02/12/2026")
 
         # Then
         assert summary.report == "Entre 01/12/2026 e 02/12/2026 há 0 pedido(s)\n" + DIVIDER + DIVIDER

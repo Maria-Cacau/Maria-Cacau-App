@@ -62,5 +62,8 @@ class TestPaymentsMapper:
         # Given
         response = json_response({"total": 0, "orders": []})
 
+        # When
+        rows = PaymentsMapper.from_response(response)
+
         # Then
-        assert PaymentsMapper.from_response(response) == []
+        assert rows == []

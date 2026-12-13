@@ -15,14 +15,14 @@ from maria_cacau.backend.features.orders.subfeatures.deliveries import \
     repository as repository_module
 from maria_cacau.backend.features.orders.subfeatures.deliveries.repository import \
     DeliveriesRepository
-from tests.mocks.reports import SpySheet
+from tests.mocks.reports import MockDataSource
 
 
 class TestDeliveriesRepository:
     def test_asks_the_sheet_for_the_date_and_keeps_text(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """A data chega à planilha e "1.234,56" continua texto."""
         # Given
-        sheet = SpySheet(rows=[{SheetCols.DELIVERY_TYPE: "Motoboy", SheetCols.TOTAL: "1.234,56"}])
+        sheet = MockDataSource(rows=[{SheetCols.DELIVERY_TYPE: "Motoboy", SheetCols.TOTAL: "1.234,56"}])
         monkeypatch.setattr(repository_module, "data_source", sheet)
 
         # When
@@ -35,7 +35,10 @@ class TestDeliveriesRepository:
     def test_no_orders_gives_an_empty_frame(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Data sem pedidos devolve DataFrame vazio."""
         # Given
-        monkeypatch.setattr(repository_module, "data_source", SpySheet())
+        monkeypatch.setattr(repository_module, "data_source", MockDataSource())
+
+        # When
+        frame = DeliveriesRepository().get_by_date("06/12/2026")
 
         # Then
-        assert DeliveriesRepository().get_by_date("06/12/2026").empty
+        assert frame.empty

@@ -17,12 +17,12 @@ from maria_cacau.backend.features.orders.subfeatures.deliveries.models import (
     DeliveriesSummary, DeliveryTypeCount)
 from maria_cacau.backend.features.orders.subfeatures.deliveries.service import (
     DeliveriesMapper, DeliveriesService)
-from tests.mocks.reports import SpySheet
+from tests.mocks.reports import MockDataSource
 
 
 def _service(monkeypatch: pytest.MonkeyPatch, types: list[str]) -> DeliveriesService:
     rows = [{SheetCols.DELIVERY_TYPE: kind} for kind in types]
-    monkeypatch.setattr(repository_module, "data_source", SpySheet(rows=rows))
+    monkeypatch.setattr(repository_module, "data_source", MockDataSource(rows=rows))
     return DeliveriesService()
 
 
@@ -30,7 +30,7 @@ class TestDeliveriesService:
     def test_counts_orders_per_type(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Seis pedidos em três tipos: contagem de cada um, únicos e total."""
         # Given
-        service = _service(monkeypatch, ["Motoboy", "Fábrica", "Motoboy", "Sedex", "Motoboy", "Fábrica"])
+        service = _service(monkeypatch, ["Sedex", "Fábrica", "Motoboy", "Fábrica", "Motoboy", "Motoboy"])
 
         # When
         summary = service.get_by_date("06/12/2026")
@@ -42,16 +42,22 @@ class TestDeliveriesService:
 
     def test_a_single_type(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Um tipo só: um único e total igual à contagem."""
+        # Given
+        service = _service(monkeypatch, ["Sedex"] * 4)
+
         # When
-        summary = _service(monkeypatch, ["Sedex"] * 4).get_by_date("06/12/2026")
+        summary = service.get_by_date("06/12/2026")
 
         # Then
         assert (summary.unique, summary.total, summary.deliveries) == (1, 4, [DeliveryTypeCount("Sedex", 4)])
 
     def test_day_without_orders(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Sem pedidos tudo é zero."""
+        # Given
+        service = _service(monkeypatch, [])
+
         # When
-        summary = _service(monkeypatch, []).get_by_date("06/12/2026")
+        summary = service.get_by_date("06/12/2026")
 
         # Then
         assert summary == DeliveriesSummary(unique=0, total=0, deliveries=[])
@@ -63,6 +69,9 @@ class TestDeliveriesMapper:
         # Given
         summary = DeliveriesSummary(unique=1, total=2, deliveries=[DeliveryTypeCount("Sedex", 2)])
 
+        # When
+        response = DeliveriesMapper.to_response(summary)
+
         # Then
-        assert DeliveriesMapper.to_response(summary) == {
+        assert response == {
             "unique": 1, "total": 2, "deliveries": [{"type": "Sedex", "count": 2}]}

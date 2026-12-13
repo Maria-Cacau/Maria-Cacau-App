@@ -28,8 +28,11 @@ class TestProductRowModel:
         # Given
         row = ProductRowModel(name="Bolo", quantity=quantity)
 
+        # When
+        labels = (row.quantity_label, row.total_label)
+
         # Then
-        assert (row.quantity_label, row.total_label) == (label, total)
+        assert labels == (label, total)
 
 
 class TestOrderModel:
@@ -39,8 +42,11 @@ class TestOrderModel:
         # Given
         order = OrderModel(number=number, phone="", delivery_type="", delivery_date="")
 
+        # When
+        result = order.number_label
+
         # Then
-        assert order.number_label == label
+        assert result == label
 
 
 class TestDayModel:
@@ -53,9 +59,11 @@ class TestDayModel:
             products=[ProductRowModel("Bolo", 1000), ProductRowModel("Ovo", 200)],
         )
 
+        # When
+        labels = (day.orders_label, day.summary_label)
+
         # Then
-        assert day.orders_label == "3 pedido(s)"
-        assert day.summary_label == "3 pedido(s) · 1.200 itens"
+        assert labels == ("3 pedido(s)", "3 pedido(s) · 1.200 itens")
 
     def test_labels_of_another_day(self) -> None:
         """Outro dia, outros números: o rótulo não é fixo."""
@@ -63,19 +71,24 @@ class TestDayModel:
         orders = [OrderModel(number="1", phone="", delivery_type="", delivery_date="")]
         day = DayModel(date="11/12/2026", orders=orders, products=[ProductRowModel("Bolo", 5)])
 
+        # When
+        label = day.summary_label
+
         # Then
-        assert day.summary_label == "1 pedido(s) · 5 itens"
+        assert label == "1 pedido(s) · 5 itens"
 
 
 class TestSummaryStatsModel:
     def test_labels(self) -> None:
         """Cada total com separador de milhar; o rodapé acrescenta "un/kits"."""
         # Given
-        stats = SummaryStatsModel(orders=1500, items=12345, unique_products=8)
+        stats = SummaryStatsModel(orders=1500, items=12345, unique_products=1200)
+
+        # When
+        labels = (stats.orders_label, stats.items_label, stats.unique_products_label, stats.total_items_label)
 
         # Then
-        assert (stats.orders_label, stats.items_label, stats.unique_products_label) == ("1.500", "12.345", "8")
-        assert stats.total_items_label == "12.345 un/kits"
+        assert labels == ("1.500", "12.345", "1.200", "12.345 un/kits")
 
 
 class TestProductsSummaryModel:
@@ -90,5 +103,8 @@ class TestProductsSummaryModel:
             ],
         )
 
+        # When
+        names = [p.name for p in summary.chart_products]
+
         # Then
-        assert [p.name for p in summary.chart_products] == ["Bolo", "Alfajor", "Ovo", "Trufa"]
+        assert names == ["Bolo", "Alfajor", "Ovo", "Trufa"]
