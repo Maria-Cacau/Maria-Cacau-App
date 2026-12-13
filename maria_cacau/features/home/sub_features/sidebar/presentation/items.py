@@ -5,6 +5,7 @@ from maria_cacau.features.home.sub_features.delivery.presentation import \
     DeliveryController
 from maria_cacau.features.home.sub_features.meta_conversion import \
     MetaConversionController
+from maria_cacau.features.home.sub_features.settings import SettingsController
 from maria_cacau.features.home.sub_features.summary import SummaryController
 
 from ..domain.models import SidebarItem, SidebarItemModel
@@ -33,5 +34,12 @@ def make_sidebar_items() -> list[SidebarItemModel]:
             title       = strings.SIDEBAR_NAV_META,
             icon        = DSIcon.META,
             make_screen = MetaConversionController,
+        ),
+        SidebarItemModel(
+            item        = SidebarItem.SETTINGS,
+            group       = strings.SIDEBAR_GROUP_SYSTEM,
+            title       = strings.SIDEBAR_NAV_SETTINGS,
+            icon        = DSIcon.SETTINGS,
+            make_screen = SettingsController,
         ),
     ]

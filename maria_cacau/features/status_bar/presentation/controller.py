@@ -23,6 +23,7 @@ class StatusBarController:
         bus.sheet_connected.connect(self._on_sheet_updated)
         bus.sheet_selected.connect(self._on_sheet_updated)
         bus.sheet_removed.connect(self._on_sheet_removed)
+        bus.sheet_renamed.connect(self._on_sheet_renamed)
         bus.request_started.connect(self._on_request_started)
         bus.request_finished.connect(self._on_request_finished)
 
@@ -45,6 +46,10 @@ class StatusBarController:
     def _on_sheet_removed(self, _ = None) -> None:
         if session.active_sheet_id is None:
             self._set_base(StatusBarState.NO_SHEET, strings.SB_SEM_PLANILHA)
+
+    def _on_sheet_renamed(self, sheet) -> None:
+        if sheet.sheet_id == session.active_sheet_id:
+            self._on_sheet_updated(sheet)
 
     def _on_sheet_updated(self, sheet) -> None:
         text = strings.SB_PLANILHA.format(nome=sheet.name, id=sheet.sheet_id)

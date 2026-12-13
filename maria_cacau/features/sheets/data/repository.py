@@ -20,6 +20,9 @@ def _extract_sheet_id(url: str) -> str:
 
 
 class SheetsRepository:
+    def is_valid_link(self, link: str) -> bool:
+        return _SHEET_ID_RE.search(link) is not None
+
     def connect(self, link: str, name: str) -> SheetModel:
         sheet_id = _extract_sheet_id(link)
         sheets   = self._load_raw()
