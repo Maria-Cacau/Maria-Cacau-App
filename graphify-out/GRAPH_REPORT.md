@@ -1,7 +1,7 @@
 # Graph Report - Maria-Cacau-App  (2026-12-13)
 
 ## Corpus Check
-- 269 files · ~36,165 words
+- 269 files · ~36,176 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: (none) 7, .icns 1, .ico 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `651c8912`
+- Built from commit: `d4c8f457`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -644,15 +644,15 @@ Nodes (4): Arquitetura, Fluxo de erro, Fluxo principal, Summary
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `call()` connect `call` to `API`, `Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/delivery/data/repository.py`, `Maria-Cacau-Contagem/maria_cacau/core/network/api.py`, `SheetsRepository`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `SettingsScreen` (e.g. with `TestCertificate` and `empty_app()`) actually correct?**
   _`SettingsScreen` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `maria-cacau` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Maria-Cacau-Contagem/maria_cacau/backend/data_source/errors/_errors.py` be split into smaller, more focused modules?**
   _Cohesion score 0.10099573257467995 - nodes in this community are weakly interconnected._
-- **Why does `SettingsScreen` connect `SettingsScreen` to `products.py`, `SettingsController`, `source/controller.py`, `settings.py`, `test_certificate.py`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+- **Why does `DataSourceProtocol` connect `DataSourceProtocol` to `Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/deliveries/service.py`, `Maria-Cacau-Contagem/maria_cacau/backend/features/auth/route.py`?**
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._
 - **Are the 12 inferred relationships involving `ProductsScreen` (e.g. with `TestDeliveriesQuery` and `TestProductsQuery`) actually correct?**
   _`ProductsScreen` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **Should `AuthController` be split into smaller, more focused modules?**
