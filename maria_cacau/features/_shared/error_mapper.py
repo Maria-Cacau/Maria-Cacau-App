@@ -7,10 +7,12 @@ from maria_cacau.core.network import HTTPResponseError
 class ErrorMapper:
     @staticmethod
     def from_response(e: HTTPResponseError) -> ErrorModel:
-        """Lê o JSON do backend; cai em http_error genérico se o corpo não for JSON válido."""
+        """Lê o JSON do backend; cai em http_error genérico se o corpo não for um objeto JSON."""
         try:
             data = e.response.json()
         except ValueError:
+            return http_error(e.status_code)
+        if not isinstance(data, dict):
             return http_error(e.status_code)
         return ErrorModel(
             code=data.get("code", "NET"),

@@ -2,7 +2,7 @@
 
 Cenários:
 - `POST /auth` entrega ao serviço as credenciais e o id da planilha do corpo e responde 201 sem corpo;
-- corpo sem planilha entrega `None` no lugar; objeto vazio entrega `None` nos dois; corpo ausente (xfail: hoje responde 500);
+- corpo sem planilha entrega `None` no lugar; objeto vazio entrega `None` nos dois; corpo ausente também.
 - `DELETE /auth` chama a desconexão e responde 204;
 - falha do serviço responde o status do erro;
 - a rota funciona com a fonte de dados ainda não configurada (é ela que configura).
@@ -67,10 +67,6 @@ class TestAuthRoute:
         # Then
         assert spy.calls == [("connect", (None, None))]
 
-    @pytest.mark.xfail(
-        strict=True, raises=AssertionError,
-        reason="`request.json or {}` pretende tolerar a ausência de corpo, mas o Flask levanta 415 antes e o servidor responde 500 `SERVER_ERROR`.",
-    )
     def test_connect_without_body_passes_none_for_both(self, monkeypatch) -> None:
         """Sem corpo nenhum, o serviço decide: recebe vazio nos dois campos."""
         # Given

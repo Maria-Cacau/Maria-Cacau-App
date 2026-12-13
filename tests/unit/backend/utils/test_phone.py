@@ -53,7 +53,6 @@ class TestNormalizePhone:
         # Then
         assert phone == "55"
 
-    @pytest.mark.xfail(strict=True, raises=AssertionError, reason="DDD 55 (Santa Maria, RS) é lido como código do país")
     def test_area_code_55_still_gets_the_country_code(self) -> None:
         """Cliente do DDD 55 sem o código do país precisa ganhar o 55 na frente."""
         # Given / When

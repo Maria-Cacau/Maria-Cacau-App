@@ -81,10 +81,6 @@ class TestErrorMapperFromResponse:
         assert model.code == f"HTTP{status}"
         assert model.user_message == "Erro ao buscar os dados. Tente novamente."
 
-    @pytest.mark.xfail(
-        strict=True, raises=AttributeError,
-        reason="`from_response` chama `.get` no JSON sem checar que é um objeto: lista, texto, número e null estouram `AttributeError`.",
-    )
     @pytest.mark.parametrize("body", [b"[]", b'"erro"', b"null", b"42"])
     def test_json_that_is_not_an_object_becomes_generic_http_error(self, body: bytes) -> None:
         """JSON válido que não é um objeto também é corpo não estruturado."""

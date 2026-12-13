@@ -2,7 +2,7 @@
 que o app usa: `handle_api` e `_guard.authentication` e as validações.
 
 Cenários de `handle_api` (leitura e escrita): 429 vira cota; outro status do Google vira resposta
-inesperada e descarta o estado reaproveitado (e funciona em objeto sem esse gancho); sessão expirada, sem
+inesperada e descarta o estado reaproveitado (e funciona em objeto sem esse gancho); planilha inexistente e sem permissão ao abrir; sessão expirada, sem
 internet (inclusive falha ao renovar o token) e tempo esgotado têm erro próprio; exceção desconhecida passa
 intacta; o retorno da função decorada é preservado.
 
@@ -10,7 +10,7 @@ Cenários de `_guard`: credencial corrompida, sem campos, sem internet na autent
 validação de credenciais, id de planilha, data, período e campos graváveis (fronteiras incluídas).
 
 Fora deste arquivo: o caminho real de abertura da planilha pelo gspread (`test_sheet_failures.py`), o status
-HTTP de cada erro (`test_mapper.py`). `handle_sheet_setup`, `credentials_file` e `local_storage` não têm
+HTTP de cada erro (`test_mapper.py`). `credentials_file` e `local_storage` não têm
 chamador no app e não são testados.
 """
 
@@ -109,20 +109,8 @@ class TestHandleApi:
             (google.auth.exceptions.RefreshError("expirou"), ds.TokenExpiredError),
             (requests.exceptions.ConnectionError(), ds.NetworkUnavailableError),
             (requests.exceptions.ReadTimeout(), ds.NetworkTimeoutError),
-            pytest.param(
-                requests.exceptions.ConnectTimeout(), ds.NetworkTimeoutError,
-                marks=pytest.mark.xfail(
-                    strict=True, raises=ds.NetworkUnavailableError,
-                    reason="`ConnectTimeout` herda de `ConnectionError`, capturado antes de `Timeout`: vira DS06 em vez de DS07.",
-                ),
-            ),
-            pytest.param(
-                google.auth.exceptions.TransportError(), ds.NetworkUnavailableError,
-                marks=pytest.mark.xfail(
-                    strict=True, raises=google.auth.exceptions.TransportError,
-                    reason="Sem internet ao buscar ou renovar o token levanta `TransportError`, que `handle_api` não captura.",
-                ),
-            ),
+            (requests.exceptions.ConnectTimeout(), ds.NetworkTimeoutError),
+            (google.auth.exceptions.TransportError(), ds.NetworkUnavailableError),
         ],
     )
     def test_session_and_network_failures_have_own_error(self, raised: Exception, expected: type) -> None:

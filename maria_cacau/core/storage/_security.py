@@ -62,13 +62,9 @@ class SecurityStorage(StorageHandler[str]):
         return None
 
     def delete(self, key: str) -> bool:
-        location = self._index.get(key)
-        if location is not None:
-            deleted = self._backend(location).delete(key)
-            self._index.delete(key)
-            return deleted
-
-        return any(backend.delete(key) for _, backend in self._probe_order())
+        results = [backend.delete(key) for _, backend in self._probe_order()]
+        self._index.delete(key)
+        return any(results)
 
     def clean_all(self) -> None:
         for key, location in self._index.items():
