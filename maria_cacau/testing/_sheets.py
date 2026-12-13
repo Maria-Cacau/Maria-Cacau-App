@@ -7,7 +7,7 @@ from copy import deepcopy
 from gspread.exceptions import WorksheetNotFound
 from gspread.utils import a1_to_rowcol
 
-from ._faults import raise_pending
+from ._faults import raise_pending, raise_pending_connect
 from .data import HEADER, ROWS, TAB
 
 _ROW_RANGE = re.compile(r"^(\d+):(\d+)$")
@@ -87,4 +87,5 @@ class _FakeClient:
 
 
 def create_sheets_client() -> _FakeClient:
+    raise_pending_connect()
     return _FakeClient()
