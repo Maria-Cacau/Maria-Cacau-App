@@ -11,10 +11,9 @@ from maria_cacau.core.observability import observability
 from ..constants import PROGRESS_INTERVAL
 from ..domain.errors import UpdateCancelledError, UpdateVerificationError
 from ..domain.events import FeatureEvents
-from ..domain.install_use_case import InstallUpdateUseCase
 from ..domain.models import UpdateState, UpdateStatusModel
 from ..domain.signals import signals
-from ..domain.use_case import UpdatesUseCase
+from ..domain.use_cases import InstallUpdateUseCase, UpdatesUseCase
 
 _BUSY: Final = {UpdateState.CHECKING, UpdateState.DOWNLOADING, UpdateState.INSTALLING}
 _DOWNLOADABLE: Final = {UpdateState.AVAILABLE, UpdateState.DOWNLOAD_FAILED, UpdateState.VERIFY_FAILED}
