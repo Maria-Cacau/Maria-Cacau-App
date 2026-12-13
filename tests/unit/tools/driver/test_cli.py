@@ -161,7 +161,7 @@ class TestCli:
     def test_open_and_close_describe_what_they_did(self, monkeypatch: pytest.MonkeyPatch, capsys):
         # Given
         monkeypatch.setattr(
-            lifecycle, "open_session", lambda name, real=False: lifecycle.State(name, True, 42, {"window": [1240, 800]})
+            lifecycle, "open_session", lambda name, real=False, app=None: lifecycle.State(name, True, 42, {"window": [1240, 800]})
         )
         monkeypatch.setattr(lifecycle, "close_session", lambda name: False)
 

@@ -18,6 +18,9 @@ class Command(StrEnum):
     REQUEST = "request"
     RESPOND = "respond"
     CALL = "call"
+    RECORD = "record"
+    ANSWER_FILE = "answer_file"
+    CLIPBOARD = "clipboard"
     QUIT = "quit"
 
 

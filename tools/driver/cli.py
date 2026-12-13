@@ -7,7 +7,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from . import data_mode, lifecycle, output_guard, session
+from . import (compare, data_mode, evidence_cli, lifecycle, output_guard,
+               session)
 from .client import call
 from .element import Element
 from .protocol import Command, DriverError
@@ -32,6 +33,7 @@ def _parser() -> argparse.ArgumentParser:
     add(
         "open", "sobe o app isolado e volta quando ele iniciou; sem --real, com dados fictícios",
         ("--real", {"action": "store_true", "help": "usa os dados reais da máquina, só para leitura (vale pela sessão toda)"}),
+        ("--source", {"metavar": "PASTA", "help": "roda o app de outro worktree do repositório, com o driver deste (só dados fictícios)"}),
     )
     add("tree", "o que está visível agora", ("id", {"nargs": "?", "help": "só este elemento e o que está dentro dele"}))
     no_wait = ("--no-wait", {"action": "store_true", "help": "volta sem esperar o app assentar (para ver o carregamento)"})
@@ -70,6 +72,20 @@ def _parser() -> argparse.ArgumentParser:
         ("--body", {"help": "corpo do pedido, em JSON"}),
         timeout=True,
     )
+    add(
+        "record", "grava a janela em GIF: start, stop e caption",
+        ("action", {"choices": ["start", "stop", "caption"]}),
+        ("value", {"nargs": "?", "help": "start: o arquivo .gif; caption: o texto"}),
+        ("--caption", {"help": "legenda fixa embaixo do GIF (start)"}),
+    )
+    add("answer-file", "responde a próxima janela de abrir ou salvar arquivo",
+        ("path", {"nargs": "?", "help": "caminho completo do arquivo"}),
+        ("--cancel", {"action": "store_true", "help": "cancela a próxima janela"}))
+    add("clipboard", "o texto que o app copiou")
+    compare_parser = commands.add_parser("compare", help="compara dois prints: iguais, ou a diferença máxima e a área")
+    compare_parser.add_argument("first")
+    compare_parser.add_argument("second")
+    compare_parser.add_argument("--json", action="store_true", help="saída em JSON")
     add("status", "estado da sessão")
     add("close", "encerra o app e limpa a sessão", as_json=False)
     return parser
@@ -225,6 +241,8 @@ def _action_text(data: dict[str, Any], no_wait: bool = False) -> str:
         parts.append(_requests_note(data["requests"]))
     if not no_wait and not data.get("settled", True):
         parts.append(f"ainda carregando ({data['pending']} pedido(s) em andamento); use wait")
+    if data.get("files"):
+        parts.append(evidence_cli.files_note(data["files"]))
     if data.get("dialog"):
         parts.append(f"diálogo aberto: {data['dialog']!r}")
     return " · ".join(parts)
@@ -270,10 +288,15 @@ def _marked(text: str, data: Any, real: bool) -> tuple[str, Any]:
 
 def run(arguments: argparse.Namespace) -> tuple[str, Any]:
     """Executa o comando e devolve o texto para o terminal e os dados para `--json`."""
-    name, command = arguments.session, arguments.command
+    command = arguments.command
+    if command == "compare":
+        result = compare.compare(arguments.first, arguments.second)
+        return evidence_cli.compare_text(result), result
+    name = arguments.session
     if command == "open":
-        state = lifecycle.open_session(name, real=arguments.real)
-        return _marked(f"sessão {name} aberta · pid {state.pid} · janela {'x'.join(map(str, state.data['window']))}", state.data, arguments.real)
+        state = lifecycle.open_session(name, real=arguments.real, app=arguments.source)
+        origin = f" · app de {arguments.source}" if arguments.source else ""
+        return _marked(f"sessão {name} aberta · pid {state.pid} · janela {'x'.join(map(str, state.data['window']))}{origin}", state.data, arguments.real)
     if command == "close":
         closed = lifecycle.close_session(name)
         return (f"sessão {name} fechada" if closed else f"sessão {name} não existia"), {"closed": closed}
@@ -296,6 +319,13 @@ def run(arguments: argparse.Namespace) -> tuple[str, Any]:
             _guard_path(name, Path(arguments.file))
             data = call(directory, Command.SHOT, timeout, path=str(Path(arguments.file).resolve()), id=arguments.id)
             return f"ok · {data['path']} · {data['size'][0]}x{data['size'][1]}", data
+        case "record":
+            return evidence_cli.record(directory, arguments, lambda path: _guard_path(name, path))
+        case "answer-file":
+            return evidence_cli.answer_file(directory, arguments)
+        case "clipboard":
+            data = call(directory, Command.CLIPBOARD, timeout)
+            return data["text"] or "(vazia)", data
         case "requests":
             data = call(directory, Command.REQUESTS, timeout, last=arguments.last, clear=arguments.clear)
             return _requests_text(data), data
