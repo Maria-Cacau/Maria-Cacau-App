@@ -17,8 +17,8 @@ import pytest
 from maria_cacau.core import session
 from maria_cacau.core.network import HTTPMethod, HTTPRequestError
 from maria_cacau.features.auth.domain.init_use_case import AppInitUseCase
-from tests.mocks.settings import (BackendSpy, install_backend, seed_certificate,
-                                  seed_sheets)
+from tests.mocks.settings import (BackendSpy, install_backend,
+                                  seed_certificate, seed_sheets)
 
 
 @pytest.fixture

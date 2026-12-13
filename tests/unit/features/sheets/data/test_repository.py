@@ -1,10 +1,14 @@
 """`SheetsRepository`: planilhas salvas e qual está em uso.
 
 Cenários:
-- link: o id sai de `/spreadsheets/d/<id>` (com `_` e `-`, parando na `/`); link sem isso é inválido;
+- link: o id sai de `/spreadsheets/d/<id>` (com `_` e `-`, parando em `/`, `?` ou `#`, ou no fim do
+  link); link sem isso é inválido;
 - conectar: nova entra no fim, repetida só troca o nome e mantém a posição, link inválido levanta
   ValueError; sem sessão autenticada não chama o backend nem passa a ser a em uso; autenticado
   seleciona no backend e guarda como em uso;
+- falha do backend ao conectar, selecionar ou remover: o erro sobe e a planilha em uso guardada continua;
+  ao conectar a planilha nova já ficou na lista, e ao remover a retirada da lista já foi feita
+  (aceito: a lista é gravada antes da chamada);
 - selecionar: backend e guarda como em uso; nome vem da lista, ou o próprio id se não estiver nela;
 - buscar por link: encontrada, desconhecida e link inválido (nulo);
 - remover: sai da lista; a em uso avisa o backend e guarda vazio, outra não toca em nada;
@@ -19,7 +23,7 @@ import pytest
 
 from maria_cacau.core import session
 from maria_cacau.core.environment import DATA_DIR
-from maria_cacau.core.network import HTTPMethod
+from maria_cacau.core.network import HTTPMethod, HTTPRequestError
 from maria_cacau.core.storage import CacheStorage, StorageKey
 from maria_cacau.features.sheets.data.repository import SheetsRepository
 from maria_cacau.features.sheets.domain.models import SheetModel
@@ -43,6 +47,9 @@ class TestSheetsRepositoryLink:
         "https://docs.google.com/spreadsheets/d/abc123/edit#gid=0",
         "https://docs.google.com/spreadsheets/d/AbC_-9/",
         "docs.google.com/spreadsheets/d/x",
+        "https://docs.google.com/spreadsheets/d/abc123?usp=sharing",
+        "https://docs.google.com/spreadsheets/d/abc123#gid=0",
+        "https://docs.google.com/spreadsheets/d/abc123",
     ])
     def test_valid_link(self, link: str) -> None:
         """Basta ter `/spreadsheets/d/` seguido de um id."""
@@ -59,14 +66,22 @@ class TestSheetsRepositoryLink:
         # When / Then
         assert SheetsRepository().is_valid_link(link) is False
 
-    @pytest.mark.parametrize("sheet_id", ["abc123", "A_b-C9", "x"])
-    def test_id_is_extracted_up_to_the_next_slash(self, sheet_id: str) -> None:
-        """O id para na barra seguinte e aceita `_` e `-`."""
+    @pytest.mark.parametrize(("link", "sheet_id"), [
+        ("https://docs.google.com/spreadsheets/d/abc123/edit", "abc123"),
+        ("https://docs.google.com/spreadsheets/d/A_b-C9/edit#gid=0", "A_b-C9"),
+        ("https://docs.google.com/spreadsheets/d/1AbC23xYz/edit?usp=sharing", "1AbC23xYz"),
+        ("https://docs.google.com/spreadsheets/d/id-9_Z?usp=sharing", "id-9_Z"),
+        ("https://docs.google.com/spreadsheets/d/id-9_Z#gid=0", "id-9_Z"),
+        ("https://docs.google.com/spreadsheets/d/id-9_Z", "id-9_Z"),
+    ])
+    def test_id_is_extracted_up_to_the_end_of_the_id(self, link: str, sheet_id: str) -> None:
+        """O id para na barra, no `?`, no `#` ou no fim do link, e aceita `_` e `-`."""
         # When
-        found = SheetsRepository().connect(SHEET_URL.format(sheet_id), "Nome")
+        found = SheetsRepository().connect(link, "Nome")
 
         # Then
         assert found.sheet_id == sheet_id
+        assert SheetsRepository().find_by_link(link) == SheetModel("Nome", sheet_id)
 
 
 class TestSheetsRepositoryConnect:
@@ -122,6 +137,45 @@ class TestSheetsRepositoryConnect:
         # Then
         assert _saved() is None
         assert backend.requests == []
+
+
+class TestSheetsRepositoryBackendFailure:
+    @pytest.fixture(autouse=True)
+    def filled_state(self, backend: BackendSpy) -> None:
+        session.is_authenticated = True
+        session.active_sheet_id = "s1"
+        session.active_sheet_name = "Primeira"
+        seed_sheets([("Primeira", "s1"), ("Segunda", "s2")], active="s1")
+        backend.fail(HTTPRequestError("sem rede"))
+
+    def test_connect_error_escapes_and_the_one_in_use_stays(self) -> None:
+        """A nova planilha já ficou na lista (aceito), mas a em uso guardada não muda."""
+        # When
+        with pytest.raises(HTTPRequestError):
+            SheetsRepository().connect(SHEET_URL.format("s3"), "Terceira")
+
+        # Then
+        assert _cache.retrieve(StorageKey.ACTIVE_SHEET) == "s1"
+        assert [s["sheet_id"] for s in _saved()] == ["s1", "s2", "s3"]
+
+    def test_select_error_escapes_and_the_one_in_use_stays(self) -> None:
+        """Seleção que falha deixa a planilha em uso guardada e a lista como estavam."""
+        # When
+        with pytest.raises(HTTPRequestError):
+            SheetsRepository().select("s2")
+
+        # Then
+        assert _cache.retrieve(StorageKey.ACTIVE_SHEET) == "s1"
+        assert _saved() == [{"nome": "Primeira", "sheet_id": "s1"}, {"nome": "Segunda", "sheet_id": "s2"}]
+
+    def test_remove_error_escapes_and_the_one_in_use_stays(self) -> None:
+        """Remoção que falha no backend não zera a planilha em uso guardada."""
+        # When
+        with pytest.raises(HTTPRequestError):
+            SheetsRepository().remove("s1")
+
+        # Then
+        assert _cache.retrieve(StorageKey.ACTIVE_SHEET) == "s1"
 
 
 class TestSheetsRepositorySelect:

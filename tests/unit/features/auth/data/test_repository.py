@@ -3,13 +3,18 @@
 Cenários de `configure`:
 - arquivo válido: o backend recebe a credencial sem o bloco do app, e a credencial guardada e o
   nome do arquivo são os mesmos do arquivo;
-- arquivo que não é JSON, não é UTF-8 ou não é um objeto: AUTH003, sem chamar o backend nem salvar;
+- arquivo que não é JSON, JSON em outra codificação (latin-1 com acento) ou JSON que não é um objeto:
+  AUTH003, sem chamar o backend nem salvar; JSON UTF-8 com acento é salvo intacto;
 - backend recusa com DS04 ou DS05: AUTH003 com a mensagem do backend, nada salvo;
 - outra falha do backend mantém o próprio erro (código do backend, ou HTTP<status> sem JSON), nada salvo;
 - Meta no arquivo: token, dataset e código de teste salvos (código vazio ou ausente vira nulo);
 - bloco da Meta inválido (não é objeto, token ou dataset ausente, vazio ou só espaços): AUTH002 sem
   chamar o backend nem salvar nada, nem do certificado;
-- arquivo sem bloco do app, ou com bloco sem Meta: nada da Meta é salvo.
+- bloco do app que não é objeto: AUTH002 (hoje quebra ou passa, ver os xfail);
+- dataset numérico no arquivo é aceito e guardado como veio;
+- arquivo sem bloco do app, ou com bloco sem Meta: nada da Meta é salvo;
+- falha com certificado, nome do arquivo e Meta já guardados (arquivo ruim, recusa DS04 e DS05, outro
+  erro do backend, Meta inválida): tudo continua como estava.
 
 Cenários de `pre_login`, `read_credentials`, `read_credentials_file_name` e `clear`:
 - pré-login sem credencial: AUTH001 e nenhuma chamada; com credencial: reenvia com a planilha dada;
@@ -25,17 +30,19 @@ from pathlib import Path
 
 import pytest
 
+from maria_cacau.core import session
 from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.error import ErrorModel
 from maria_cacau.core.network import HTTPMethod
-from maria_cacau.core.storage import (CacheStorage, SecurityStorage,
-                                      StorageKey)
+from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
 from maria_cacau.features.auth.data.repository import AuthRepository
 from maria_cacau.features.auth.domain.errors import (
     InvalidCertificateFileError, InvalidMetaCredentialsError,
     NoCachedCredentialsError)
 from tests.mocks.settings import (ACCOUNT, BackendSpy, install_backend,
                                   service_account, write_bytes, write_json)
+
+_USER_MESSAGE_INVALID = "Dados inválidos. Confirme se o arquivo está correto e tente novamente."
 
 
 @pytest.fixture
@@ -106,13 +113,15 @@ class TestAuthRepositoryConfigure:
 
         # Then
         assert error.value.code == "AUTH003"
+        assert error.value.user_message == _USER_MESSAGE_INVALID
         assert backend.requests == []
         assert _nothing_saved()
 
-    def test_file_that_is_not_utf8_is_refused(self, tmp_path: Path, backend: BackendSpy) -> None:
-        """Bytes que não são UTF-8 também viram AUTH003."""
+    def test_json_in_latin1_is_refused(self, tmp_path: Path, backend: BackendSpy) -> None:
+        """JSON válido salvo em latin-1 com acento não é UTF-8: AUTH003, sem backend e sem salvar."""
         # Given
-        path = write_bytes(tmp_path, "c.json", b"\xff\xfe\x00{\x80}")
+        content = '{"type": "service_account", "project_id": "café"}'.encode("latin-1")
+        path = write_bytes(tmp_path, "c.json", content)
 
         # When
         with pytest.raises(InvalidCertificateFileError) as error:
@@ -122,6 +131,20 @@ class TestAuthRepositoryConfigure:
         assert error.value.code == "AUTH003"
         assert backend.requests == []
         assert _nothing_saved()
+
+    def test_utf8_json_with_accent_is_saved_intact(self, tmp_path: Path, backend: BackendSpy) -> None:
+        """O mesmo conteúdo em UTF-8 é aceito e o acento chega ao backend e ao storage."""
+        # Given
+        original = service_account(project_id="projeto-café")
+        path = tmp_path / "c.json"
+        path.write_bytes(json.dumps(original, ensure_ascii=False).encode("utf-8"))
+
+        # When
+        AuthRepository().configure(str(path))
+
+        # Then
+        assert backend.requests[0].body == {"credentials": original, "sheet_id": None}
+        assert AuthRepository().read_credentials() == original
 
     @pytest.mark.parametrize("content", [[], [{"a": 1}], "texto", 12, None, True])
     def test_json_that_is_not_an_object_is_refused(
@@ -156,6 +179,7 @@ class TestAuthRepositoryConfigure:
 
         # Then
         assert error.value.code == "AUTH003"
+        assert error.value.user_message == _USER_MESSAGE_INVALID
         assert error.value.dev_message == f"recusado {code}"
         assert _nothing_saved()
 
@@ -241,6 +265,60 @@ class TestAuthRepositoryConfigureMeta:
         assert _saved_meta() == (None, None)
         assert _saved_credentials() is not None
 
+    @pytest.mark.parametrize("dataset_id", [123456789012345, 987654321098765])
+    def test_numeric_dataset_id_is_accepted_and_saved_as_it_came(
+        self, tmp_path: Path, backend: BackendSpy, dataset_id: int,
+    ) -> None:
+        """Dataset escrito como número no arquivo vale e é guardado igual."""
+        # Given
+        block = {"meta": {"access_token": "tok-3", "dataset_id": dataset_id}}
+        path = write_json(tmp_path, "c.json", {**service_account(), "maria_cacau": block})
+
+        # When
+        AuthRepository().configure(path)
+
+        # Then
+        assert _saved_meta() == ("tok-3", {"dataset_id": dataset_id, "test_event_code": None})
+
+    @pytest.mark.xfail(
+        strict=True, raises=TypeError,
+        reason="repository.py _parse_meta: `\"meta\" not in block` levanta TypeError quando o bloco não é objeto",
+    )
+    @pytest.mark.parametrize("block", [5, 1.5, True, ["meta"], "meta"])
+    def test_app_block_that_is_not_an_object_is_invalid_meta_crashing(
+        self, tmp_path: Path, backend: BackendSpy, block: object,
+    ) -> None:
+        """Bloco do app que não é objeto deveria ser AUTH002, não uma exceção solta."""
+        # Given
+        path = write_json(tmp_path, "c.json", {**service_account(), "maria_cacau": block})
+
+        # When
+        with pytest.raises(InvalidMetaCredentialsError):
+            AuthRepository().configure(path)
+
+        # Then
+        assert backend.requests == []
+        assert _nothing_saved()
+
+    @pytest.mark.xfail(
+        strict=True, raises=pytest.fail.Exception,
+        reason="repository.py _parse_meta: bloco do app que é texto ou lista sem `meta` passa como se não houvesse Meta",
+    )
+    @pytest.mark.parametrize("block", ["texto", [], ""])
+    def test_app_block_that_is_not_an_object_is_invalid_meta_passing(
+        self, tmp_path: Path, backend: BackendSpy, block: object,
+    ) -> None:
+        """Bloco do app que não é objeto deveria ser AUTH002, não ser ignorado."""
+        # Given
+        path = write_json(tmp_path, "c.json", {**service_account(), "maria_cacau": block})
+
+        # When
+        with pytest.raises(InvalidMetaCredentialsError):
+            AuthRepository().configure(path)
+
+        # Then
+        assert _nothing_saved()
+
     def test_file_without_app_block_saves_no_meta(self, tmp_path: Path, backend: BackendSpy) -> None:
         """Arquivo comum só configura o certificado."""
         # Given
@@ -277,8 +355,45 @@ class TestAuthRepositoryConfigureMeta:
 
         # Then
         assert error.value.code == "AUTH002"
+        assert error.value.user_message == _USER_MESSAGE_INVALID
         assert backend.requests == []
         assert _nothing_saved()
+
+
+class TestAuthRepositoryConfigureOverExistingCertificate:
+    @pytest.mark.parametrize(("content", "status", "body"), [
+        (b"isto nao e json", None, None),
+        (b"[1, 2]", None, None),
+        (json.dumps(service_account(client_email="novo@x.example")).encode(), 400,
+         {"code": "DS04", "user_message": "u", "dev_message": "d"}),
+        (json.dumps(service_account(client_email="novo@x.example")).encode(), 400,
+         {"code": "DS05", "user_message": "u", "dev_message": "d"}),
+        (json.dumps(service_account(client_email="novo@x.example")).encode(), 500,
+         {"code": "NET", "user_message": "u", "dev_message": "d"}),
+        (json.dumps({**service_account(client_email="novo@x.example"),
+                     "maria_cacau": {"meta": {"access_token": "", "dataset_id": "ds-novo"}}}).encode(), None, None),
+    ], ids=["not-json", "not-object", "DS04", "DS05", "other-error", "invalid-meta"])
+    def test_failure_keeps_everything_that_was_saved(
+        self, tmp_path: Path, backend: BackendSpy, content: bytes, status: int | None, body: dict | None,
+    ) -> None:
+        """Nova tentativa que falha não mexe no certificado, no nome do arquivo nem na Meta já salvos."""
+        # Given
+        old = service_account(client_email="antigo@x.example")
+        block = {"meta": {"access_token": "tok-antigo", "dataset_id": "ds-antigo", "test_event_code": "T1"}}
+        AuthRepository().configure(write_json(tmp_path, "antigo.json", {**old, "maria_cacau": block}))
+        session.is_authenticated = True
+        if status is not None:
+            backend.answer(status, body)
+
+        # When
+        with pytest.raises(ErrorModel):
+            AuthRepository().configure(write_bytes(tmp_path, "novo.json", content))
+
+        # Then
+        assert AuthRepository().read_credentials() == old
+        assert AuthRepository().read_credentials_file_name() == "antigo.json"
+        assert _saved_meta() == ("tok-antigo", {"dataset_id": "ds-antigo", "test_event_code": "T1"})
+        assert session.is_authenticated is True
 
 
 class TestAuthRepositoryCredentials:
@@ -292,6 +407,7 @@ class TestAuthRepositoryCredentials:
 
         # Then
         assert error.value.code == "AUTH001"
+        assert error.value.user_message == "Credenciais não configuradas."
         assert backend.requests == []
 
     @pytest.mark.parametrize("sheet_id", ["sheet-1", "outra-planilha", None])

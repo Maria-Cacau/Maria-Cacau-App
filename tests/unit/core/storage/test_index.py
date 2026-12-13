@@ -41,7 +41,10 @@ class TestStorageIndexLoad:
         # Then
         assert index.items() == []
 
-    @pytest.mark.xfail(strict=True, reason="JSON válido que não é objeto quebra o índice com AttributeError")
+    @pytest.mark.xfail(
+        strict=True, raises=AttributeError,
+        reason="StorageIndex._load aceita JSON que não é objeto; get() então levanta AttributeError",
+    )
     @pytest.mark.parametrize("content", ["[]", "null", "5", '"texto"'])
     def test_valid_json_that_is_not_an_object_starts_empty(self, tmp_path: Path, content: str) -> None:
         """O índice é só dica: arquivo fora do formato não pode travar o app."""
@@ -57,8 +60,12 @@ class TestStorageIndexLoad:
             assert index.get("k") is None
         finally:
             index._data = {}
+            path.write_text("{}", encoding="utf-8")
 
-    @pytest.mark.xfail(strict=True, reason="destino desconhecido no arquivo levanta ValueError na leitura")
+    @pytest.mark.xfail(
+        strict=True, raises=ValueError,
+        reason="StorageIndex.get faz StorageLocation(value) sem tratar destino desconhecido",
+    )
     def test_unknown_location_is_ignored(self, tmp_path: Path) -> None:
         """Destino que não existe mais no app não pode travar a leitura da chave."""
         # Given

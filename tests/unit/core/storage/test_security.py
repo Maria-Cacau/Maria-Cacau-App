@@ -10,6 +10,8 @@ Cenários:
   o destino errado também; sem o dado em lugar nenhum, nulo;
 - apagar: com índice remove do destino e do índice; sem índice remove de onde estiver; nada a apagar
   devolve falso;
+- índice aponta para o cofre mas o cofre está indisponível: ler, salvar, apagar e limpar usam o arquivo;
+- apagar com índice defasado ou perdido não deixa uma cópia que a leitura ache depois (hoje deixa, xfail);
 - limpar tudo: remove do cofre as chaves do índice, os arquivos e o índice.
 
 Fora deste arquivo: cada backend sozinho e o formato do índice (arquivos próprios).
@@ -163,6 +165,68 @@ class TestSecurityStorageWithoutKeychain:
         assert _where(KEY) == [] and _where(OTHER) == []
 
 
+class TestSecurityStorageIndexedKeychainUnavailable:
+    @pytest.fixture(autouse=True)
+    def keychain_unavailable(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        def fail() -> None:
+            raise RuntimeError("sem cofre")
+        monkeypatch.setattr(security_module, "KeychainStorage", fail)
+        StorageIndex().set(KEY, StorageLocation.KEYCHAIN)
+
+    def test_retrieve_reads_the_file(self) -> None:
+        """Índice no cofre mas cofre fora: o dado vem do arquivo."""
+        # Given
+        (DATA_DIR / f"{KEY}.credential").write_text("no-arquivo", encoding="utf-8")
+
+        # When / Then
+        assert SecurityStorage().retrieve(KEY) == "no-arquivo"
+
+    def test_retrieve_without_secret_reads_none(self) -> None:
+        """Sem dado em lugar nenhum, nulo, sem levantar."""
+        # When / Then
+        assert SecurityStorage().retrieve(KEY) is None
+
+    def test_save_goes_to_the_file_and_the_index_follows(self) -> None:
+        """Salvar cai no arquivo, o índice passa a dizer arquivo e a leitura devolve o valor novo."""
+        # Given
+        storage = SecurityStorage()
+
+        # When
+        storage.save("novo", KEY, StorageLocation.KEYCHAIN)
+
+        # Then
+        assert _in_file(KEY) == "novo"
+        assert _indexed(KEY) is StorageLocation.FILE
+        assert storage.retrieve(KEY) == "novo"
+
+    def test_delete_removes_the_file(self) -> None:
+        """Apagar remove o arquivo e o índice, e informa que apagou."""
+        # Given
+        (DATA_DIR / f"{KEY}.credential").write_text("no-arquivo", encoding="utf-8")
+        storage = SecurityStorage()
+
+        # When
+        deleted = storage.delete(KEY)
+
+        # Then
+        assert deleted is True
+        assert _in_file(KEY) is None
+        assert _indexed(KEY) is None
+
+    def test_clean_all_clears_files_and_index_without_raising(self) -> None:
+        """Limpar tudo com o cofre fora apaga arquivos e índice."""
+        # Given
+        (DATA_DIR / f"{KEY}.credential").write_text("no-arquivo", encoding="utf-8")
+        SecurityStorage().save("outro", OTHER, StorageLocation.FILE)
+
+        # When
+        SecurityStorage().clean_all()
+
+        # Then
+        assert _in_file(KEY) is None and _in_file(OTHER) is None
+        assert StorageIndex().items() == []
+
+
 class TestSecurityStorageRetrieve:
     def test_unknown_key_reads_none(self) -> None:
         """Dado em lugar nenhum lê nulo."""
@@ -287,6 +351,40 @@ class TestSecurityStorageDelete:
         # Then
         assert deleted is False
         assert _indexed(KEY) is None
+
+    @pytest.mark.xfail(
+        strict=True, raises=AssertionError,
+        reason="_security.py delete: com índice defasado só apaga no destino indexado e a leitura acha a cópia no outro",
+    )
+    def test_delete_with_stale_index_leaves_no_copy_behind(self) -> None:
+        """Índice aponta o cofre mas o segredo está no arquivo: depois de apagar, nada pode ser lido."""
+        # Given
+        (DATA_DIR / f"{KEY}.credential").write_text("no-arquivo", encoding="utf-8")
+        StorageIndex().set(KEY, StorageLocation.KEYCHAIN)
+        storage = SecurityStorage()
+
+        # When
+        storage.delete(KEY)
+
+        # Then
+        assert storage.retrieve(KEY) is None
+
+    @pytest.mark.xfail(
+        strict=True, raises=AssertionError,
+        reason="_security.py delete: sem índice o `any` para na primeira cópia e a outra continua legível",
+    )
+    def test_delete_with_lost_index_leaves_no_copy_behind(self) -> None:
+        """Índice perdido e o segredo nos dois lugares: depois de apagar, nada pode ser lido."""
+        # Given
+        memory_keyring.set_password(_SERVICE, KEY, "no-cofre")
+        (DATA_DIR / f"{KEY}.credential").write_text("no-arquivo", encoding="utf-8")
+        storage = SecurityStorage()
+
+        # When
+        storage.delete(KEY)
+
+        # Then
+        assert storage.retrieve(KEY) is None
 
     def test_delete_unknown_key(self) -> None:
         """Chave que não existe devolve falso."""

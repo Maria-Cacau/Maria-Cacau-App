@@ -1,7 +1,8 @@
 """`AuthUseCase`: a sessão acompanha o certificado.
 
 Cenários:
-- configurar com sucesso autentica a sessão; configurar com falha deixa a sessão como estava;
+- configurar com sucesso autentica a sessão; configurar com falha deixa a sessão como estava, inclusive
+  com certificado já salvo e sessão autenticada (certificado e sessão intactos);
 - limpar com certificado desautentica a sessão; limpar sem certificado não mexe nela.
 
 Fora deste arquivo: o que é lido, enviado e guardado (repository).
@@ -48,6 +49,31 @@ class TestAuthUseCaseConfigure:
 
         # Then
         assert session.is_authenticated is False
+
+
+class TestAuthUseCaseConfigureOverExisting:
+    @pytest.mark.parametrize("failure", ["bad-file", "rejected"])
+    def test_failure_keeps_the_saved_certificate_and_the_session(
+        self, tmp_path: Path, backend: BackendSpy, failure: str,
+    ) -> None:
+        """Nova tentativa que falha deixa o certificado salvo e a sessão autenticada."""
+        # Given
+        use_case = AuthUseCase()
+        old = service_account(client_email="antigo@x.example")
+        use_case.configure(write_json(tmp_path, "antigo.json", old))
+        if failure == "rejected":
+            backend.answer(400, {"code": "DS04", "user_message": "u", "dev_message": "d"})
+            path = write_json(tmp_path, "novo.json", service_account(client_email="novo@x.example"))
+        else:
+            path = write_bytes(tmp_path, "novo.json", b"nope")
+
+        # When
+        with pytest.raises(InvalidCertificateFileError):
+            use_case.configure(path)
+
+        # Then
+        assert session.is_authenticated is True
+        assert use_case.repository.read_credentials() == old
 
 
 class TestAuthUseCaseClear:

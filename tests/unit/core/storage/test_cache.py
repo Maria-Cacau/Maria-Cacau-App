@@ -7,7 +7,7 @@ Cenários:
 - chave nunca salva lê nulo; arquivo corrompido (texto solto, vazio, bytes que não são UTF-8) também;
 - salvar de novo sobrescreve; chaves diferentes não se misturam;
 - apagar devolve verdadeiro se existia e falso se não, e a chave passa a ler nulo;
-- limpar tudo remove só os `.json`.
+- limpar tudo remove só os `.json`, e o arquivo do índice do storage seguro (mesma pasta) sobrevive.
 
 Fora deste arquivo: quem usa o cache e as chaves.
 """
@@ -16,7 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from maria_cacau.core.storage import CacheStorage
+from maria_cacau.core.environment import DATA_DIR
+from maria_cacau.core.storage import CacheStorage, StorageLocation
+from maria_cacau.core.storage._index import StorageIndex
 
 
 class TestCacheStorageRoot:
@@ -123,3 +125,17 @@ class TestCacheStorageCleanAll:
 
         # Then
         assert sorted(path.name for path in tmp_path.iterdir()) == ["segredo.credential", "storage-index"]
+
+    def test_keeps_the_secure_storage_index_in_the_data_folder(self) -> None:
+        """Limpar o cache da pasta de dados não apaga o índice dos segredos."""
+        # Given
+        cache = CacheStorage(DATA_DIR)
+        cache.save("a", "k1")
+        StorageIndex().set("segredo", StorageLocation.FILE)
+
+        # When
+        cache.clean_all()
+
+        # Then
+        assert cache.retrieve("k1") is None
+        assert StorageIndex().items() == [("segredo", StorageLocation.FILE)]
