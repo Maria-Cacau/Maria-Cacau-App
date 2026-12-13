@@ -54,10 +54,6 @@ class TestProductsSum:
         assert products.quantities == {"Pirulito": 23, "Trufa": 15}
 
     @pytest.mark.scenario("MCBDD-6")
-    @pytest.mark.xfail(
-        strict=True,
-        reason="KTK-211: o app ainda diferencia maiúsculas e minúsculas ao somar produtos",
-    )
     def test_sums_same_product_with_different_case(self, products: ProductsScreen):
         # Given
         products.set_period(date(2026, 12, 28), date(2026, 12, 29))
@@ -66,7 +62,7 @@ class TestProductsSum:
         products.query()
 
         # Then
-        assert list(products.quantities.values()) == [8]
+        assert products.quantities == {"Brownie": 8}
 
     @pytest.mark.scenario("MCBDD-21")
     def test_keeps_differently_spelled_names_in_separate_rows(self, products: ProductsScreen):
