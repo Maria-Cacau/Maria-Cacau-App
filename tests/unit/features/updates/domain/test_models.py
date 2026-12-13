@@ -4,6 +4,7 @@ Cenários:
 - `parse_version` aceita só `N(.N)*` e recusa prefixo `v`, sufixo, vazio, espaço e segmento vazio;
 - `is_newer_than` compara número a número (6.10.0 > 6.9.0), igual não é mais novo, tamanhos diferentes;
 - `percent` fica entre 0 e 100, com tamanho zero ou sem release dando 0;
+- `failure_text`: mensagem própria e distinta nos três estados de falha e `None` em todos os outros;
 - `failed` só nos três estados de falha;
 - `footer_visible`: falha e AVAILABLE aparecem só até a 1ª falha, DOWNLOADING e READY sempre,
   os demais estados nunca.
@@ -13,6 +14,7 @@ Fora deste arquivo: quando o estado muda (viewmodel).
 
 import pytest
 
+from maria_cacau.assets import strings
 from maria_cacau.features.updates.domain.models import (ReleaseModel, UpdateState,
                                                         UpdateStatusModel, parse_version)
 
@@ -106,6 +108,43 @@ class TestUpdateStatusPercent:
 
         # Then
         assert percent == 0
+
+
+class TestUpdateStateFailureText:
+    @pytest.mark.parametrize(('state', 'text'), [
+        (UpdateState.DOWNLOAD_FAILED, strings.UPDATES_FAILED_DOWNLOAD),
+        (UpdateState.VERIFY_FAILED, strings.UPDATES_FAILED_VERIFY),
+        (UpdateState.INSTALL_FAILED, strings.UPDATES_FAILED_INSTALL),
+    ])
+    def test_each_failure_state_has_its_own_message(self, state: UpdateState, text: str) -> None:
+        """Cada falha tem a mensagem dela."""
+        # When
+        message = state.failure_text
+
+        # Then
+        assert message == text
+        assert message
+
+    def test_the_three_messages_differ(self) -> None:
+        """Mensagens iguais esconderiam qual etapa falhou."""
+        # Given
+        texts = {UpdateState.DOWNLOAD_FAILED.failure_text, UpdateState.VERIFY_FAILED.failure_text,
+                 UpdateState.INSTALL_FAILED.failure_text}
+
+        # Then
+        assert len(texts) == 3
+
+    @pytest.mark.parametrize('state', [
+        state for state in UpdateState
+        if state not in {UpdateState.DOWNLOAD_FAILED, UpdateState.VERIFY_FAILED, UpdateState.INSTALL_FAILED}
+    ])
+    def test_every_other_state_has_none(self, state: UpdateState) -> None:
+        """Fora das três falhas não há mensagem."""
+        # When
+        message = state.failure_text
+
+        # Then
+        assert message is None
 
 
 class TestUpdateStatusFailed:

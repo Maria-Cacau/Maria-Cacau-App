@@ -2,6 +2,8 @@
 use case que anota as chamadas."""
 
 import hashlib
+import io
+import zipfile
 from collections.abc import Callable
 from datetime import datetime
 from typing import Self
@@ -13,6 +15,15 @@ from maria_cacau.features.updates.domain.models import ReleaseModel
 
 ASSET_URL = 'https://github.com/Maria-Cacau/Maria-Cacau-App/releases/download/v6.10.0/setup.zip'
 MANIFEST_URL = 'https://github.com/Maria-Cacau/Maria-Cacau-App/releases/latest/download/latest.json'
+
+
+def zip_of(members: dict[str, bytes]) -> bytes:
+    """Mock: zip em memória com os membros dados."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, 'w') as archive:
+        for name, content in members.items():
+            archive.writestr(name, content)
+    return buffer.getvalue()
 
 
 def build_info(version: str = '6.9.0', channel: BuildChannel = BuildChannel.STABLE) -> BuildInfo:
