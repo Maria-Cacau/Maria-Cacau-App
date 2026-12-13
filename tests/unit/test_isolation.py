@@ -5,6 +5,7 @@ que ele mesmo escreveu antes, então a ordem dos testes não importa.
 
 Cenários:
 - rede: conectar e resolver nome falham na hora;
+- cofre do sistema: escolher o do macOS, do Windows ou do Linux para a execução na hora;
 - fixture automática: dois testes iguais sujam tudo, e o segundo só passa se a fixture limpou;
 - limite de 5 s aplicado a este teste;
 - falhas programadas da planilha e da Meta: descartadas ao entrar e ao sair;
@@ -16,6 +17,7 @@ Cenários:
 import socket
 from collections.abc import Callable
 
+import keyring
 import pytest
 
 from maria_cacau.backend.data_source import data_source
@@ -28,7 +30,9 @@ from maria_cacau.core.storage._index import StorageIndex
 from maria_cacau.features.auth.data import repository as auth_repository
 from maria_cacau.testing import (fail_next_meta_post, fail_next_read,
                                  reset_faults, reset_meta_post)
+from maria_cacau.testing._keyring import MemoryKeyring
 from tests.support.isolation import isolated_state
+from tests.support.keychain import SystemKeychainBlocked
 
 KEY = StorageKey.GOOGLE_CREDENTIALS
 
@@ -91,6 +95,21 @@ def _snapshot(secure: SecurityStorage) -> tuple:
 
 
 CLEAN = ([], None, None, False, None, None, None, None, None, False, 0, 0)
+
+
+class TestUnitIsolationKeychain:
+    @pytest.mark.parametrize("system", ["macOS", "Windows", "SecretService"])
+    def test_system_keychain_is_refused(self, system: str) -> None:
+        """O app pode capturar `Exception`; a trava passa por cima dela, e o cofre em uso não muda."""
+        # Given
+        before = keyring.get_keyring()
+        backend = type("Keyring", (MemoryKeyring,), {"__module__": f"keyring.backends.{system}"})()
+
+        # When / Then
+        with pytest.raises(SystemKeychainBlocked):
+            keyring.set_keyring(backend)
+        assert not issubclass(SystemKeychainBlocked, Exception)
+        assert keyring.get_keyring() is before
 
 
 class TestUnitIsolationFixture:
