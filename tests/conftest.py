@@ -18,6 +18,7 @@ from tests.support.app import main_window  # noqa: F401
 from tests.support.faults import sheet_fault  # noqa: F401
 from tests.support.guards import (dialog_guard, expected_dialog,  # noqa: F401
                                   guards, network_guard)
+from tests.support.screens.deliveries import deliveries  # noqa: F401
 from tests.support.screens.products import products  # noqa: F401
 from tests.support.system import clipboard, save_dialog  # noqa: F401
 

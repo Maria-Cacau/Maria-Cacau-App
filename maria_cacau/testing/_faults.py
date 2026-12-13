@@ -1,5 +1,9 @@
 """Falhas programadas da planilha falsa: a próxima leitura levanta a exceção dada, a mesma que o
-cliente real levanta, e o tratamento de erro do app roda de verdade. Desligado por padrão."""
+cliente real levanta, e o tratamento de erro do app roda de verdade. Desligado por padrão.
+
+Cada falha vale para uma leitura só, qualquer que seja a thread que a faça: telas que leem em
+paralelo (a planilha serializa as leituras num lock) têm a falha em exatamente uma delas, e a
+consulta termina com o erro depois de as duas acabarem."""
 
 import threading
 
@@ -12,9 +16,12 @@ def fail_next_read(error: Exception) -> None:
         _pending.append(error)
 
 
-def reset_faults() -> None:
+def reset_faults() -> int:
+    """Descarta as falhas que nenhuma leitura consumiu e devolve quantas eram."""
     with _lock:
+        left = len(_pending)
         _pending.clear()
+    return left
 
 
 def raise_pending() -> None:

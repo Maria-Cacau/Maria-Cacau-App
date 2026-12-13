@@ -2,6 +2,7 @@ from mc_designsystem.components import (DSAvatarProfile, DSImage, DSNavItem,
                                         DSSidebar)
 
 from maria_cacau.assets import strings
+from maria_cacau.core.ids import SidebarId
 
 from ..domain.models import SidebarItem, SidebarItemModel
 
@@ -12,7 +13,7 @@ class SidebarView(DSSidebar):
             strings.SIDEBAR_PROFILE_TITLE,
             strings.SIDEBAR_PROFILE_SUBTITLE,
             initials=strings.SIDEBAR_PROFILE_INITIALS,
-        ))
+        ), identifier=SidebarId.ROOT)
 
     def setup_items(self, items: list[SidebarItemModel]) -> None:
         groups: dict[str, list[DSNavItem]] = {}
