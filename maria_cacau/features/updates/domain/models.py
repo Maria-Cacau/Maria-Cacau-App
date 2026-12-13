@@ -32,6 +32,7 @@ class UpdateState(Enum):
     AVAILABLE       = 'available'
     DOWNLOADING     = 'downloading'
     READY           = 'ready'
+    WAITING         = 'waiting'
     INSTALLING      = 'installing'
     DOWNLOAD_FAILED = 'download_failed'
     VERIFY_FAILED   = 'verify_failed'

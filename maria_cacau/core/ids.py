@@ -95,6 +95,7 @@ class UpdatesId(StrEnum):
     FOOTER_RETRY = "updates.footer_retry"
     DIALOG_AVAILABLE = "updates.dialog_available"
     DIALOG_READY = "updates.dialog_ready"
+    DIALOG_WAITING = "updates.dialog_waiting"
     DIALOG_INSTALLING = "updates.dialog_installing"
     SECTION = "updates.section"
     DETAILS = "updates.details"

@@ -1,8 +1,8 @@
 """ViewModel da feature Delivery: executa o UseCase em background e emite resultados via signals."""
 
-from concurrent.futures import ThreadPoolExecutor
-
 from maria_cacau.core.error import ErrorModel, unexpected_error
+from maria_cacau.core.executor import FeatureExecutor
+from maria_cacau.core.readiness import readiness
 
 from ..domain.signals import signals
 from ..domain.use_case import DeliveryUseCase
@@ -11,7 +11,11 @@ from ..domain.use_case import DeliveryUseCase
 class DeliveryViewModel:
     def __init__(self) -> None:
         self.use_case = DeliveryUseCase()
-        self.executor = ThreadPoolExecutor(max_workers=1)
+        self.executor = FeatureExecutor()
+        readiness.register(self)
+
+    def is_ready(self) -> bool:
+        return self.executor.is_idle
 
     def on_generate(self, date: str) -> None:
         self.executor.submit(lambda: self._fetch(date))
