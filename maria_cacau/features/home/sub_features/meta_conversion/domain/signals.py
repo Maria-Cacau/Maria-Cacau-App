@@ -6,9 +6,9 @@ from PyQt6.QtCore import QObject, pyqtSignal
 
 
 class MetaConversionSignals(QObject):
-    order_loaded = pyqtSignal(object)   # ConversionOrderModel
+    order_loaded = pyqtSignal(object)   # ConversionScreenModel
     order_failed = pyqtSignal(object)   # ErrorModel
-    sent         = pyqtSignal()
+    sent         = pyqtSignal(str)      # data do envio
     send_failed  = pyqtSignal(object)   # ErrorModel
 
 

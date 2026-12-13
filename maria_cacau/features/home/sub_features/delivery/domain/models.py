@@ -47,10 +47,18 @@ class PendentTableRowModel:
     amount: str
 
 
+@dataclass(frozen=True)
+class CarrierRowModel:
+    label: str
+    value: int
+    text: str
+
+
 @dataclass
 class DeliverySummaryModel:
     date: str
     date_label: str
     stats: DeliveryStatsModel
+    carrier_rows: list[CarrierRowModel]
     pendent_rows: list[PendentTableRowModel]
     report: str

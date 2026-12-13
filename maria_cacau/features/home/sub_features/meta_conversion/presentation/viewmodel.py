@@ -29,8 +29,7 @@ class MetaConversionViewModel:
 
     def _send(self, number: str) -> None:
         try:
-            self.use_case.send(number)
-            signals.sent.emit()
+            signals.sent.emit(self.use_case.send(number))
         except ErrorModel as e:
             signals.send_failed.emit(e)
         except Exception as e:

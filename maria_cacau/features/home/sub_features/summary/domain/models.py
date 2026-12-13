@@ -86,3 +86,8 @@ class ProductsSummaryModel:
     products: list[ProductRowModel]
     days: list[DayModel]
     report: str
+
+    @property
+    def chart_products(self) -> list[ProductRowModel]:
+        """Produtos do período do maior para o menor total, para o gráfico de barras."""
+        return sorted(self.products, key=lambda p: (-p.quantity, p.name))

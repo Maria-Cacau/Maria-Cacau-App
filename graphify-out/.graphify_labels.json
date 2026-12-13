@@ -1,5 +1,6 @@
 {
   "0": "Maria-Cacau-Contagem/maria_cacau/backend/data_source/errors/_errors.py",
+  "3": "AuthController",
   "5": "SheetsRepository",
   "7": ".log",
   "8": "DSButton",
@@ -62,6 +63,7 @@
   "103": "Maria-Cacau-Contagem/maria_cacau/backend/data_source/_normalizer.py",
   "107": "payments/response/schema.json",
   "114": "list/schema.json",
+  "117": "connect",
   "119": "unexpected_error",
   "129": "DeliveryView",
   "133": "GoogleSheetsDataSource",
@@ -91,6 +93,5 @@
   "197": "customization",
   "198": "item/schema.json",
   "199": "list/example.json",
-  "201": "meta",
-  "207": "meta_conversion/domain/__init__.py"
+  "201": "meta"
 }
