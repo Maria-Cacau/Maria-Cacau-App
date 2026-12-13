@@ -24,6 +24,7 @@ from tools.driver import data_mode, isolation, lifecycle, runner, source
 from tools.driver.protocol import DriverError
 
 _REPOSITORY_ROOT = Path(lifecycle.__file__).resolve().parents[2]
+_USER = {"USERNAME": "teste"}
 
 
 class FakeBus(QObject):
@@ -95,7 +96,7 @@ def start(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Start:
 
         def stop(self) -> None: ...
 
-    monkeypatch.setattr(runner.os, "environ", isolation.build_environment({}, start.directory))
+    monkeypatch.setattr(runner.os, "environ", isolation.build_environment(_USER, start.directory))
     monkeypatch.setattr(runner, "_check_isolation", lambda _directory: None)
     monkeypatch.setattr(runner, "DriverServer", FakeServer)
     monkeypatch.setattr(data_mode, "prepare_data", lambda: None)
@@ -117,7 +118,7 @@ class TestRunnerOutputGuard:
     ):
         """A recusa é do processo do app: vale mesmo para quem falar direto com o servidor."""
         # Given
-        monkeypatch.setattr(runner.os, "environ", isolation.build_environment({}, start.directory, real_dir))
+        monkeypatch.setattr(runner.os, "environ", isolation.build_environment(_USER, start.directory, real_dir))
         target = str(_REPOSITORY_ROOT / "print.png")
         replies: list[dict[str, Any]] = []
         start.session = lambda: replies.extend([
