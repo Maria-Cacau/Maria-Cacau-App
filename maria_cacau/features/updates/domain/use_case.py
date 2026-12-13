@@ -3,13 +3,14 @@ from datetime import datetime
 
 from maria_cacau.core.build import BUILD
 
-from ..data import UpdatesRepository
+from ..data import UpdateInstaller, UpdatesRepository
 from .models import ReleaseModel, UpdateState, UpdateStatusModel
 
 
 class UpdatesUseCase:
     def __init__(self) -> None:
         self.repository = UpdatesRepository()
+        self.installer  = UpdateInstaller()
 
     def pending(self) -> ReleaseModel | None:
         """Arquivo já baixado que ainda é mais novo que o app em execução; se o app já está na
@@ -40,9 +41,8 @@ class UpdatesUseCase:
         self.repository.download(release, on_progress, cancelled)
 
     def install(self, release: ReleaseModel) -> None:
-        self.repository.verify(release)
-        path = self.repository.extract_installer()
-        self.repository.launch_installer(path)
+        path = self.repository.prepare_installer(release)
+        self.installer.launch(path)
 
     def clear(self) -> None:
         self.repository.clear()
