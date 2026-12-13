@@ -110,15 +110,34 @@ def pid_alive(pid: int) -> bool:
     return True
 
 
-def runs_session(pid: int, directory: Path) -> bool:
+def _created_at(pid: int) -> float | None:
+    """Quando o processo nasceu, em segundos desde a época (só Windows)."""
+    import ctypes
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL("kernel32")
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    handle = kernel.OpenProcess(0x1000, False, pid)
+    if not handle:
+        return None
+    times = [wintypes.FILETIME() for _ in range(4)]
+    read = kernel.GetProcessTimes(wintypes.HANDLE(handle), *map(ctypes.byref, times))
+    kernel.CloseHandle(wintypes.HANDLE(handle))
+    if not read:
+        return None
+    return ((times[0].dwHighDateTime << 32) + times[0].dwLowDateTime) / 1e7 - 11_644_473_600
+
+
+def runs_session(meta: SessionMeta, directory: Path) -> bool:
     """Se o processo é mesmo o app desta sessão: o sistema reaproveita o número de um processo que
-    morreu, e encerrar pelo número sozinho poderia atingir outro programa."""
-    if not pid_alive(pid):
+    morreu, e encerrar pelo número sozinho poderia atingir outro programa. No Windows decide a hora em
+    que ele nasceu: quem herdou o número nasceu depois da sessão."""
+    if not pid_alive(meta.pid):
         return False
     if sys.platform == "win32":
-        query = ["powershell", "-NoProfile", "-Command", f"(Get-CimInstance Win32_Process -Filter 'ProcessId={pid}').CommandLine"]
-    else:
-        query = ["ps", "-ww", "-o", "command=", "-p", str(pid)]
+        created = _created_at(meta.pid)
+        return created is not None and created <= meta.started
+    query = ["ps", "-ww", "-o", "command=", "-p", str(meta.pid)]
     try:
         command = subprocess.run(query, check=False, capture_output=True, text=True, timeout=10).stdout
     except (OSError, subprocess.TimeoutExpired):

@@ -33,7 +33,7 @@ def state(name: str) -> State:
     if not directory.exists():
         return State(name, False)
     meta = session.read_meta(directory)
-    if meta is None or not session.runs_session(meta.pid, directory):
+    if meta is None or not session.runs_session(meta, directory):
         session.remove(directory)
         return State(name, False, meta.pid if meta else None)
     try:
@@ -105,8 +105,10 @@ def open_session(name: str, timeout: float = OPEN_TIMEOUT, real: bool = False) -
 def _terminate(directory: Path, process: subprocess.Popen | None = None) -> None:
     """Mata o app (do `open`, que o lançou, ou lido dos metadados) e remove a pasta."""
     meta = session.read_meta(directory)
-    pid = process.pid if process is not None else meta.pid if meta is not None else None
-    running = process.poll() is None if process is not None else pid is not None and session.runs_session(pid, directory)
+    if process is not None:
+        pid, running = process.pid, process.poll() is None
+    else:
+        pid, running = (meta.pid, session.runs_session(meta, directory)) if meta is not None else (0, False)
     if running:
         try:
             os.kill(pid, signal.SIGTERM)
@@ -143,7 +145,7 @@ def close_session(name: str) -> bool:
     if not directory.exists():
         return False
     meta = session.read_meta(directory)
-    if meta is not None and session.runs_session(meta.pid, directory):
+    if meta is not None and session.runs_session(meta, directory):
         try:
             call(directory, Command.QUIT, 5)
         except DriverError:
