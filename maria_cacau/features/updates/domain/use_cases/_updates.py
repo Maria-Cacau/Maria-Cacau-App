@@ -3,8 +3,8 @@ from datetime import datetime
 
 from maria_cacau.core.app_info import APP_INFO
 
-from ..data import UpdatesRepository
-from .models import ReleaseModel, UpdateState, UpdateStatusModel
+from ...data import UpdatesRepository
+from ..models import ReleaseModel, UpdateState, UpdateStatusModel
 
 
 class UpdatesUseCase:

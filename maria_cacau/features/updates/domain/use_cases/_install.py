@@ -6,9 +6,9 @@ from pathlib import Path
 
 from maria_cacau.core.environment import DATA_DIR
 
-from ..data import UpdatesRepository
-from .errors import UpdateError
-from .models import ReleaseModel
+from ...data import UpdatesRepository
+from ..errors import UpdateError
+from ..models import ReleaseModel
 
 _INSTALLER_ARGS = ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS']
 
