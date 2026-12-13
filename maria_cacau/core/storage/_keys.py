@@ -4,5 +4,7 @@ from enum import StrEnum
 
 
 class StorageKey(StrEnum):
-    META_ACCESS_TOKEN = "meta-access-token"  # SecurityStorage — segredo
-    META_SETTINGS     = "meta-settings"      # CacheStorage — {"dataset_id", "test_event_code"}
+    GOOGLE_CREDENTIALS = "google-credentials"  # SecurityStorage — JSON da service account
+    SHEETS             = "sheets"              # CacheStorage — [{"nome", "sheet_id"}]
+    META_ACCESS_TOKEN  = "meta-access-token"   # SecurityStorage — segredo
+    META_SETTINGS      = "meta-settings"       # CacheStorage — {"dataset_id", "test_event_code"}
