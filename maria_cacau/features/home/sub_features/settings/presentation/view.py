@@ -23,7 +23,6 @@ _LABEL_WIDTH = 160
 _ROW_SPACING = 4
 _CARD_MARGINS = (18, 16, 18, 16)
 _NAME_FIELD_WIDTH = 260
-_ID_COLUMN_WIDTH = 260
 _STATUS_COLUMN_WIDTH = 150
 _ACTIONS_GAP = 7
 _TABLE_BUTTON_HEIGHT = 26
@@ -71,8 +70,8 @@ class SettingsView(QWidget):
         self._setup_rename_form()
 
         self._table = DSTable([
-            DSTableColumn(strings.SETTINGS_COLUMN_NAME, stretch=True, style=DSLabelStyle.body_strong),
-            DSTableColumn(strings.SETTINGS_COLUMN_ID, DSCellKind.MONO, width=_ID_COLUMN_WIDTH),
+            DSTableColumn(strings.SETTINGS_COLUMN_NAME, width=_LABEL_WIDTH, style=DSLabelStyle.body_strong),
+            DSTableColumn(strings.SETTINGS_COLUMN_ID, DSCellKind.MONO, stretch=True),
             DSTableColumn(strings.SETTINGS_COLUMN_STATUS, DSCellKind.BADGE, width=_STATUS_COLUMN_WIDTH),
             DSTableColumn(
                 strings.SETTINGS_COLUMN_ACTIONS,
