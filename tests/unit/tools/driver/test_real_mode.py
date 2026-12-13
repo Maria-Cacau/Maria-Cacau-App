@@ -5,7 +5,7 @@ Cenários:
   ignora um valor herdado do ambiente do usuário;
 - a conferência da partida reconhece o ambiente do modo real e aponta o que não bate;
 - a pasta real precisa existir e ter a credencial do Google em arquivo, e a falta é dita sem tentar o chaveiro;
-- instalar as travas troca storages, planilha, Meta e rede; qualquer falha desfaz tudo e impede o app de subir, e a
+- instalar as travas troca storages, planilha, Meta e rede, corta tudo que não é Google e esconde o token da Meta; qualquer falha desfaz tudo e impede o app de subir, e a
   pasta de dados do app fora da sessão também impede;
 - `open --real` não cria sessão sem credencial em arquivo, grava o modo na sessão e lança o app com o ambiente, o
   perfil de sandbox e a pasta real do modo real; sem a opção nada disso muda;
@@ -26,13 +26,16 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+import requests
 
 from maria_cacau.core.environment import DATA_DIR
+from maria_cacau.core.storage import (CacheStorage, SecurityStorage,
+                                      StorageKey)
 from maria_cacau.core.storage._file import FileStorage
 from tests.mocks.driver import DriverWindow, RequestSignals
 from tests.mocks.network import RecordingClient
 from tools.driver import (cli, data_mode, isolation, lifecycle, locate,
-                          output_guard, real_meta, runner, session)
+                          output_guard, real_meta, real_network, runner, session)
 from tools.driver.actions import Driver
 from tools.driver.network import NetworkCommands
 from tools.driver.protocol import Command, DriverError
@@ -134,13 +137,54 @@ class TestInstallLocks:
             from maria_cacau.backend.data_source import _google_sheets
             from maria_cacau.backend.features.orders.subfeatures.conversion.meta import \
                 MetaRepository
-            from requests.adapters import HTTPAdapter
             assert _google_sheets._SCOPES == ["https://www.googleapis.com/auth/spreadsheets.readonly"]
             assert MetaRepository.send_event.__name__ == "_refuse"
-            assert HTTPAdapter.send.__name__ == "send"
         finally:
             patches.undo()
         assert FileStorage.save.__name__ == "save"
+
+    def test_installed_locks_cut_the_network_to_anything_but_google(self, real_dir: Path, session_dir: Path):
+        """A recusa vem da trava, antes de qualquer conexão."""
+        # Given
+        patches = data_mode.install_locks(real_dir, session_dir)
+
+        # When / Then
+        try:
+            with pytest.raises(real_network.NetworkRefusedError):
+                requests.post("https://graph.facebook.com/v1/events", timeout=1)
+        finally:
+            patches.undo()
+
+    def test_installed_locks_hide_the_meta_token_and_read_the_rest(self, real_dir: Path, session_dir: Path):
+        """O certificado vem da pasta; o token da Meta, que está ao lado, não."""
+        # Given
+        patches = data_mode.install_locks(real_dir, session_dir)
+
+        # When
+        try:
+            token = SecurityStorage().retrieve(StorageKey.META_ACCESS_TOKEN)
+            credentials = SecurityStorage().retrieve(StorageKey.GOOGLE_CREDENTIALS)
+        finally:
+            patches.undo()
+
+        # Then
+        assert token is None
+        assert credentials == (real_dir / "google-credentials.credential").read_text(encoding="utf-8")
+
+    def test_a_lock_undone_by_another_stops_the_app(
+        self, real_dir: Path, session_dir: Path, monkeypatch: pytest.MonkeyPatch
+    ):
+        """Instalar sem erro não basta: no fim, todas precisam continuar valendo."""
+        # Given
+        original = FileStorage.save
+        monkeypatch.setattr(real_network, "install", lambda patches: setattr(FileStorage, "save", original))
+
+        # When
+        with pytest.raises(DriverError, match="o app não sobe.*FileStorage.save"):
+            data_mode.install_locks(real_dir, session_dir)
+
+        # Then
+        assert CacheStorage.save.__name__ == "save"
 
     def test_without_the_credential_in_a_file_nothing_is_installed(self, real_dir: Path, session_dir: Path):
         # Given
