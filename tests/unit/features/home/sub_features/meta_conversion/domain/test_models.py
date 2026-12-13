@@ -11,6 +11,9 @@ Cenários de `payment_day`:
 - os dois formatos devolvem o mesmo dia;
 - vazio, nulo, outro formato e dia inexistente devolvem `None`.
 
+Cenários de `has_last_name`:
+- nome com um só termo não tem sobrenome; com dois ou mais tem (espaços extras ignorados).
+
 Fora deste arquivo: textos e linhas da tela (use case) e a leitura da resposta (mapper).
 """
 
@@ -23,7 +26,7 @@ from maria_cacau.features.home.sub_features.meta_conversion.domain.models import
 from tests.mocks.clock import days_ago
 from tests.mocks.orders import conversion_order
 
-TODAY = date(2026, 12, 13)
+TODAY = date(2031, 3, 5)
 
 
 class TestConversionOrderModelState:
@@ -46,7 +49,7 @@ class TestConversionOrderModelState:
         # Then
         assert state is expected
 
-    @pytest.mark.parametrize("payment", [None, "", "2026-12-13", "31/02/2026", "ontem"])
+    @pytest.mark.parametrize("payment", [None, "", "2031-03-05", "31/02/2031", "ontem"])
     def test_missing_state_without_valid_payment_date(self, payment: str | None) -> None:
         """Sem data de pagamento legível o envio falharia: faltam dados."""
         # Given
@@ -113,7 +116,7 @@ class TestConversionOrderModelState:
 
 
 class TestConversionOrderModelPaymentDay:
-    @pytest.mark.parametrize("raw", ["13/12/2026", "13/12/26"])
+    @pytest.mark.parametrize("raw", ["05/03/2031", "05/03/31"])
     def test_both_formats_give_the_same_day(self, raw: str) -> None:
         """A planilha mistura ano com 4 e com 2 dígitos."""
         # Given
@@ -123,9 +126,9 @@ class TestConversionOrderModelPaymentDay:
         day = order.payment_day()
 
         # Then
-        assert day == date(2026, 12, 13)
+        assert day == date(2031, 3, 5)
 
-    @pytest.mark.parametrize("raw", [None, "", "2026-12-13", "31/02/2026", "13/12"])
+    @pytest.mark.parametrize("raw", [None, "", "2031-03-05", "31/02/2031", "05/03"])
     def test_none_for_missing_or_invalid_date(self, raw: str | None) -> None:
         """Data ausente ou fora dos dois formatos não vira dia."""
         # Given
@@ -136,3 +139,23 @@ class TestConversionOrderModelPaymentDay:
 
         # Then
         assert day is None
+
+
+class TestConversionOrderModelLastName:
+    @pytest.mark.parametrize(("name", "expected"), [
+        ("Cliente", False),
+        ("  Cliente  ", False),
+        ("", False),
+        ("Cliente Um", True),
+        ("Maria da Silva", True),
+    ])
+    def test_has_last_name(self, name: str, expected: bool) -> None:
+        """Sobrenome existe quando o nome tem pelo menos dois termos."""
+        # Given
+        order = conversion_order(customer_name=name)
+
+        # When
+        result = order.has_last_name
+
+        # Then
+        assert result is expected
