@@ -25,6 +25,7 @@ class SummaryUseCase:
             by_day[order.delivery_date].append(order)
 
         global_totals: dict[str, int] = defaultdict(int)
+        names: dict[str, str] = {}
         days: list[DayModel] = []
 
         for date, day_orders in by_day.items():
@@ -32,16 +33,18 @@ class SummaryUseCase:
 
             for order in day_orders:
                 for product in order.products:
-                    day_totals[product.name] += product.quantity
-                    global_totals[product.name] += product.quantity
+                    key = product.name.strip().casefold()
+                    names.setdefault(key, product.name.strip())
+                    day_totals[key] += product.quantity
+                    global_totals[key] += product.quantity
 
             days.append(DayModel(
                 date=date,
                 orders=day_orders,
-                products=_to_sorted_counts(day_totals),
+                products=_to_sorted_counts(day_totals, names),
             ))
 
-        products = _to_sorted_counts(global_totals)
+        products = _to_sorted_counts(global_totals, names)
         return ProductsSummaryModel(
             start=start,
             end=end,
@@ -56,10 +59,11 @@ class SummaryUseCase:
         )
 
 
-def _to_sorted_counts(totals: dict[str, int]) -> list[ProductRowModel]:
+def _to_sorted_counts(totals: dict[str, int], names: dict[str, str]) -> list[ProductRowModel]:
+    """Soma por nome sem diferenciar maiúsculas; exibe a grafia da primeira ocorrência."""
     return sorted(
-        [ProductRowModel(name=name, quantity=qty) for name, qty in totals.items()],
-        key=lambda p: p.name,
+        [ProductRowModel(name=names[key], quantity=qty) for key, qty in totals.items()],
+        key=lambda p: p.name.casefold(),
     )
 
 
