@@ -14,6 +14,11 @@ on:
         required: false
         type: boolean
         default: false
+      skip-ci:
+        description: "Pular o CI: gera a versão sem rodar os testes; a pré-release avisa"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -25,5 +30,8 @@ jobs:
     with:
       bump: ${{ inputs.bump }}
       clear-cache: ${{ inputs.clear-cache }}
+      ci: true
+      skip-ci: ${{ inputs.skip-ci }}
+      ruff: false  # same as pr.yml
     secrets:
       actions-bot-private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}
