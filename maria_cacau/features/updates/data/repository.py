@@ -6,6 +6,7 @@ import subprocess
 import sys
 import zipfile
 from collections.abc import Callable
+from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
@@ -72,37 +73,44 @@ class UpdatesRepository:
         self.clear()
         self._dir.mkdir(parents=True, exist_ok=True)
         try:
-            digest   = hashlib.sha256()
-            received = 0
-            with requests.get(release.url, stream=True, timeout=_DOWNLOAD_TIMEOUT) as response:
-                response.raise_for_status()
-                with open(self._part, 'wb') as file:
-                    for chunk in response.iter_content(_CHUNK_SIZE):
-                        if cancelled():
-                            raise UpdateCancelledError('Download cancelado.')
-                        received += len(chunk)
-                        if received > release.size:
-                            raise UpdateVerificationError('O arquivo é maior que o esperado.')
-                        file.write(chunk)
-                        digest.update(chunk)
-                        on_progress(received)
-            if received != release.size:
-                raise UpdateVerificationError('O arquivo baixado está incompleto.')
-            if digest.hexdigest() != release.sha256:
-                raise UpdateVerificationError('O hash do arquivo baixado não confere.')
-            self._part.replace(self._zip)
-            self._meta.write_text(
-                json.dumps({
-                    'version': release.version,
-                    'url':     release.url,
-                    'sha256':  release.sha256,
-                    'size':    release.size,
-                }),
-                encoding='utf-8',
-            )
+            self._download_part(release, on_progress, cancelled)
+            self._promote_part(release)
         except BaseException:
             self._part.unlink(missing_ok=True)
             raise
+
+    def _download_part(
+        self,
+        release: ReleaseModel,
+        on_progress: Callable[[int], None],
+        cancelled: Callable[[], bool],
+    ) -> None:
+        """Grava em disco calculando o hash, para não ler o arquivo de novo no fim."""
+        digest   = hashlib.sha256()
+        received = 0
+        with (
+            requests.get(release.url, stream=True, timeout=_DOWNLOAD_TIMEOUT) as response,
+            open(self._part, 'wb') as file,
+        ):
+            response.raise_for_status()
+            for chunk in response.iter_content(_CHUNK_SIZE):
+                if cancelled():
+                    raise UpdateCancelledError('Download cancelado.')
+                received += len(chunk)
+                if received > release.size:
+                    raise UpdateVerificationError('O arquivo é maior que o esperado.')
+                file.write(chunk)
+                digest.update(chunk)
+                on_progress(received)
+        if received != release.size:
+            raise UpdateVerificationError('O arquivo baixado está incompleto.')
+        if digest.hexdigest() != release.sha256:
+            raise UpdateVerificationError('O hash do arquivo baixado não confere.')
+
+    def _promote_part(self, release: ReleaseModel) -> None:
+        """Só o arquivo conferido ganha o nome final: existir `update.zip` já quer dizer pronto."""
+        self._part.replace(self._zip)
+        self._meta.write_text(json.dumps(asdict(release)), encoding='utf-8')
 
     def read_ready(self) -> ReleaseModel | None:
         """Não recalcula o hash: isso fica para o `verify`, imediatamente antes de instalar."""
