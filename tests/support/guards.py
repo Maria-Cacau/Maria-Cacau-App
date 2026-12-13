@@ -6,15 +6,17 @@ conferido e esvaziado a cada teste."""
 
 import socket
 from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
 
 import pytest
 from mc_designsystem.components import DSDialog
 
 
 @pytest.fixture(scope="session")
-def guards() -> Iterator[tuple[list[object], list[str]]]:
+def guards() -> Iterator[tuple[list[object], list[tuple[str, str]]]]:
     connections: list[object] = []
-    dialogs: list[str] = []
+    dialogs: list[tuple[str, str]] = []
     patch = pytest.MonkeyPatch()
 
     def refuse_connect(self: socket.socket, address: object) -> None:
@@ -27,7 +29,7 @@ def guards() -> Iterator[tuple[list[object], list[str]]]:
 
     def reject_exec(self: DSDialog) -> None:
         message = self.model.message if self.model else ""
-        dialogs.append(f"{self.title}: {message}")
+        dialogs.append((self.title, message))
 
     patch.setattr(socket.socket, "connect", refuse_connect)
     patch.setattr(socket.socket, "connect_ex", refuse_connect)
@@ -38,7 +40,7 @@ def guards() -> Iterator[tuple[list[object], list[str]]]:
 
 
 @pytest.fixture(autouse=True)
-def network_guard(guards: tuple[list[object], list[str]]) -> Iterator[None]:
+def network_guard(guards: tuple[list[object], list[tuple[str, str]]]) -> Iterator[None]:
     connections, _ = guards
     yield
     attempts = list(connections)
@@ -47,9 +49,38 @@ def network_guard(guards: tuple[list[object], list[str]]) -> Iterator[None]:
 
 
 @pytest.fixture(autouse=True)
-def dialog_guard(guards: tuple[list[object], list[str]]) -> Iterator[None]:
+def dialog_guard(guards: tuple[list[object], list[tuple[str, str]]]) -> Iterator[None]:
     _, dialogs = guards
     yield
     shown = list(dialogs)
     dialogs.clear()
     assert not shown, f"O app abriu diálogo(s): {shown}"
+
+
+@dataclass
+class ShownDialog:
+    title: str = ""
+    message: str = ""
+
+
+@pytest.fixture
+def expected_dialog(guards: tuple[list[object], list[tuple[str, str]]]):
+    """Declara que o bloco abre exatamente um diálogo; título e mensagem ficam em `ShownDialog`.
+    Diálogo fora de um bloco declarado continua reprovando o teste."""
+    _, dialogs = guards
+
+    @contextmanager
+    def declare() -> Iterator[ShownDialog]:
+        before = len(dialogs)
+        shown = ShownDialog()
+        try:
+            yield shown
+        except BaseException:
+            del dialogs[before:]
+            raise
+        opened = dialogs[before:]
+        assert len(opened) == 1, f"Esperado 1 diálogo, abertos {len(opened)}: {opened}"
+        shown.title, shown.message = opened[0]
+        del dialogs[before:]
+
+    return declare

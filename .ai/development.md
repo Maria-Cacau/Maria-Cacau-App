@@ -46,10 +46,16 @@ pytest
 QT_QPA_PLATFORM=offscreen pytest   # sem abrir janelas
 ```
 - `tests/smoke/` — o app inteiro no ambiente de teste, pelo clique (abre autenticado, consulta produtos).
-- `tests/e2e/` — uma tela por pasta, um teste por cenário aprovado. Cada teste leva
+- `tests/automation/` — uma tela por pasta, um teste por cenário aprovado. Cada teste leva
   `@pytest.mark.scenario("MCBDD-n")`; o `conftest.py` aborta a coleta se faltar o marcador ou se um
   id se repetir. Cenário que falha por defeito conhecido leva `xfail(strict=True)` citando o card.
-- `tests/support/` — fixtures e utilitários: janela principal, guardas de rede e diálogo, telas.
+- `tests/support/` — fixtures e utilitários: janela principal, guardas de rede e diálogo, telas,
+  área de transferência e janela de arquivos (só a resposta da janela é simulada).
+  - Diálogo esperado: `with expected_dialog() as dialog:` exige exatamente um diálogo no bloco e
+    expõe `title` e `message`; diálogo fora do bloco reprova o teste.
+  - Falha da planilha: `sheet_fault(exceção)` faz a próxima leitura da planilha falsa levantar a
+    exceção do cliente real (ex.: `requests.exceptions.ConnectionError` vira DS06), com o tratamento
+    de erro do app rodando de verdade; desligada por padrão e zerada ao fim de cada teste.
 
 ## Instalar dependências de build
 ```bash

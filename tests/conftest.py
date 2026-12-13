@@ -15,16 +15,18 @@ if "maria_cacau.core.environment" in sys.modules and os.environ.get("MC_ENVIRONM
 os.environ["MC_ENVIRONMENT"] = "test"
 
 from tests.support.app import main_window  # noqa: F401
-from tests.support.guards import (dialog_guard, guards,  # noqa: F401
-                                  network_guard)
+from tests.support.faults import sheet_fault  # noqa: F401
+from tests.support.guards import (dialog_guard, expected_dialog,  # noqa: F401
+                                  guards, network_guard)
 from tests.support.screens.products import products  # noqa: F401
+from tests.support.system import clipboard, save_dialog  # noqa: F401
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
-    """Todo teste de `tests/e2e` cobre um cenário e cada cenário tem um teste só."""
+    """Todo teste de `tests/automation` cobre um cenário e cada cenário tem um teste só."""
     seen: dict[str, str] = {}
     for item in items:
-        if "tests/e2e/" not in item.nodeid:
+        if "tests/automation/" not in item.nodeid:
             continue
         marker = item.get_closest_marker("scenario")
         if marker is None or len(marker.args) != 1:
