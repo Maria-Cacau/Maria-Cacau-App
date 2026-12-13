@@ -1,4 +1,4 @@
-"""O app só conhece o handler e a seção de Configurações; o resto é interno da feature."""
+"""O app fala com a feature pelo handler; Configurações monta a seção pelo controller dela."""
 
 from .presentation import UpdatesHandler, UpdatesSectionController
 
