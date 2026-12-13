@@ -1,1 +1,2 @@
-from .presentation import updates
+from .presentation import (UpdatesController, UpdatesSectionController,
+                           updates)

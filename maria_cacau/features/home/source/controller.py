@@ -1,4 +1,5 @@
 from maria_cacau.features.status_bar import StatusBarController
+from maria_cacau.features.updates import UpdatesController
 
 from ..sub_features import SidebarController
 from ..sub_features.sidebar.domain import SidebarItem
@@ -10,6 +11,9 @@ class HomeController:
     def __init__(self) -> None:
         self._status_bar = StatusBarController()
         self._sidebar    = SidebarController()
+        self._updates    = UpdatesController()
+
+        self._status_bar.view.set_accessory(self._updates.footer)
 
         self.view = HomeView()
         self.setup_view()

@@ -84,3 +84,20 @@ class SettingsId(StrEnum):
 
 class StatusBarId(StrEnum):
     ROOT = "status_bar"
+
+
+class UpdatesId(StrEnum):
+    FOOTER = "updates.footer"
+    FOOTER_DOWNLOAD = "updates.footer_download"
+    FOOTER_INSTALL = "updates.footer_install"
+    FOOTER_PROGRESS = "updates.footer_progress"
+    FOOTER_CANCEL = "updates.footer_cancel"
+    FOOTER_RETRY = "updates.footer_retry"
+    DIALOG_AVAILABLE = "updates.dialog_available"
+    DIALOG_READY = "updates.dialog_ready"
+    DIALOG_INSTALLING = "updates.dialog_installing"
+    SECTION = "updates.section"
+    DETAILS = "updates.details"
+    CHECK = "updates.check"
+    NOTICE = "updates.notice"
+    NOTICE_ACTION = "updates.notice_action"

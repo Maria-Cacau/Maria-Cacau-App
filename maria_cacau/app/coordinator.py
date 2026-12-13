@@ -12,6 +12,7 @@ from maria_cacau.core.environment import ENVIRONMENT, AppEnvironment
 from maria_cacau.core.network import LocalClient, configure
 from maria_cacau.core.observability import AppEvent, observability
 from maria_cacau.features import AppInitUseCase
+from maria_cacau.features.updates import updates
 
 from .window import MainWindow
 
@@ -51,4 +52,5 @@ class AppCoordinator:
         bus.app_init_finished.emit()
 
     def _on_quit(self) -> None:
+        updates.cancel()
         observability.log(AppEvent.APP_CLOSE)
