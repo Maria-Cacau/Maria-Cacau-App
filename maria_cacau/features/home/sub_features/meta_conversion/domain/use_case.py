@@ -9,7 +9,7 @@ from maria_cacau.core.helpers import format_brl
 from ..data import MetaConversionRepository
 from .models import (WINDOW_DAYS, ConversionNoticeModel, ConversionOrderModel,
                      ConversionRowModel, ConversionScreenModel,
-                     ConversionState, NoticeLevel)
+                     ConversionState, MetaStatus, NoticeLevel)
 
 # Mesmo fuso do backend: a janela de 7 dias é contada no horário da loja, não no da máquina.
 _TIMEZONE = ZoneInfo("America/Sao_Paulo")
@@ -50,12 +50,7 @@ def _notice(
 ) -> ConversionNoticeModel:
     match state:
         case ConversionState.HANDLED:
-            text = (
-                strings.META_ALREADY_SENT.format(date=order.meta_sent_at)
-                if order.meta_sent_at
-                else strings.META_ALREADY_SENT_NO_DATE
-            )
-            return ConversionNoticeModel(NoticeLevel.ERROR, text)
+            return ConversionNoticeModel(NoticeLevel.ERROR, _handled_text(order))
         case ConversionState.OUTSIDE_WINDOW:
             text = strings.META_OUTSIDE_WINDOW.format(
                 date=_payment_label(order), days=WINDOW_DAYS
@@ -71,6 +66,16 @@ def _notice(
     if missing:
         return ConversionNoticeModel(NoticeLevel.WARNING, strings.META_READY_INCOMPLETE)
     return ConversionNoticeModel(NoticeLevel.SUCCESS, strings.META_READY)
+
+
+def _handled_text(order: ConversionOrderModel) -> str:
+    if order.meta_status == MetaStatus.REJECTED:
+        return strings.META_REJECTED
+    if order.meta_status == MetaStatus.IGNORED:
+        return strings.META_IGNORED
+    if order.meta_sent_at:
+        return strings.META_ALREADY_SENT.format(date=order.meta_sent_at)
+    return strings.META_ALREADY_SENT_NO_DATE
 
 
 def _missing_fields(order: ConversionOrderModel) -> list[str]:
