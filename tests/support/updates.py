@@ -25,7 +25,7 @@ from maria_cacau.features.updates.data import repository as repository_module
 from maria_cacau.features.updates.data.repository import (ASSET_URL_PREFIX,
                                                          MANIFEST_URL,
                                                          UpdatesRepository)
-from maria_cacau.features.updates.presentation import controller as controller_module
+from maria_cacau.features.updates.presentation import handler as handler_module
 from maria_cacau.testing._sheets import _FakeWorksheet
 
 PRODUCTION = BuildInfo("1.4.0", BuildChannel.STABLE, "main", "a1b2c3d", datetime(2026, 12, 1, 10, 0))
@@ -257,7 +257,7 @@ def installer(monkeypatch: pytest.MonkeyPatch, qtbot) -> Iterator[Installer]:
     monkeypatch.setattr(
         UpdatesRepository, "launch_installer", lambda _repository, path: double.launch(path)
     )
-    monkeypatch.setattr(controller_module, "QApplication", SimpleNamespace(quit=double.quit))
+    monkeypatch.setattr(handler_module, "QApplication", SimpleNamespace(quit=double.quit))
     yield double
     if double.launches:
         qtbot.waitUntil(lambda: double.quits > 0, timeout=5_000)

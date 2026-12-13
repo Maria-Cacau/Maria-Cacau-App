@@ -8,27 +8,30 @@ import pytest
 from mc_designsystem.components import (DSButton, DSDetailList, DSDialog,
                                         DSLabel, DSNotice, DSProgressBar)
 from PyQt6.QtCore import QCoreApplication, QEvent, Qt
-from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QApplication, QWidget
 from pytestqt.qtbot import QtBot
 
 from maria_cacau.assets import strings
 from maria_cacau.core.build import BuildInfo
+from maria_cacau.core.bus import bus
 from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.ids import UpdatesId
 from maria_cacau.features.home.sub_features.sidebar.domain.models import \
     SidebarItem
-from maria_cacau.features.updates import updates as viewmodel
 from maria_cacau.features.updates.data import UpdatesRepository
 from maria_cacau.features.updates.domain.models import (UpdateState,
                                                         UpdateStatusModel)
 from maria_cacau.features.updates.domain.signals import signals
 from maria_cacau.features.updates.presentation import controller as controller_module
+from maria_cacau.features.updates.presentation import handler as handler_module
 from maria_cacau.features.updates.presentation import viewmodel as viewmodel_module
 from maria_cacau.features.updates.domain import use_case as use_case_module
 from maria_cacau.features.updates.presentation.section_view import \
     UpdatesSectionView
 from maria_cacau.features.updates.presentation.viewmodel import \
     UpdatesViewModel
+from maria_cacau.features.updates.presentation.viewmodel import \
+    updates as viewmodel
 from tests.support.updates import PRODUCTION
 
 from ._screen import Screen
@@ -44,7 +47,7 @@ _FOOTER_CONTROLS = (
     UpdatesId.FOOTER_PROGRESS,
     UpdatesId.FOOTER_RETRY,
 )
-_BUILD_MODULES = (use_case_module, viewmodel_module, controller_module)
+_BUILD_MODULES = (use_case_module, viewmodel_module, handler_module, controller_module)
 
 
 class UpdatesScreen(Screen):
@@ -85,14 +88,14 @@ class UpdatesScreen(Screen):
         return sorted(path.name for path in folder.glob("*")) if folder.exists() else []
 
     def close_app(self) -> None:
-        """Fecha o app como o encerramento real: ele cancela o download em andamento e a thread termina."""
-        viewmodel.cancel()
+        """Fecha o app pelo aviso que o Qt dá no encerramento real, sem terminar o processo."""
+        QApplication.instance().aboutToQuit.emit()
 
     def reopen_app(self) -> None:
         """Abre o app como um processo novo sobre o que ficou no disco: o estado do viewmodel volta ao
-        início e a verificação de abertura roda de verdade."""
+        início e a verificação de abertura parte do mesmo aviso que o app dá ao terminar de iniciar."""
         self.reset_state()
-        viewmodel.start()
+        bus.app_init_finished.emit()
         self.settle()
 
     def reset_state(self) -> None:
