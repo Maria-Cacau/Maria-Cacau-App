@@ -24,10 +24,10 @@ from tests.support.system import clipboard, save_dialog  # noqa: F401
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
-    """Todo teste de `tests/e2e` cobre um cenário e cada cenário tem um teste só."""
+    """Todo teste de `tests/automation` cobre um cenário e cada cenário tem um teste só."""
     seen: dict[str, str] = {}
     for item in items:
-        if "tests/e2e/" not in item.nodeid:
+        if "tests/automation/" not in item.nodeid:
             continue
         marker = item.get_closest_marker("scenario")
         if marker is None or len(marker.args) != 1:
