@@ -52,6 +52,8 @@ class AuthRepository:
                 {"dataset_id": meta["dataset_id"], "test_event_code": meta.get("test_event_code") or None},
                 StorageKey.META_SETTINGS,
             )
+        else:
+            self._clear_meta()
 
     def pre_login(self, sheet_id: str | None) -> None:
         """Reenvia credenciais ao backend com o sheet_id atual."""
@@ -72,12 +74,16 @@ class AuthRepository:
     def clear(self) -> bool:
         """Remove credenciais do storage e desautentica o backend."""
         removed = _security.delete(StorageKey.GOOGLE_CREDENTIALS)
-        _security.delete(StorageKey.META_ACCESS_TOKEN)
         _cache.delete(StorageKey.GOOGLE_CREDENTIALS_FILE)
-        _cache.delete(StorageKey.META_SETTINGS)
+        self._clear_meta()
         if removed:
             DisconnectAuthAPI().call()
         return removed
+
+    @staticmethod
+    def _clear_meta() -> None:
+        _security.delete(StorageKey.META_ACCESS_TOKEN)
+        _cache.delete(StorageKey.META_SETTINGS)
 
     @staticmethod
     def _parse_meta(block: object) -> dict | None:
