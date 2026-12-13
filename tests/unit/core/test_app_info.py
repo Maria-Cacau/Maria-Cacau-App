@@ -1,11 +1,11 @@
-"""`core/build.py`: de onde veio o executável em execução.
+"""`core/app_info.py`: de onde veio o executável em execução.
 
 Cenários:
 - só `branch == "main"` é canal STABLE; outra branch, inclusive parecida (`Main`, `main-hotfix`), é DEV;
 - commit guardado com 7 caracteres, data lida do ISO, versão do app;
-- sem `build.json`, JSON inválido, campo ausente, data inválida ou conteúdo que não é objeto: DEV sem origem.
+- sem `app_info.json`, JSON inválido, campo ausente, data inválida ou conteúdo que não é objeto: DEV sem origem.
 
-Fora deste arquivo: quem grava o `build.json` (`scripts/write_build_info.py`).
+Fora deste arquivo: quem grava o `app_info.json` (`scripts/write_app_info.py`).
 """
 
 import json
@@ -14,16 +14,16 @@ from pathlib import Path
 
 import pytest
 
+from maria_cacau.core import app_info
 from maria_cacau import __version__
-from maria_cacau.core import build
-from maria_cacau.core.build import BuildChannel
+from maria_cacau.core.app_info import AppChannel
 
 
 _asked: list[str] = []
 
 
 def _use_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, content: str | None) -> None:
-    target = tmp_path / 'build.json'
+    target = tmp_path / 'app_info.json'
     if content is not None:
         target.write_text(content, encoding='utf-8')
     _asked.clear()
@@ -32,7 +32,7 @@ def _use_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, content: str | No
         _asked.append(name)
         return str(target)
 
-    monkeypatch.setattr(build, 'asset', asset)
+    monkeypatch.setattr(app_info, 'asset', asset)
 
 
 def _raw(**overrides: str) -> str:
@@ -41,21 +41,21 @@ def _raw(**overrides: str) -> str:
     return json.dumps(data)
 
 
-_SOURCE = (BuildChannel.DEV, None, None, None)
+_SOURCE = (AppChannel.DEV, None, None, None)
 
 
-class TestReadBuildInfo:
+class TestReadAppInfo:
     def test_main_branch_is_stable_with_its_origin(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         """Executável da main: canal estável, commit curto, data e versão do app."""
         # Given
         _use_file(monkeypatch, tmp_path, _raw())
 
         # When
-        info = build._read_build_info()
+        info = app_info._read_app_info()
 
         # Then
-        assert _asked == ['build.json']
-        assert info == build.BuildInfo(__version__, BuildChannel.STABLE, 'main', '0123456',
+        assert _asked == ['app_info.json']
+        assert info == app_info.AppInfo(__version__, AppChannel.STABLE, 'main', '0123456',
                                        datetime(2026, 3, 5, 10, 20, 30, tzinfo=UTC))
 
     @pytest.mark.parametrize('branch', ['develop', 'Main', 'main-hotfix', 'release/main', 'feature/x', 'MAIN', ''])
@@ -65,10 +65,10 @@ class TestReadBuildInfo:
         _use_file(monkeypatch, tmp_path, _raw(branch=branch))
 
         # When
-        info = build._read_build_info()
+        info = app_info._read_app_info()
 
         # Then
-        assert (info.channel, info.branch) == (BuildChannel.DEV, branch)
+        assert (info.channel, info.branch) == (AppChannel.DEV, branch)
 
     @pytest.mark.parametrize(('commit', 'expected'), [('abc', 'abc'), ('abcdef1', 'abcdef1'), ('abcdef12', 'abcdef1'), ('', '')])
     def test_commit_is_cut_at_seven(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
@@ -78,7 +78,7 @@ class TestReadBuildInfo:
         _use_file(monkeypatch, tmp_path, _raw(commit=commit))
 
         # When
-        info = build._read_build_info()
+        info = app_info._read_app_info()
 
         # Then
         assert info.commit == expected
@@ -104,7 +104,7 @@ class TestReadBuildInfo:
         _use_file(monkeypatch, tmp_path, content)
 
         # When
-        info = build._read_build_info()
+        info = app_info._read_app_info()
 
         # Then
         assert (info.channel, info.branch, info.commit, info.built_at) == _SOURCE

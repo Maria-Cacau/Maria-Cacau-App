@@ -10,7 +10,7 @@ from typing import Self
 
 import requests
 
-from maria_cacau.core.build import BuildChannel, BuildInfo
+from maria_cacau.core.app_info import AppChannel, AppInfo
 from maria_cacau.features.updates.domain.models import ReleaseModel
 
 ASSET_URL = 'https://github.com/Maria-Cacau/Maria-Cacau-App/releases/download/v6.10.0/setup.zip'
@@ -26,9 +26,9 @@ def zip_of(members: dict[str, bytes]) -> bytes:
     return buffer.getvalue()
 
 
-def build_info(version: str = '6.9.0', channel: BuildChannel = BuildChannel.STABLE) -> BuildInfo:
+def fake_app_info(version: str = '6.9.0', channel: AppChannel = AppChannel.STABLE) -> AppInfo:
     """Mock: origem do executável com a versão e o canal pedidos."""
-    return BuildInfo(version, channel, 'main', 'abcdef1', None)
+    return AppInfo(version, channel, 'main', 'abcdef1', None)
 
 
 def release_for(payload: bytes, version: str = '6.10.0', url: str = ASSET_URL) -> ReleaseModel:
@@ -123,9 +123,7 @@ class UseCaseSpy:
         self.pending_result: object = None
         self.download_error: Exception | None = None
         self.download_progress: list[int] = []
-        self.install_error: Exception | None = None
         self.downloads: list[ReleaseModel] = []
-        self.installs: list[ReleaseModel] = []
         self.clears = 0
         self.cancelled_seen: list[bool] = []
 
@@ -152,13 +150,21 @@ class UseCaseSpy:
         if self.download_error is not None:
             raise self.download_error
 
-    def install(self, release: ReleaseModel) -> None:
-        self.installs.append(release)
-        if self.install_error is not None:
-            raise self.install_error
-
     def clear(self) -> None:
         self.clears += 1
+
+
+class InstallUseCaseSpy:
+    """Mock: use case de instalação que anota cada pedido e levanta o erro que o teste preparou."""
+
+    def __init__(self) -> None:
+        self.installs: list[ReleaseModel] = []
+        self.error: Exception | None = None
+
+    def execute(self, release: ReleaseModel) -> None:
+        self.installs.append(release)
+        if self.error is not None:
+            raise self.error
 
 
 class TimerSpy:

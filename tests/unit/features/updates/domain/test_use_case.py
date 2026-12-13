@@ -6,10 +6,9 @@ Cenários:
 - `check`: release mais nova e sem arquivo é AVAILABLE; com o arquivo dela já baixado é READY;
   arquivo de outra versão ou de outro hash não vale, e a mais nova é oferecida para download;
   release igual ou mais antiga é UP_TO_DATE e apaga o arquivo;
-- a última verificação só muda quando o manifesto é lido com sucesso;
-- `install`: reconfere o arquivo antes de extrair e lançar; hash errado nunca chega ao instalador.
+- a última verificação só muda quando o manifesto é lido com sucesso.
 
-Fora deste arquivo: validação do manifesto, download e extração (repository).
+Fora deste arquivo: validação do manifesto, download e extração (repository) e a instalação.
 """
 
 import io
@@ -23,10 +22,10 @@ from maria_cacau.features.updates.data import data_source as data_source_module
 from maria_cacau.features.updates.data.data_source import UpdatesDataSource
 from maria_cacau.features.updates.constants import MANIFEST_URL
 from maria_cacau.features.updates.domain import use_case as use_case_module
-from maria_cacau.features.updates.domain.errors import UpdateError, UpdateVerificationError
+from maria_cacau.features.updates.domain.errors import UpdateError
 from maria_cacau.features.updates.domain.models import UpdateState
 from maria_cacau.features.updates.domain.use_case import UpdatesUseCase
-from tests.mocks.updates import (ASSET_URL, FakeServer, build_info, frozen_now,
+from tests.mocks.updates import (ASSET_URL, FakeServer, fake_app_info, frozen_now,
                                  release_for)
 
 _PAYLOAD = b'zip-bytes-' * 30
@@ -43,7 +42,7 @@ def _zip_of(content: bytes) -> bytes:
 def server(monkeypatch: pytest.MonkeyPatch) -> FakeServer:
     fake = FakeServer()
     monkeypatch.setattr(data_source_module.requests, 'get', fake.get)
-    monkeypatch.setattr(use_case_module, 'BUILD', build_info('6.9.0'))
+    monkeypatch.setattr(use_case_module, 'APP_INFO', fake_app_info('6.9.0'))
     return fake
 
 
@@ -74,7 +73,7 @@ class TestUpdatesUseCasePending:
         # Given
         use_case = UpdatesUseCase()
         _download(server, use_case)
-        monkeypatch.setattr(use_case_module, 'BUILD', build_info(installed))
+        monkeypatch.setattr(use_case_module, 'APP_INFO', fake_app_info(installed))
 
         # When
         pending = use_case.pending()
@@ -168,7 +167,7 @@ class TestUpdatesUseCaseCheck:
         """6.10.0 é mais nova que 6.9.0 (e não o contrário, como seria em texto)."""
         # Given
         server.serve_manifest(release_for(_PAYLOAD, '6.9.0'))
-        monkeypatch.setattr(use_case_module, 'BUILD', build_info('6.10.0'))
+        monkeypatch.setattr(use_case_module, 'APP_INFO', fake_app_info('6.10.0'))
 
         # When
         status = UpdatesUseCase().check()
@@ -230,45 +229,3 @@ class TestUpdatesUseCaseLastCheck:
 
         # Then
         assert moment is None
-
-
-class TestUpdatesUseCaseInstall:
-    def test_prepares_then_launches(self, server: FakeServer, monkeypatch: pytest.MonkeyPatch) -> None:
-        """Com o arquivo íntegro, prepara o instalador e só então o lança."""
-        # Given
-        use_case = UpdatesUseCase()
-        release = _download(server, use_case, _zip_of(b'MZ-installer'))
-        launched = []
-        steps = []
-        original = use_case.repository.prepare_installer
-
-        def prepare(release):
-            steps.append('prepare')
-            return original(release)
-
-        monkeypatch.setattr(use_case.repository, 'prepare_installer', prepare)
-        monkeypatch.setattr(use_case.installer, 'launch',
-                            lambda path: (steps.append('launch'), launched.append(path.read_bytes())))
-
-        # When
-        use_case.install(release)
-
-        # Then
-        assert steps == ['prepare', 'launch']
-        assert launched == [b'MZ-installer']
-
-    def test_file_changed_on_disk_is_refused_before_launch(self, server: FakeServer,
-                                                           monkeypatch: pytest.MonkeyPatch) -> None:
-        """Arquivo alterado depois do download não chega ao instalador."""
-        # Given
-        use_case = UpdatesUseCase()
-        release = _download(server, use_case)
-        UpdatesDataSource()._zip.write_bytes(_zip_of(b'MZ-tampered'))
-        launched = []
-        monkeypatch.setattr(use_case.installer, 'launch', launched.append)
-
-        # When / Then
-        with pytest.raises(UpdateVerificationError):
-            use_case.install(release)
-        assert launched == []
-        assert not UpdatesDataSource()._setup.exists()

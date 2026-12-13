@@ -27,7 +27,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from maria_cacau.core.build import BuildChannel
+from maria_cacau.core.app_info import AppChannel
 from maria_cacau.features.updates.domain.errors import (UpdateCancelledError, UpdateError,
                                                          UpdateVerificationError)
 from maria_cacau.features.updates.domain.models import (ReleaseModel, UpdateState,
@@ -36,8 +36,8 @@ from maria_cacau.core.readiness import _Readiness
 from maria_cacau.features.updates.domain.signals import UpdatesSignals
 from maria_cacau.features.updates.presentation import viewmodel as viewmodel_module
 from maria_cacau.features.updates.presentation.viewmodel import UpdatesViewModel
-from tests.mocks.updates import (BusyCheck, DeferredExecutor, TimerSpy, UseCaseSpy,
-                                 build_info)
+from tests.mocks.updates import (BusyCheck, DeferredExecutor, InstallUseCaseSpy, TimerSpy, UseCaseSpy,
+                                 fake_app_info)
 
 _V10 = ReleaseModel('6.10.0', 'https://x/a', 'a' * 64, 200)
 _V11 = ReleaseModel('6.11.0', 'https://x/b', 'b' * 64, 400)
@@ -55,6 +55,8 @@ class _Harness:
         self.use_case = UseCaseSpy()
         self.vm.executor = self.executor
         self.vm.use_case = self.use_case
+        self.install_use_case = InstallUseCaseSpy()
+        self.vm.install_use_case = self.install_use_case
         self.statuses: list[UpdateStatusModel] = []
         self.launch: list[UpdateStatusModel] = []
         self.installs = 0
@@ -69,7 +71,7 @@ class _Harness:
 
 @pytest.fixture
 def h(monkeypatch: pytest.MonkeyPatch) -> _Harness:
-    monkeypatch.setattr(viewmodel_module, 'BUILD', build_info('6.9.0', BuildChannel.STABLE))
+    monkeypatch.setattr(viewmodel_module, 'APP_INFO', fake_app_info('6.9.0', AppChannel.STABLE))
     harness = _Harness()
     monkeypatch.setattr(viewmodel_module, 'signals', harness.signals)
     monkeypatch.setattr(viewmodel_module, 'readiness', harness.readiness)
@@ -93,13 +95,13 @@ def _found(release: ReleaseModel, state: UpdateState = UpdateState.AVAILABLE) ->
 
 
 class TestUpdatesViewModelEnabled:
-    @pytest.mark.parametrize(('channel', 'enabled'), [(BuildChannel.STABLE, True), (BuildChannel.DEV, False)])
+    @pytest.mark.parametrize(('channel', 'enabled'), [(AppChannel.STABLE, True), (AppChannel.DEV, False)])
     def test_only_the_stable_channel_is_enabled(
-        self, h: _Harness, monkeypatch: pytest.MonkeyPatch, channel: BuildChannel, enabled: bool
+        self, h: _Harness, monkeypatch: pytest.MonkeyPatch, channel: AppChannel, enabled: bool
     ) -> None:
         """Só o executável da main verifica atualização."""
         # Given
-        monkeypatch.setattr(viewmodel_module, 'BUILD', build_info(channel=channel))
+        monkeypatch.setattr(viewmodel_module, 'APP_INFO', fake_app_info(channel=channel))
 
         # When
         result = h.vm.enabled
@@ -111,7 +113,7 @@ class TestUpdatesViewModelEnabled:
     def test_dev_build_never_checks(self, h: _Harness, monkeypatch: pytest.MonkeyPatch, entry: str) -> None:
         """No canal dev nada é enfileirado, nenhum estado muda e a rede não é tocada."""
         # Given
-        monkeypatch.setattr(viewmodel_module, 'BUILD', build_info(channel=BuildChannel.DEV))
+        monkeypatch.setattr(viewmodel_module, 'APP_INFO', fake_app_info(channel=AppChannel.DEV))
         h.use_case.check_results.append(_found(_V10))
 
         # When
@@ -555,7 +557,7 @@ class TestUpdatesViewModelInstall:
         h.run()
 
         # Then
-        assert h.use_case.installs == [_V10]
+        assert h.install_use_case.installs == [_V10]
         assert h.installs == 1
         assert h.vm.status.state is UpdateState.INSTALLING
 
@@ -573,7 +575,7 @@ class TestUpdatesViewModelInstall:
         h.run()
 
         # Then
-        assert h.use_case.installs == []
+        assert h.install_use_case.installs == []
         assert h.installs == 0
 
     def test_without_release_does_not_install(self, h: _Harness) -> None:
@@ -586,7 +588,7 @@ class TestUpdatesViewModelInstall:
         h.run()
 
         # Then
-        assert h.use_case.installs == []
+        assert h.install_use_case.installs == []
 
     def test_double_click_installs_once(self, h: _Harness) -> None:
         """Clique duplo em instalar não lança o instalador duas vezes."""
@@ -599,13 +601,13 @@ class TestUpdatesViewModelInstall:
         h.run()
 
         # Then
-        assert h.use_case.installs == [_V10]
+        assert h.install_use_case.installs == [_V10]
 
     def test_refused_file_clears_it_and_is_verify_failed(self, h: _Harness) -> None:
         """Arquivo recusado na conferência final é apagado e conta como falha de verificação."""
         # Given
         h.seed(UpdateState.READY, _V10, failures=1)
-        h.use_case.install_error = UpdateVerificationError('hash')
+        h.install_use_case.error = UpdateVerificationError('hash')
 
         # When
         h.vm.install()
@@ -621,7 +623,7 @@ class TestUpdatesViewModelInstall:
         """Falha ao lançar o instalador mantém o arquivo e conta uma falha."""
         # Given
         h.seed(UpdateState.READY, _V10, failures=0)
-        h.use_case.install_error = error
+        h.install_use_case.error = error
 
         # When
         h.vm.install()
@@ -636,17 +638,17 @@ class TestUpdatesViewModelInstall:
         """Depois de INSTALL_FAILED, tentar de novo instala."""
         # Given
         h.seed(UpdateState.READY, _V10)
-        h.use_case.install_error = OSError('em uso')
+        h.install_use_case.error = OSError('em uso')
         h.vm.install()
         h.run()
-        h.use_case.install_error = None
+        h.install_use_case.error = None
 
         # When
         h.vm.install()
         h.run()
 
         # Then
-        assert h.use_case.installs == [_V10, _V10]
+        assert h.install_use_case.installs == [_V10, _V10]
         assert h.installs == 1
 
 
@@ -663,7 +665,7 @@ class TestUpdatesViewModelWaiting:
 
         # Then
         assert h.vm.status == UpdateStatusModel(UpdateState.WAITING, _V10, failures=1)
-        assert h.use_case.installs == []
+        assert h.install_use_case.installs == []
         assert [interval for interval, _ in h.timer.scheduled] == [200]
 
     def test_keeps_waiting_while_still_busy(self, h: _Harness) -> None:
@@ -681,7 +683,7 @@ class TestUpdatesViewModelWaiting:
         # Then
         assert h.vm.status.state is UpdateState.WAITING
         assert len(h.timer.scheduled) == 1
-        assert h.use_case.installs == []
+        assert h.install_use_case.installs == []
 
     def test_installs_by_itself_when_everything_finishes(self, h: _Harness) -> None:
         """Quando o último trabalho termina, a instalação começa sem novo clique, uma vez."""
@@ -697,7 +699,7 @@ class TestUpdatesViewModelWaiting:
         h.run()
 
         # Then
-        assert h.use_case.installs == [_V10]
+        assert h.install_use_case.installs == [_V10]
         assert h.installs == 1
         assert h.timer.scheduled == []
 
@@ -714,7 +716,7 @@ class TestUpdatesViewModelWaiting:
 
         # Then
         assert h.vm.status.state is UpdateState.WAITING
-        assert h.use_case.installs == []
+        assert h.install_use_case.installs == []
 
     def test_waits_from_install_failed_and_returns_there(self, h: _Harness) -> None:
         """Também espera a partir de INSTALL_FAILED; ao desistir volta a ele, com as falhas."""
@@ -744,7 +746,7 @@ class TestUpdatesViewModelWaiting:
 
         # Then
         assert h.vm.status == UpdateStatusModel(UpdateState.READY, _V10, failures=1)
-        assert h.use_case.installs == []
+        assert h.install_use_case.installs == []
         assert h.installs == 0
 
     @pytest.mark.parametrize('state', [UpdateState.READY, UpdateState.INSTALL_FAILED, UpdateState.AVAILABLE,
@@ -773,7 +775,7 @@ class TestUpdatesViewModelWaiting:
 
         # Then
         assert h.vm.status.state is UpdateState.INSTALLING
-        assert h.use_case.installs == [_V10]
+        assert h.install_use_case.installs == [_V10]
 
     def test_double_click_while_waiting_installs_once(self, h: _Harness) -> None:
         """Dois cliques na espera não agendam duas instalações."""
@@ -790,7 +792,7 @@ class TestUpdatesViewModelWaiting:
         h.run()
 
         # Then
-        assert h.use_case.installs == [_V10]
+        assert h.install_use_case.installs == [_V10]
         assert h.installs == 1
 
     def test_does_not_check_or_download_while_waiting(self, h: _Harness) -> None:
