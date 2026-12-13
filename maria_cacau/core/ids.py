@@ -41,6 +41,17 @@ class DeliveriesId(StrEnum):
     NO_PENDENT = "deliveries.no_pendent"
 
 
+class MetaId(StrEnum):
+    NUMBER = "meta.number"
+    SEARCH = "meta.search"
+    EMPTY_STATE = "meta.empty_state"
+    NOTICE = "meta.notice"
+    ORDER = "meta.order"
+    DATA = "meta.data"
+    NOTE = "meta.note"
+    SEND = "meta.send"
+
+
 class SidebarId(StrEnum):
     ROOT = "sidebar"
 

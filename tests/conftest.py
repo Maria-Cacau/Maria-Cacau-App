@@ -20,10 +20,12 @@ if sys.platform != "win32":
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from tests.support.app import main_window  # noqa: F401
-from tests.support.faults import sheet_fault  # noqa: F401
+from tests.support.faults import (meta_events, meta_fault,  # noqa: F401
+                                  sheet_fault)
 from tests.support.guards import (dialog_guard, expected_dialog,  # noqa: F401
                                   guards, network_guard)
 from tests.support.screens.deliveries import deliveries  # noqa: F401
+from tests.support.screens.meta import meta  # noqa: F401
 from tests.support.screens.products import products  # noqa: F401
 from tests.support.screens.settings import settings  # noqa: F401
 from tests.support.system import (clipboard, open_dialog,  # noqa: F401

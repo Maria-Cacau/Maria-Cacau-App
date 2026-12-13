@@ -10,6 +10,7 @@ from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from maria_cacau.assets import strings
+from maria_cacau.core.ids import MetaId
 
 from ..domain.models import (ConversionNoticeModel, ConversionRowModel,
                              ConversionScreenModel, NoticeLevel)
@@ -44,13 +45,16 @@ class MetaConversionView(QWidget):
     def _setup_components(self) -> None:
         # Input group (filtro)
         self._number = DSTextInput(
-            strings.META_FIELD_NUMBER, placeholder=strings.DLG_META_PLACEHOLDER
+            strings.META_FIELD_NUMBER,
+            placeholder=strings.DLG_META_PLACEHOLDER,
+            identifier=MetaId.NUMBER,
         )
 
         self._but_search = DSButton(
             strings.BTN_BUSCAR,
             DSButtonType.PRIMARY,
             image=DSImage.from_icon(DSIcon.SEARCH),
+            identifier=MetaId.SEARCH,
         )
 
         self._filters = DSInputGroup(inputs=[self._number], actions=[self._but_search])
@@ -61,22 +65,28 @@ class MetaConversionView(QWidget):
             strings.META_EMPTY_TITLE,
             strings.META_EMPTY_MESSAGE,
             image=DSImage.from_icon(DSIcon.SEARCH),
+            identifier=MetaId.EMPTY_STATE,
         )
 
         # Situação
         self._section = DSSectionHeader(strings.META_SECTION_STATUS)
         self._panel = DSContainer()
-        self._notice = DSNotice("")
-        self._order_list = DSDetailList(label_width=_LABEL_WIDTH, row_spacing=_ROW_SPACING)
+        self._notice = DSNotice("", identifier=MetaId.NOTICE)
+        self._order_list = DSDetailList(
+            label_width=_LABEL_WIDTH, row_spacing=_ROW_SPACING, identifier=MetaId.ORDER
+        )
         self._data_list = DSDetailList(
             title=strings.META_SECTION_DATA,
             label_width=_LABEL_WIDTH,
             row_spacing=_ROW_SPACING,
+            identifier=MetaId.DATA,
         )
-        self._note = DSLabel("", DSLabelStyle.body_muted)
+        self._note = DSLabel("", DSLabelStyle.body_muted, identifier=MetaId.NOTE)
         self._note.setWordWrap(True)
 
-        self._but_send = DSButton(strings.BTN_ENVIAR_META, DSButtonType.PRIMARY)
+        self._but_send = DSButton(
+            strings.BTN_ENVIAR_META, DSButtonType.PRIMARY, identifier=MetaId.SEND
+        )
 
     def _setup_layout(self) -> None:
         panel_layout = QVBoxLayout(self._panel)
