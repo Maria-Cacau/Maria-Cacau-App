@@ -2,12 +2,17 @@
 
 from dataclasses import dataclass
 from datetime import date, datetime
-from enum import Enum, auto
-
-META_STATUS_SENT = "Enviado"
+from enum import Enum, StrEnum, auto
 
 # A Meta recusa eventos com mais de 7 dias — mesma janela que o backend aplica no envio.
 WINDOW_DAYS = 7
+
+
+class MetaStatus(StrEnum):
+    """Valores de `Meta Status` que têm texto próprio na tela; os demais contam como já enviado."""
+
+    REJECTED = "Negado"
+    IGNORED  = "Ignorado"
 
 
 class ConversionState(Enum):

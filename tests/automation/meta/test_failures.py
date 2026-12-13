@@ -3,7 +3,7 @@
 Cenários:
 - MCBDD-68: Meta fora do ar falha com o motivo e o pedido continua podendo ser enviado;
 - MCBDD-69: tentar novamente depois de uma falha envia e mostra a data;
-- MCBDD-70: Meta recusou o pedido: falha com o motivo e a busca não o mostra como já enviado (falha hoje);
+- MCBDD-70: Meta recusou o pedido: falha com o motivo e a busca não o mostra como já enviado;
 - MCBDD-73: credenciais não configuradas ou expiradas falham, cada uma com o motivo;
 - MCBDD-74: valor zerado deixa buscar, mas o envio é recusado com o motivo;
 - MCBDD-77: buscar outro pedido depois de uma falha no envio não deixa sobra do anterior.
@@ -70,10 +70,6 @@ class TestMetaFailures:
         assert len(meta_events()) == 2
 
     @pytest.mark.scenario("MCBDD-70")
-    @pytest.mark.xfail(
-        strict=True,
-        reason="A recusa grava Negado na planilha e a busca seguinte mostra o pedido como já enviado.",
-    )
     def test_refused_order_fails_and_is_not_shown_as_sent(
         self, meta: MetaScreen, meta_fault: Callable
     ):
@@ -92,7 +88,8 @@ class TestMetaFailures:
         meta.search(NUMBER_COMPLETE)
 
         # Then
-        assert strings.META_ALREADY_SENT_NO_DATE not in meta.notice
+        assert meta.notice == strings.META_REJECTED
+        assert not meta.can_send
 
     @pytest.mark.scenario("MCBDD-73")
     def test_credentials_not_configured_or_expired_fail_with_their_reason(
