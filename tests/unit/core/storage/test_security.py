@@ -11,7 +11,7 @@ Cenários:
 - apagar: com índice remove do destino e do índice; sem índice remove de onde estiver; nada a apagar
   devolve falso;
 - índice aponta para o cofre mas o cofre está indisponível: ler, salvar, apagar e limpar usam o arquivo;
-- apagar com índice defasado ou perdido não deixa uma cópia que a leitura ache depois (hoje deixa, xfail);
+- apagar com índice defasado ou perdido não deixa uma cópia que a leitura ache depois;
 - limpar tudo: remove do cofre as chaves do índice, os arquivos e o índice.
 
 Fora deste arquivo: cada backend sozinho e o formato do índice (arquivos próprios).
@@ -352,10 +352,6 @@ class TestSecurityStorageDelete:
         assert deleted is False
         assert _indexed(KEY) is None
 
-    @pytest.mark.xfail(
-        strict=True, raises=AssertionError,
-        reason="_security.py delete: com índice defasado só apaga no destino indexado e a leitura acha a cópia no outro",
-    )
     def test_delete_with_stale_index_leaves_no_copy_behind(self) -> None:
         """Índice aponta o cofre mas o segredo está no arquivo: depois de apagar, nada pode ser lido."""
         # Given
@@ -369,10 +365,6 @@ class TestSecurityStorageDelete:
         # Then
         assert storage.retrieve(KEY) is None
 
-    @pytest.mark.xfail(
-        strict=True, raises=AssertionError,
-        reason="_security.py delete: sem índice o `any` para na primeira cópia e a outra continua legível",
-    )
     def test_delete_with_lost_index_leaves_no_copy_behind(self) -> None:
         """Índice perdido e o segredo nos dois lugares: depois de apagar, nada pode ser lido."""
         # Given

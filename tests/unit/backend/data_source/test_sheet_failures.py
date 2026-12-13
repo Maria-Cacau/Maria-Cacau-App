@@ -2,12 +2,11 @@
 sessão HTTP falsa que responde ou levanta o que o Google/rede levantaria.
 
 Cenários:
-- planilha inexistente (404) responde DS10/404 e sem permissão (403) responde DS11/403 (xfail: hoje a abertura
-  fica dentro de `handle_api`, que não conhece essas falhas, e vira 500 `SERVER_ERROR`);
+- planilha inexistente (404) responde DS10/404 e sem permissão (403) responde DS11/403;
 - 429 ao abrir a planilha responde DS14/429; outro status do Google, DS15/502;
 - sem internet (`ConnectionError`) responde DS06/503 e tempo de leitura esgotado DS07/504; tempo de conexão
-  esgotado deve ser DS07 (xfail) e falha de transporte ao renovar o token deve ser DS06 (xfail);
-- período com espaços ao redor das datas é aceito como a data avulsa (xfail: `date_range` não os remove).
+  esgotado DS07 e falha de transporte ao renovar o token DS06;
+- período com espaços ao redor das datas é aceito como a data avulsa.
 
 Fora deste arquivo: a tradução isolada de cada exceção (`test_handler.py`) e o status de cada erro (`test_mapper.py`).
 """
@@ -77,16 +76,12 @@ def list_orders() -> tuple[int, dict]:
     return response.status_code, response.json()
 
 
-def bug(reason: str, raises: type[Exception] = AssertionError):
-    return pytest.mark.xfail(strict=True, raises=raises, reason=reason)
-
-
 class TestSheetOpeningFailures:
     @pytest.mark.parametrize(
         ("status", "code", "http"),
         [
-            pytest.param(404, "DS10", 404, marks=bug("O gspread levanta `SpreadsheetNotFound` no 404 e a abertura está dentro de `handle_api`, que não a trata: o servidor responde 500.")),
-            pytest.param(403, "DS11", 403, marks=bug("O gspread levanta `PermissionError` no 403 e nada o converte: o servidor responde 500.")),
+            (404, "DS10", 404),
+            (403, "DS11", 403),
             (429, "DS14", 429),
             (500, "DS15", 502),
         ],
@@ -107,8 +102,8 @@ class TestSheetOpeningFailures:
         [
             (requests.exceptions.ConnectionError(), "DS06", 503),
             (requests.exceptions.ReadTimeout(), "DS07", 504),
-            pytest.param(requests.exceptions.ConnectTimeout(), "DS07", 504, marks=bug("`ConnectTimeout` é capturado como `ConnectionError`: responde DS06/503.")),
-            pytest.param(google.auth.exceptions.TransportError(), "DS06", 503, marks=bug("`TransportError` ao renovar o token não é capturado por `handle_api`: responde 500.")),
+            (requests.exceptions.ConnectTimeout(), "DS07", 504),
+            (google.auth.exceptions.TransportError(), "DS06", 503),
         ],
     )
     def test_network_failure_on_open_becomes_its_error(self, monkeypatch, raised: Exception, code: str, http: int) -> None:
@@ -124,10 +119,6 @@ class TestSheetOpeningFailures:
 
 
 class TestPeriodWithSpaces:
-    @pytest.mark.xfail(
-        strict=True, raises=ValueError,
-        reason="`validate_date` aceita espaços ao redor, mas `date_range` usa `to_datetime` sem remover: ValueError (500).",
-    )
     def test_period_with_surrounding_spaces_is_accepted(self) -> None:
         """Como a data avulsa, o período aceita espaços ao redor e pede os dias de 01 a 03."""
         # Given

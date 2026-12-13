@@ -10,7 +10,7 @@ Cenários de `configure`:
 - Meta no arquivo: token, dataset e código de teste salvos (código vazio ou ausente vira nulo);
 - bloco da Meta inválido (não é objeto, token ou dataset ausente, vazio ou só espaços): AUTH002 sem
   chamar o backend nem salvar nada, nem do certificado;
-- bloco do app que não é objeto: AUTH002 (hoje quebra ou passa, ver os xfail);
+- bloco do app que não é objeto: AUTH002;
 - dataset numérico no arquivo é aceito e guardado como veio;
 - arquivo sem bloco do app, ou com bloco sem Meta: nada da Meta é salvo;
 - falha com certificado, nome do arquivo e Meta já guardados (arquivo ruim, recusa DS04 e DS05, outro
@@ -280,10 +280,6 @@ class TestAuthRepositoryConfigureMeta:
         # Then
         assert _saved_meta() == ("tok-3", {"dataset_id": dataset_id, "test_event_code": None})
 
-    @pytest.mark.xfail(
-        strict=True, raises=TypeError,
-        reason="repository.py _parse_meta: `\"meta\" not in block` levanta TypeError quando o bloco não é objeto",
-    )
     @pytest.mark.parametrize("block", [5, 1.5, True, ["meta"], "meta"])
     def test_app_block_that_is_not_an_object_is_invalid_meta_crashing(
         self, tmp_path: Path, backend: BackendSpy, block: object,
@@ -300,10 +296,6 @@ class TestAuthRepositoryConfigureMeta:
         assert backend.requests == []
         assert _nothing_saved()
 
-    @pytest.mark.xfail(
-        strict=True, raises=pytest.fail.Exception,
-        reason="repository.py _parse_meta: bloco do app que é texto ou lista sem `meta` passa como se não houvesse Meta",
-    )
     @pytest.mark.parametrize("block", ["texto", [], ""])
     def test_app_block_that_is_not_an_object_is_invalid_meta_passing(
         self, tmp_path: Path, backend: BackendSpy, block: object,
@@ -340,6 +332,7 @@ class TestAuthRepositoryConfigureMeta:
         {"access_token": "   ", "dataset_id": "d"},
         {"access_token": "t", "dataset_id": "  \t"},
         {"access_token": None, "dataset_id": "d"},
+        {"access_token": 123456, "dataset_id": "d"},
         {"access_token": "t", "dataset_id": None},
     ])
     def test_invalid_meta_block_saves_nothing(

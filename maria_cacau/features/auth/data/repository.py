@@ -80,11 +80,15 @@ class AuthRepository:
         return removed
 
     @staticmethod
-    def _parse_meta(block: dict | None) -> dict | None:
+    def _parse_meta(block: object) -> dict | None:
         """Valida antes de qualquer gravação — bloco inválido não salva nada, nem pela metade."""
-        if block is None or "meta" not in block:
+        if block is None:
+            return None
+        if not isinstance(block, dict):
+            raise InvalidMetaCredentialsError()
+        if "meta" not in block:
             return None
         meta = block["meta"]
-        if not isinstance(meta, dict) or not str(meta.get("access_token") or "").strip() or not str(meta.get("dataset_id") or "").strip():
+        if not isinstance(meta, dict) or not isinstance(meta.get("access_token"), str) or not meta["access_token"].strip() or not str(meta.get("dataset_id") or "").strip():
             raise InvalidMetaCredentialsError()
         return meta
