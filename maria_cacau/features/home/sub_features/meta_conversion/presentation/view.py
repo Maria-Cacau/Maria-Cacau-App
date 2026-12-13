@@ -15,6 +15,7 @@ from maria_cacau.assets import strings
 from ..domain.models import (ConversionNoticeModel, ConversionRowModel,
                              ConversionScreenModel, NoticeLevel)
 
+_ROW_SPACING = 4
 _LABEL_WIDTH = 180
 _PANEL_SIDE_MARGIN = 18
 
@@ -67,9 +68,11 @@ class MetaConversionView(QWidget):
         self._section = DSSectionHeader(strings.META_SECTION_STATUS)
         self._panel = DSContainer()
         self._notice = DSNotice("")
-        self._order_list = DSDetailList(label_width=_LABEL_WIDTH)
+        self._order_list = DSDetailList(label_width=_LABEL_WIDTH, row_spacing=_ROW_SPACING)
         self._data_list = DSDetailList(
-            title=strings.META_SECTION_DATA, label_width=_LABEL_WIDTH
+            title=strings.META_SECTION_DATA,
+            label_width=_LABEL_WIDTH,
+            row_spacing=_ROW_SPACING,
         )
         self._note = DSLabel("", DSLabelStyle.body_muted)
         self._note.setWordWrap(True)
