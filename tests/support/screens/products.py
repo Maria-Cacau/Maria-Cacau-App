@@ -8,7 +8,8 @@ from mc_designsystem.helpers import DSIdentifierPart, ds_part_name
 from pytestqt.qtbot import QtBot
 
 from maria_cacau.core.ids import ProductsId
-from maria_cacau.features.home.sub_features.summary.domain.signals import signals
+from maria_cacau.features.home.sub_features.summary.domain.signals import \
+    signals
 
 from ._screen import Screen
 

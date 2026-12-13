@@ -15,5 +15,6 @@ if "maria_cacau.core.environment" in sys.modules and os.environ.get("MC_ENVIRONM
 os.environ["MC_ENVIRONMENT"] = "test"
 
 from tests.support.app import main_window  # noqa: F401
-from tests.support.guards import dialog_guard, guards, network_guard  # noqa: F401
+from tests.support.guards import (dialog_guard, guards,  # noqa: F401
+                                  network_guard)
 from tests.support.screens.products import products  # noqa: F401
