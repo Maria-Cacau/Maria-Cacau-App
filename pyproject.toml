@@ -8,7 +8,7 @@ version = "5.1.0"
 description = "Ferramenta de consultas operacionais Maria Cacau"
 authors = [{name = "Gui Reis", email = "gui.sreis25@gmail.com"}]
 dependencies = [
-    "mc-designsystem==1.0.0",
+    "mc-designsystem==2.0.0",
     "PyQt6",
     "pandas",
     "openpyxl",
@@ -27,10 +27,28 @@ maria-cacau = "maria_cacau.__main__:main"
 [project.optional-dependencies]
 build = ["nuitka", "zstandard"]
 dev   = ["isort"]
+test  = ["pytest", "pytest-qt", "pytest-timeout"]
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["maria_cacau*"]
+
+
+[tool.ruff.lint]
+# A ordem dos imports é do isort (rodado pelo CI na develop e nas épicas); o formato dele difere do ruff.
+ignore = ["I"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+# ViewModels rodam no ThreadPoolExecutor: todo erro precisa virar signal de erro para a UI.
+"**/viewmodel.py" = ["BLE001"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+qt_api = "pyqt6"
+timeout = 60
+markers = ["scenario(id): id do cenário aprovado que o teste automatizado cobre"]
 
 [tool.maria-cacau]
 year    = "2026"

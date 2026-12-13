@@ -8,9 +8,9 @@ from ._location import StorageLocation
 from ._security import SecurityStorage
 
 __all__ = [
-    'StorageHandler',
-    'SecurityStorage',
     'CacheStorage',
+    'SecurityStorage',
+    'StorageHandler',
     'StorageKey',
     'StorageLocation',
 ]

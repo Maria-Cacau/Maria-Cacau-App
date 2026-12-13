@@ -2,9 +2,10 @@
 
 from pathlib import Path
 
+from ..environment import DATA_DIR
 from ._handler import StorageHandler
 
-_BASE_DIR = Path.home() / '.mariacacau'
+_BASE_DIR = DATA_DIR
 
 
 class FileStorage(StorageHandler[str]):

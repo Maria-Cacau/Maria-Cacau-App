@@ -1,6 +1,7 @@
 import gspread
 from gspread.utils import rowcol_to_a1
 
+from ...core.observability import AppEvent, observability
 from . import _utils as utils
 from .errors._errors import (OrderNotFoundError, SheetColumnNotFoundError,
                              SheetWriteError, UnexpectedSheetStructureError)
@@ -35,8 +36,8 @@ class _SheetsViewModel:
     def prewarm(self) -> None:
         try:
             self._load_schema(self.database)
-        except Exception:
-            pass
+        except Exception as e:  # noqa: BLE001 - pré-aquecimento é só otimização: a falha reaparece na primeira leitura real.
+            observability.log(AppEvent.ERROR, msg=str(e), where='_SheetsViewModel.prewarm')
 
     def on_api_error(self) -> None:
         self._worksheet = None
@@ -143,7 +144,7 @@ class _SheetsViewModel:
 
         try:
             worksheet.batch_update(updates)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - qualquer falha do gspread/rede vira SheetWriteError.
             raise SheetWriteError(cause=exc)
 
     def _locate_for_write(self, worksheet: gspread.Worksheet, number: str, fields: list[str]) -> tuple[int, dict[str, int]]:

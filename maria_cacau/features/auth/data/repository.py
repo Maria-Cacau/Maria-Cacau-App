@@ -3,32 +3,48 @@
 import json
 from pathlib import Path
 
+from maria_cacau.core.environment import DATA_DIR
+from maria_cacau.core.network import HTTPResponseError
 from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
+from maria_cacau.features._shared import ErrorMapper
 
-from ..domain.errors import (InvalidMetaCredentialsError,
+from ..domain.errors import (InvalidCertificateFileError,
+                             InvalidMetaCredentialsError,
                              NoCachedCredentialsError)
 from .apis import ConnectAuthAPI, DisconnectAuthAPI
-
-_CREDENTIALS_KEY = "google-credentials"
 
 # Bloco próprio do app dentro do JSON da service account — sai antes de salvar, para a credencial
 # do Google guardada continuar idêntica ao arquivo original.
 _APP_BLOCK = "maria_cacau"
 
+_REJECTED_CREDENTIALS_CODES = {"DS04", "DS05"}
+
 _security = SecurityStorage()
-_cache    = CacheStorage(Path.home() / ".mariacacau")
+_cache    = CacheStorage(DATA_DIR)
 
 
 class AuthRepository:
-    def configure(self, path: str) -> None:
+    def configure(self, path: str, sheet_id: str | None = None) -> None:
         """Lê o JSON do caminho, envia ao backend e persiste apenas se der sucesso."""
-        with open(path, encoding="utf-8") as f:
-            credentials = json.load(f)
+        try:
+            with open(path, encoding="utf-8") as f:
+                credentials = json.load(f)
+        except ValueError:
+            raise InvalidCertificateFileError("O arquivo não é um JSON válido.")
+        if not isinstance(credentials, dict):
+            raise InvalidCertificateFileError("O JSON do arquivo não é um objeto.")
 
         meta = self._parse_meta(credentials.pop(_APP_BLOCK, None))
 
-        ConnectAuthAPI().with_credentials(credentials).call()
-        _security.save(json.dumps(credentials), _CREDENTIALS_KEY)
+        try:
+            ConnectAuthAPI().with_credentials(credentials, sheet_id=sheet_id).call()
+        except HTTPResponseError as e:
+            error = ErrorMapper.from_response(e)
+            if error.code in _REJECTED_CREDENTIALS_CODES:
+                raise InvalidCertificateFileError(error.dev_message)
+            raise error
+        _security.save(json.dumps(credentials), StorageKey.GOOGLE_CREDENTIALS)
+        _cache.save(Path(path).name, StorageKey.GOOGLE_CREDENTIALS_FILE)
 
         if meta:
             _security.save(meta["access_token"], StorageKey.META_ACCESS_TOKEN)
@@ -36,6 +52,8 @@ class AuthRepository:
                 {"dataset_id": meta["dataset_id"], "test_event_code": meta.get("test_event_code") or None},
                 StorageKey.META_SETTINGS,
             )
+        else:
+            self._clear_meta()
 
     def pre_login(self, sheet_id: str | None) -> None:
         """Reenvia credenciais ao backend com o sheet_id atual."""
@@ -46,24 +64,37 @@ class AuthRepository:
 
     def read_credentials(self) -> dict | None:
         """Lê credenciais do storage sem fazer chamada HTTP."""
-        raw = _security.retrieve(_CREDENTIALS_KEY)
+        raw = _security.retrieve(StorageKey.GOOGLE_CREDENTIALS)
         return json.loads(raw) if raw else None
+
+    def read_credentials_file_name(self) -> str | None:
+        """Nome do arquivo (sem a pasta) escolhido na última configuração do certificado."""
+        return _cache.retrieve(StorageKey.GOOGLE_CREDENTIALS_FILE)
 
     def clear(self) -> bool:
         """Remove credenciais do storage e desautentica o backend."""
-        removed = _security.delete(_CREDENTIALS_KEY)
-        _security.delete(StorageKey.META_ACCESS_TOKEN)
-        _cache.delete(StorageKey.META_SETTINGS)
+        removed = _security.delete(StorageKey.GOOGLE_CREDENTIALS)
+        _cache.delete(StorageKey.GOOGLE_CREDENTIALS_FILE)
+        self._clear_meta()
         if removed:
             DisconnectAuthAPI().call()
         return removed
 
     @staticmethod
-    def _parse_meta(block: dict | None) -> dict | None:
+    def _clear_meta() -> None:
+        _security.delete(StorageKey.META_ACCESS_TOKEN)
+        _cache.delete(StorageKey.META_SETTINGS)
+
+    @staticmethod
+    def _parse_meta(block: object) -> dict | None:
         """Valida antes de qualquer gravação — bloco inválido não salva nada, nem pela metade."""
-        if block is None or "meta" not in block:
+        if block is None:
+            return None
+        if not isinstance(block, dict):
+            raise InvalidMetaCredentialsError()
+        if "meta" not in block:
             return None
         meta = block["meta"]
-        if not isinstance(meta, dict) or not str(meta.get("access_token") or "").strip() or not str(meta.get("dataset_id") or "").strip():
+        if not isinstance(meta, dict) or not isinstance(meta.get("access_token"), str) or not meta["access_token"].strip() or not str(meta.get("dataset_id") or "").strip():
             raise InvalidMetaCredentialsError()
         return meta

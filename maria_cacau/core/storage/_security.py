@@ -20,7 +20,7 @@ class SecurityStorage(StorageHandler[str]):
         self._index = StorageIndex()
         try:
             self._keychain: KeychainStorage | None = KeychainStorage()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - a inicialização do keyring varia por plataforma; sem ele cai no arquivo.
             self._keychain = None
             observability.log(StorageEvent.KEYCHAIN_UNAVAILABLE, error=str(exc))
 
@@ -62,13 +62,9 @@ class SecurityStorage(StorageHandler[str]):
         return None
 
     def delete(self, key: str) -> bool:
-        location = self._index.get(key)
-        if location is not None:
-            deleted = self._backend(location).delete(key)
-            self._index.delete(key)
-            return deleted
-
-        return any(backend.delete(key) for _, backend in self._probe_order())
+        results = [backend.delete(key) for _, backend in self._probe_order()]
+        self._index.delete(key)
+        return any(results)
 
     def clean_all(self) -> None:
         for key, location in self._index.items():

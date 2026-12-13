@@ -61,8 +61,8 @@ def to_ranges(row_numbers: list[int]) -> list[list[str]]:
 
 def date_range(start: str, end: str) -> set[str]:
     """Retorna o conjunto de todas as datas (DD/MM/YYYY) entre start e end, inclusive."""
-    d_start = to_datetime(start)
-    d_end   = to_datetime(end)
+    d_start = to_datetime(start.strip())
+    d_end   = to_datetime(end.strip())
     dates, current = set(), d_start
     while current <= d_end:
         dates.add(current.strftime(DateFormat.BR_FULL))

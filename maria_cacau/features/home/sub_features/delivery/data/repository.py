@@ -5,7 +5,7 @@ from maria_cacau.core.network import HTTPResponseError
 from maria_cacau.core.services import Services
 from maria_cacau.features._shared import ErrorMapper
 
-from ..domain.models import DeliveriesSummary, PendentOrder
+from ..domain.models import DeliveriesSummary, PendentRowModel
 from .apis import DeliveriesAPI, PaymentsPendentAPI
 from .mapper import DeliveriesMapper, PaymentsMapper
 
@@ -21,7 +21,7 @@ class OrdersRepository:
             bus.request_finished.emit(Services.DELIVERY)
         return DeliveriesMapper.from_response(response)
 
-    def get_pendent_payments(self, date: str) -> list[PendentOrder]:
+    def get_pendent_payments(self, date: str) -> list[PendentRowModel]:
         bus.request_started.emit(Services.PAYMENTS)
         try:
             response = PaymentsPendentAPI().for_date(date).call()

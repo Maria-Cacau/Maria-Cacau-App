@@ -14,9 +14,18 @@ import json
 import threading
 from pathlib import Path
 
+from ..environment import DATA_DIR
 from ._location import StorageLocation
 
-_INDEX_PATH = Path.home() / '.mariacacau' / 'storage-index'
+_INDEX_PATH = DATA_DIR / 'storage-index'
+
+
+def _to_location(value: str | None) -> StorageLocation | None:
+    """Destino desconhecido (índice de outra versão ou editado à mão) vale como ausente."""
+    try:
+        return StorageLocation(value)
+    except ValueError:
+        return None
 
 
 class StorageIndex:
@@ -28,7 +37,7 @@ class StorageIndex:
     def get(self, key: str) -> StorageLocation | None:
         with self._lock:
             value = self._data.get(key)
-        return StorageLocation(value) if value else None
+        return _to_location(value)
 
     def set(self, key: str, location: StorageLocation) -> None:
         with self._lock:
@@ -47,15 +56,17 @@ class StorageIndex:
 
     def items(self) -> list[tuple[str, StorageLocation]]:
         with self._lock:
-            return [(key, StorageLocation(value)) for key, value in self._data.items()]
+            pairs = [(key, _to_location(value)) for key, value in self._data.items()]
+        return [(key, location) for key, location in pairs if location is not None]
 
     def _load(self) -> dict[str, str]:
         if not self._path.exists():
             return {}
         try:
-            return json.loads(self._path.read_text(encoding='utf-8'))
-        except Exception:
+            data = json.loads(self._path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
             return {}
+        return data if isinstance(data, dict) else {}
 
     def _save(self) -> None:
         self._path.parent.mkdir(parents=True, exist_ok=True)
