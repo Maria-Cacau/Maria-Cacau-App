@@ -8,13 +8,12 @@ from typing import Final
 from maria_cacau.core.build import BUILD, BuildChannel
 from maria_cacau.core.observability import observability
 
+from ..constants import PROGRESS_INTERVAL
 from ..domain.errors import UpdateCancelledError, UpdateVerificationError
 from ..domain.events import FeatureEvents
 from ..domain.models import UpdateState, UpdateStatusModel
 from ..domain.signals import signals
 from ..domain.use_case import UpdatesUseCase
-
-_PROGRESS_INTERVAL = 0.1
 
 _BUSY: Final = {UpdateState.CHECKING, UpdateState.DOWNLOADING, UpdateState.INSTALLING}
 _DOWNLOADABLE: Final = {UpdateState.AVAILABLE, UpdateState.DOWNLOAD_FAILED, UpdateState.VERIFY_FAILED}
@@ -105,7 +104,7 @@ class UpdatesViewModel:
         def on_progress(received: int) -> None:
             nonlocal last_emit
             now = time.monotonic()
-            if now - last_emit < _PROGRESS_INTERVAL:
+            if now - last_emit < PROGRESS_INTERVAL:
                 return
             last_emit = now
             self._set_status(replace(self._status, received=received))
