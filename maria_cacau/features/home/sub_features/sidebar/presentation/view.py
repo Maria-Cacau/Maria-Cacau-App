@@ -15,8 +15,13 @@ class SidebarView(DSSidebar):
         ))
 
     def setup_items(self, items: list[SidebarItemModel]) -> None:
-        nav_items = [DSNavItem(i.item, i.title, DSImage.from_icon(i.icon)) for i in items]
-        self.add_group(strings.SIDEBAR_GROUP_QUERIES, nav_items)
+        groups: dict[str, list[DSNavItem]] = {}
+        for i in items:
+            groups.setdefault(i.group, []).append(
+                DSNavItem(i.item, i.title, DSImage.from_icon(i.icon))
+            )
+        for title, nav_items in groups.items():
+            self.add_group(title, nav_items)
 
     def select(self, item: SidebarItem) -> None:
         self.set_current(item)

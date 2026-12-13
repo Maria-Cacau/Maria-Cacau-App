@@ -3,11 +3,12 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
-from maria_cacau.core.helpers import format_brl
+from maria_cacau.core.helpers import format_brl, format_int
 
 from ..data import OrdersRepository
-from .models import (DeliveryModel, DeliveryStatsModel, DeliverySummaryModel,
-                     PendentRowModel, PendentTableRowModel)
+from .models import (CarrierRowModel, DeliveryCount, DeliveryModel,
+                     DeliveryStatsModel, DeliverySummaryModel, PendentRowModel,
+                     PendentTableRowModel)
 
 _API_DATE_FORMAT = "%d/%m/%y"
 _LABEL_DATE_FORMAT = "%d/%m"
@@ -27,6 +28,7 @@ class DeliveryUseCase:
                 pendent=len(orders.pendent_orders),
                 carriers=len(orders.deliveries.deliveries),
             ),
+            carrier_rows=_carrier_rows(orders.deliveries.deliveries),
             pendent_rows=[_table_row(o) for o in orders.pendent_orders],
             report=_build_report(orders, date),
         )
@@ -41,6 +43,14 @@ class DeliveryUseCase:
             deliveries=future_deliveries.result(),
             pendent_orders=future_payments.result(),
         )
+
+
+def _carrier_rows(deliveries: list[DeliveryCount]) -> list[CarrierRowModel]:
+    ordered = sorted(deliveries, key=lambda d: (-d.count, d.type))
+    return [
+        CarrierRowModel(label=d.type, value=d.count, text=format_int(d.count))
+        for d in ordered
+    ]
 
 
 def _table_row(order: PendentRowModel) -> PendentTableRowModel:

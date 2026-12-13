@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import QWidget
 class SidebarItem(Enum):
     PRODUCTS   = 'products'
     DELIVERIES = 'deliveries'
+    META       = 'meta'
 
 
 class SidebarScreen(Protocol):
@@ -20,9 +21,10 @@ class SidebarScreen(Protocol):
 
 @dataclass(frozen=True)
 class SidebarItemModel:
-    """`make_screen` cria a tela do item; só é chamada na primeira vez que o item é aberto."""
+    """`group` é o rótulo do grupo da sidebar; itens com o mesmo rótulo ficam juntos. `make_screen` cria a tela do item; só é chamada na primeira vez que o item é aberto."""
 
     item: SidebarItem
+    group: str
     title: str
     icon: DSIcon
     make_screen: Callable[[], SidebarScreen]

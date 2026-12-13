@@ -38,7 +38,7 @@ class ConversionOrderModel:
         if self.meta_status is not None:
             return ConversionState.HANDLED
 
-        payment_day = self._payment_day()
+        payment_day = self.payment_day()
         if payment_day and (today - payment_day).days > WINDOW_DAYS:
             return ConversionState.OUTSIDE_WINDOW
 
@@ -47,10 +47,44 @@ class ConversionOrderModel:
 
         return ConversionState.READY
 
-    def _payment_day(self) -> date | None:
+    def payment_day(self) -> date | None:
         for fmt in ("%d/%m/%Y", "%d/%m/%y"):
             try:
                 return datetime.strptime(self.first_payment_date or "", fmt).date()
             except ValueError:
                 continue
         return None
+
+
+class NoticeLevel(Enum):
+    SUCCESS = auto()
+    WARNING = auto()
+    ERROR   = auto()
+
+
+@dataclass(frozen=True)
+class ConversionNoticeModel:
+    level: NoticeLevel
+    text:  str
+
+
+@dataclass(frozen=True)
+class ConversionRowModel:
+    """`ok` é `None` nas linhas sem verificação; `mono` pede a fonte de números."""
+
+    label: str
+    value: str
+    mono:  bool = False
+    ok:    bool | None = None
+
+
+@dataclass(frozen=True)
+class ConversionScreenModel:
+    """Pedido pronto para exibição: a view não decide regra nenhuma, só desenha o que está aqui."""
+
+    number:     str
+    notice:     ConversionNoticeModel
+    order_rows: list[ConversionRowModel]
+    data_rows:  list[ConversionRowModel]
+    note:       str | None
+    can_send:   bool
