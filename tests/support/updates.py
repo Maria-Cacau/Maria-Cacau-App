@@ -23,8 +23,9 @@ import requests
 from maria_cacau.core.app_info import AppChannel, AppInfo
 from maria_cacau.features.updates.constants import (ASSET_URL_PREFIX,
                                                     MANIFEST_URL)
-from maria_cacau.features.updates.data import UpdateInstaller
 from maria_cacau.features.updates.data import data_source as data_source_module
+from maria_cacau.features.updates.domain.install_use_case import \
+    InstallUpdateUseCase
 from maria_cacau.features.updates.presentation import controller as controller_module
 from maria_cacau.testing._sheets import _FakeWorksheet
 
@@ -254,7 +255,7 @@ def release_source(monkeypatch: pytest.MonkeyPatch) -> Iterator[ReleaseSource]:
 @pytest.fixture
 def installer(monkeypatch: pytest.MonkeyPatch, qtbot) -> Iterator[Installer]:
     double = Installer()
-    monkeypatch.setattr(UpdateInstaller, "launch", lambda _installer, path: double.launch(path))
+    monkeypatch.setattr(InstallUpdateUseCase, "_launch", lambda _use_case, path: double.launch(path))
     monkeypatch.setattr(controller_module, "QApplication", SimpleNamespace(quit=double.quit))
     yield double
     if double.launches:
