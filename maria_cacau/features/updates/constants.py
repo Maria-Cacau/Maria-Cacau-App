@@ -6,6 +6,13 @@ from typing import Final
 MANIFEST_URL: Final     = 'https://github.com/Maria-Cacau/Maria-Cacau-App/releases/latest/download/latest.json'
 ASSET_URL_PREFIX: Final = 'https://github.com/Maria-Cacau/Maria-Cacau-App/releases/download/'
 
+# Chaves que podem assinar uma versão: a em uso e a de reserva. A reserva vai desde já porque um app
+# que não a conhece recusaria tudo o que ela assinar, e só reinstalando voltaria a atualizar.
+PUBLIC_KEYS: Final = (
+    '9ZAgQ0n1ZxpyvKdZarIs43om9ONwV3bmtAm7Q/LDj18=',
+    'tqm2+2bREwvW1dh1d7bVIpRYhKh/jJwWtuCVjX4eE4s=',
+)
+
 # Rede: (conectar, receber), em segundos
 MANIFEST_TIMEOUT: Final = (10, 15)
 DOWNLOAD_TIMEOUT: Final = (10, 30)

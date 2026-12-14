@@ -7,9 +7,10 @@ from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.storage import CacheStorage
 
 from ..constants import ASSET_URL_PREFIX
-from ..domain.errors import UpdateError
+from ..domain.errors import UpdateError, UpdateVerificationError
 from ..domain.models import ReleaseModel, parse_version
 from .data_source import UpdatesDataSource
+from .signature import is_signed
 
 _SHA256_RE = re.compile(r'[0-9a-fA-F]{64}')
 _CHECK_KEY = 'update-check'
@@ -41,7 +42,10 @@ class UpdatesRepository:
         self._cache  = CacheStorage(DATA_DIR)
 
     def fetch_latest(self) -> ReleaseModel:
-        return _parse_release(self._source.fetch_manifest())
+        manifest = self._source.fetch_manifest()
+        if not isinstance(manifest, dict) or not is_signed(manifest):
+            raise UpdateVerificationError('O manifesto não foi assinado por uma chave do app.')
+        return _parse_release(manifest)
 
     def read_ready(self) -> ReleaseModel | None:
         """Versão já baixada, ou `None` se não há arquivo ou os dados dele não servem mais."""

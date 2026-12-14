@@ -24,9 +24,11 @@ from maria_cacau.core.app_info import AppChannel, AppInfo
 from maria_cacau.features.updates.constants import (ASSET_URL_PREFIX,
                                                     MANIFEST_URL)
 from maria_cacau.features.updates.data import data_source as data_source_module
+from maria_cacau.features.updates.data import signature as signature_module
 from maria_cacau.features.updates.domain.use_cases import InstallUpdateUseCase
 from maria_cacau.features.updates.presentation import controller as controller_module
 from maria_cacau.testing._sheets import _FakeWorksheet
+from tests.support.signing import TEST_PUBLIC_KEY, signed
 
 PRODUCTION = AppInfo("1.4.0", AppChannel.STABLE, "main", "a1b2c3d", datetime(2026, 12, 1, 10, 0))
 DEVELOPMENT = AppInfo("1.4.0", AppChannel.DEV, "feature/updates", "9f8e7d6", datetime(2026, 12, 10, 18, 30))
@@ -150,12 +152,12 @@ class ReleaseSource:
     def manifest(self) -> dict:
         assert self._version is not None, "Nenhuma release publicada"
         payload = self._payloads[self._version]
-        return {
+        return signed({
             "version": self._version,
             "url": f"{ASSET_URL_PREFIX}v{self._version}/Maria-Cacau-Setup.zip",
             "sha256": hashlib.sha256(payload).hexdigest(),
             "size": len(payload),
-        }
+        })
 
     ## Substituto de `requests.get`
 
@@ -246,6 +248,7 @@ class QueryGate:
 @pytest.fixture
 def release_source(monkeypatch: pytest.MonkeyPatch) -> Iterator[ReleaseSource]:
     source = ReleaseSource()
+    monkeypatch.setattr(signature_module, "PUBLIC_KEYS", (TEST_PUBLIC_KEY,))
     monkeypatch.setattr(data_source_module, "requests", SimpleNamespace(get=source.get))
     yield source
     source.release_everything()
