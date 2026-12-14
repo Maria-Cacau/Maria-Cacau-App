@@ -12,13 +12,14 @@ on:
         type: boolean
         default: false
 
-permissions:
-  contents: write
-  pull-requests: read
-  actions: write
+permissions: {}
 
 jobs:
   app-distribution:
+    permissions:
+      contents: write
+      pull-requests: read
+      actions: write
     uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-distribution.yml@v2
     with:
       clear-cache: ${{ inputs.clear-cache || false }}
