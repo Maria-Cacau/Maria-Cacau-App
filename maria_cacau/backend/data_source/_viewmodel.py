@@ -144,7 +144,7 @@ class _SheetsViewModel:
 
         try:
             worksheet.batch_update(updates)
-        except Exception as exc:  # noqa: BLE001 - qualquer falha do gspread/rede vira SheetWriteError.
+        except Exception as exc:
             raise SheetWriteError(cause=exc) from exc
 
     def _locate_for_write(self, worksheet: gspread.Worksheet, number: str, fields: list[str]) -> tuple[int, dict[str, int]]:

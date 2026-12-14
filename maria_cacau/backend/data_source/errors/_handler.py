@@ -60,7 +60,7 @@ class _SheetsGuard:
             raise CredentialsFormatError() from err
         except google.auth.exceptions.TransportError as err:
             raise NetworkUnavailableError() from err
-        except Exception as err:  # noqa: BLE001 - erro de autenticação não mapeado acima vira credencial inválida.
+        except Exception as err:
             raise InvalidCredentialsError() from err
 
     # ── Validações ────────────────────────────────────────────────────────
@@ -111,10 +111,9 @@ def handle_api(fn):
             raise SheetAccessDeniedError() from err
         except google.auth.exceptions.RefreshError as err:
             raise TokenExpiredError() from err
-        except google.auth.exceptions.TransportError as err:
-            raise NetworkUnavailableError() from err
+        # Timeout before ConnectionError: ConnectTimeout is both, and must stay a timeout.
         except requests.exceptions.Timeout as err:
             raise NetworkTimeoutError() from err
-        except requests.exceptions.ConnectionError as err:
+        except (google.auth.exceptions.TransportError, requests.exceptions.ConnectionError) as err:
             raise NetworkUnavailableError() from err
     return wrapper
