@@ -1,4 +1,4 @@
-"""View da feature Configurações: planilhas conectadas e certificado de acesso."""
+"""View da feature Configurações: planilhas conectadas, certificado de acesso e ajuda."""
 
 from collections.abc import Callable, Sequence
 
@@ -14,6 +14,7 @@ from mc_designsystem.tokens import LAYOUT, DSIcon, DSLabelStyle, DSStatusType
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
+from maria_cacau import __app_name__, __company__, __copyright__
 from maria_cacau.assets import strings
 from maria_cacau.core.ids import SettingsId
 
@@ -28,6 +29,7 @@ _STATUS_COLUMN_WIDTH = 150
 _ACTIONS_GAP = 7
 _TABLE_BUTTON_HEIGHT = 26
 _SHADOW_BLEED = 8
+_HELP_BUTTON_WIDTH = 200
 
 _ACTIONS_KEY = "actions"
 _BUTTON_WIDTH = DSButtonWidth.AUTO
@@ -44,6 +46,8 @@ class SettingsView(QWidget):
     remove_requested             = pyqtSignal(str, str)  # sheet_id, nome
     select_certificate_requested = pyqtSignal()
     clear_certificate_requested  = pyqtSignal()
+    documentation_requested      = pyqtSignal()
+    report_problem_requested     = pyqtSignal()
 
     def __init__(self, updates: QWidget) -> None:
         super().__init__()
@@ -60,6 +64,7 @@ class SettingsView(QWidget):
     def _setup_components(self) -> None:
         self._sheets = _SheetsSection()
         self._security = _SecuritySection()
+        self._help = _HelpSection()
 
     def _setup_layout(self) -> None:
         content = QWidget()
@@ -75,6 +80,7 @@ class SettingsView(QWidget):
         layout.addWidget(self._updates)
         layout.addWidget(self._sheets)
         layout.addWidget(self._security)
+        layout.addWidget(self._help)
         layout.addStretch(1)
 
         root = QVBoxLayout(self)
@@ -93,6 +99,9 @@ class SettingsView(QWidget):
 
         self._security.select_requested.connect(self.select_certificate_requested)
         self._security.clear_requested.connect(self.clear_certificate_requested)
+
+        self._help.documentation_requested.connect(self.documentation_requested)
+        self._help.report_problem_requested.connect(self.report_problem_requested)
 
     def _make_header(self) -> QVBoxLayout:
         header = QVBoxLayout()
@@ -297,6 +306,104 @@ class _SecuritySection(QWidget):
         self._cert_card.setVisible(certificate.configured)
         self._cert_empty_state.setVisible(not certificate.configured)
         self._cert_details.set_rows([self._detail_row(r) for r in certificate.rows])
+
+
+class _HelpSection(QWidget):
+    """Seção Ajuda: links de documentação e de problemas e os dados do app."""
+
+    documentation_requested  = pyqtSignal()
+    report_problem_requested = pyqtSignal()
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._setup_ui()
+
+    ## MARK: - Life Cycle
+
+    def _setup_ui(self) -> None:
+        self._setup_components()
+        self._setup_layout()
+        self._setup_actions()
+
+    def _setup_components(self) -> None:
+        # Cabeçalho e cartão da seção
+        self._header = DSSectionHeader(strings.SETTINGS_SECTION_HELP)
+        self._card = DSContainer()
+
+        # Ações que abrem o navegador
+        self._but_documentation = DSButton(
+            strings.SETTINGS_BTN_DOCUMENTATION,
+            DSButtonType.SECONDARY,
+            identifier=SettingsId.HELP_DOCUMENTATION,
+        )
+        self._but_report = DSButton(
+            strings.SETTINGS_BTN_REPORT_PROBLEM,
+            DSButtonType.SECONDARY,
+            identifier=SettingsId.HELP_REPORT_PROBLEM,
+        )
+        self._but_documentation.setFixedWidth(_HELP_BUTTON_WIDTH)
+        self._but_report.setFixedWidth(_HELP_BUTTON_WIDTH)
+
+        # Sobre o app
+        self._about_title = DSLabel(strings.SETTINGS_ABOUT_TITLE, DSLabelStyle.body_strong)
+        self._about_details = DSDetailList(
+            [
+                DSDetailRow(strings.SETTINGS_ABOUT_NAME, __app_name__),
+                DSDetailRow(strings.SETTINGS_ABOUT_COMPANY, __company__),
+            ],
+            label_width=_LABEL_WIDTH,
+            row_spacing=_ROW_SPACING,
+            identifier=SettingsId.ABOUT_DETAILS,
+        )
+        self._copyright = DSLabel(__copyright__, DSLabelStyle.overline)
+
+    def _setup_layout(self) -> None:
+        card_layout = QVBoxLayout(self._card)
+        card_layout.setContentsMargins(*_CARD_MARGINS)
+        card_layout.setSpacing(LAYOUT.space16)
+        card_layout.addLayout(self._make_link_row(
+            strings.SETTINGS_DOCUMENTATION_TITLE,
+            strings.SETTINGS_DOCUMENTATION_MESSAGE,
+            self._but_documentation,
+        ))
+        card_layout.addLayout(self._make_link_row(
+            strings.SETTINGS_REPORT_PROBLEM_TITLE,
+            strings.SETTINGS_REPORT_PROBLEM_MESSAGE,
+            self._but_report,
+        ))
+
+        about = QVBoxLayout()
+        about.setContentsMargins(0, LAYOUT.space8, 0, 0)
+        about.setSpacing(LAYOUT.space8)
+        about.addWidget(self._about_title)
+        about.addWidget(self._about_details)
+        about.addWidget(self._copyright)
+        card_layout.addLayout(about)
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(_SHADOW_BLEED, 0, _SHADOW_BLEED, _SHADOW_BLEED)
+        root.setSpacing(LAYOUT.space16)
+        root.addWidget(self._header)
+        root.addWidget(self._card)
+
+    def _setup_actions(self) -> None:
+        self._but_documentation.set_action(self.documentation_requested.emit)
+        self._but_report.set_action(self.report_problem_requested.emit)
+
+    ## MARK: - Private
+
+    @staticmethod
+    def _make_link_row(title: str, message: str, button: DSButton) -> QHBoxLayout:
+        texts = QVBoxLayout()
+        texts.setSpacing(LAYOUT.space4)
+        texts.addWidget(DSLabel(title, DSLabelStyle.body_strong))
+        texts.addWidget(DSLabel(message, DSLabelStyle.body_muted))
+
+        row = QHBoxLayout()
+        row.setSpacing(LAYOUT.space16)
+        row.addLayout(texts, 1)
+        row.addWidget(button, 0, Qt.AlignmentFlag.AlignVCenter)
+        return row
 
 
 class _SheetsSection(QWidget):
