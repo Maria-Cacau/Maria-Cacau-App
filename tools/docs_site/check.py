@@ -1,4 +1,4 @@
-"""Confere o site: códigos de erro explicados, arquivos inteiros e links que chegam a algum lugar."""
+"""Confere o site: telas e códigos de erro do app explicados, arquivos inteiros e links que chegam a algum lugar."""
 
 import re
 from collections import Counter
@@ -6,9 +6,11 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from .content import Site
 from .errors import Errors
 
 _CODE = re.compile(r"""\bcode\s*=\s*["']([A-Z][A-Z_]*\d*)["']""")
+_MENU = re.compile(r"""^SIDEBAR_NAV_\w+\s*=\s*["'](.+?)["']""", re.MULTILINE)
 
 
 class _Links(HTMLParser):
@@ -29,19 +31,43 @@ class _Links(HTMLParser):
                 self.targets.append(values[name])
 
 
-def code_problems(errors: Errors, app: Path) -> list[str]:
-    """Códigos de `app` sem explicação, os que saíram dele e os explicados mais de uma vez."""
-    in_app = {
+def missing_help(site: Site, errors: Errors, app: Path) -> list[str]:
+    """Telas do menu de `app` sem página e códigos de erro sem explicação, ou explicados duas vezes."""
+    titles = {page.title for page in site.features if not page.pending}
+    explained = Counter([*errors.codes, *errors.off_screen])
+    return [
+        *(
+            f"Tela {screen} sem página na ajuda: docs/site.yml"
+            for screen in _MENU.findall(_strings(app))
+            if screen not in titles
+        ),
+        *(
+            f"Código {code} sem explicação na ajuda: docs/erros.yml"
+            for code in sorted(_codes(app) - explained.keys())
+        ),
+        *(
+            f"Código {code} explicado mais de uma vez: docs/erros.yml"
+            for code, times in explained.items()
+            if times > 1
+        ),
+    ]
+
+
+def gone_codes(errors: Errors, app: Path) -> list[str]:
+    """Códigos explicados que `app` não tem: saíram dele, ou a wiki está à frente desta versão."""
+    return sorted({*errors.codes, *errors.off_screen} - _codes(app))
+
+
+def _codes(app: Path) -> set[str]:
+    return {
         code
         for path in app.rglob("*.py")
         for code in _CODE.findall(path.read_text(encoding="utf-8"))
     }
-    explained = Counter([*errors.codes, *errors.off_screen])
-    return [
-        *(f"{code}: not in erros.yml" for code in sorted(in_app - explained.keys())),
-        *(f"{code}: not in the app" for code in sorted(explained.keys() - in_app)),
-        *(f"{code}: explained twice" for code, n in explained.items() if n > 1),
-    ]
+
+
+def _strings(app: Path) -> str:
+    return (app / "assets/strings.py").read_text(encoding="utf-8")
 
 
 def unfinished(pages: Path, output: Path) -> list[str]:
