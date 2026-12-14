@@ -4,6 +4,7 @@ Cenários:
 - a chave vem da variável de ambiente, e sem ela do chaveiro;
 - sem chave, com valor que não é base64 de JSON, ou com a chave de outro projeto, nada segue e o erro diz por quê, sem
   mostrar a chave;
+- a conexão usa essa chave, e o projeto aceito é só o de teste;
 - a planilha cujo título não é o esperado não é aberta para escrita.
 """
 
@@ -49,6 +50,20 @@ class TestCredentials:
 
         # Then
         assert "SEGREDO" not in str(error.value)
+
+
+class TestConnect:
+    def test_uses_the_test_account_with_permission_to_write(self, monkeypatch: pytest.MonkeyPatch):
+        # Given
+        calls: list[tuple] = []
+        monkeypatch.setattr(access, "_from_keychain", lambda: encoded({"project_id": "maria-cacau-teste"}))
+        monkeypatch.setattr(access.gspread, "service_account_from_dict", lambda data, scopes: calls.append((data, scopes)))
+
+        # When
+        access.connect()
+
+        # Then
+        assert calls == [({"project_id": "maria-cacau-teste"}, ["https://www.googleapis.com/auth/spreadsheets"])]
 
 
 class TestOpenSheet:

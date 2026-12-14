@@ -4,6 +4,7 @@ Cenários:
 - rodar o gerador nunca usa o ambiente de produção do app;
 - `fill` deixa todas as planilhas no estado inicial; `check` sai com 1 e aponta a que mudou;
 - com o nome de uma planilha, só ela é tocada;
+- `table` diz a data e o que cada pedido testa, sem abrir o Google;
 - o certificado é gravado num arquivo novo, só do usuário; dentro de um repositório ou por cima de outro arquivo, não;
 - erro de acesso sai com 1 e uma linha.
 """
@@ -67,6 +68,19 @@ class TestFillAndCheck:
         # Then
         assert sheets[orders.OTHER].tabs[0].values
         assert sheets[orders.MAIN].tabs[0].values == []
+
+
+class TestTable:
+    def test_shows_the_date_and_the_purpose_without_connecting(self, monkeypatch: pytest.MonkeyPatch, capsys):
+        # Given
+        monkeypatch.setattr(access, "connect", lambda: pytest.fail("conectou no Google"))
+
+        # When
+        code = main(["table", orders.OTHER])
+
+        # Then
+        assert code == 0
+        assert capsys.readouterr().out.splitlines()[-1] == f"| 95001,0 | 08/12/2026 | {orders.PURPOSE['95001,0']} |"
 
 
 class TestCertificate:
