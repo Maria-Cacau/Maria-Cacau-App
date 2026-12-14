@@ -12,7 +12,7 @@
 <section class="telas" id="funcionalidades"><div class="cont bloco"><h2>Funcionalidades</h2>
   <ul class="telas-g">
   {% for page in site.features %}
-<li><a class="te" href="{{ page.file }}"><img class="od-media" src="{{ page.picture.file }}" width="{{ page.picture.width }}" height="{{ page.picture.height }}" alt=""><span class="te-t">{{ page.title }}</span><span class="te-d">{{ page.summary }}</span></a></li>
+<li><a class="te" href="{{ page.file }}"><span class="te-t">{{ page.title }}</span><span class="te-d">{{ page.summary }}</span><img class="od-media" src="{{ page.picture.file }}" width="{{ page.picture.width }}" height="{{ page.picture.height }}" alt=""></a></li>
   {% endfor %}
 </ul></div></section>
 <div class="cont versao"><p>Esta documentação é da <strong>versão 6</strong>. Está na 5? Veja <a href="{{ site.pages.instalar.file }}">como atualizar</a>.</p></div>

@@ -29,7 +29,7 @@
 <main id="conteudo">
 {% raw %}{{ page.content }}{% endraw %}
 
-<footer class="rodape"><div class="cont">Maria Cacau © 2026 KINGS -- Licensed under CC BY-NC 4.0</div></footer>
+<footer class="rodape"><div class="cont">Maria Cacau © {{ site.year }} {{ site.company }} -- Licensed under CC BY-NC 4.0</div></footer>
 </main>
 <script type="application/json" id="search-pages">[
 {%- for page in site.pages.values() -%}

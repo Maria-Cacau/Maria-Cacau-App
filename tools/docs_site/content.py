@@ -1,5 +1,6 @@
 """Lê `docs/site.yml`: as páginas do site e os textos da página inicial."""
 
+import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -42,6 +43,8 @@ class Site:
     pages: dict[str, Page]
     first_steps: list[Page]
     features: list[Page]
+    year: str
+    company: str
     name: str = field(default="Ajuda do MC Consultas")
 
 
@@ -51,8 +54,9 @@ def picture(docs: Path, file: str) -> Picture:
         return Picture(f"img/{file}", *image.size)
 
 
-def load(docs: Path) -> Site:
-    """Lê o site de `docs`."""
+def load(docs: Path, project: Path) -> Site:
+    """Lê o site de `docs`; o ano e a empresa vêm do `pyproject.toml`, como no app."""
+    app = tomllib.loads(project.read_text(encoding="utf-8"))["tool"]["maria-cacau"]
     data = yaml.safe_load((docs / "site.yml").read_text(encoding="utf-8"))
     pages = {
         name: Page(
@@ -71,4 +75,6 @@ def load(docs: Path) -> Site:
         pages=pages,
         first_steps=[pages[name] for name in data["primeira_vez"]],
         features=[pages[name] for name in data["funcionalidades"]],
+        year=app["year"],
+        company=app["company"],
     )

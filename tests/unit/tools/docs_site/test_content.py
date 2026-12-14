@@ -4,6 +4,7 @@
 - The first steps and the features keep the order of the file
 - The features have a picture with its real size
 - A title can be different in the first steps
+- The year and the company come from the pyproject.toml
 """
 
 from pathlib import Path
@@ -12,12 +13,12 @@ import pytest
 
 from tools.docs_site.content import load
 
-_DOCS = Path(__file__).parents[4] / "docs"
+_REPO = Path(__file__).parents[4]
 
 
 @pytest.fixture(scope="module")
 def site():
-    return load(_DOCS)
+    return load(_REPO / "docs", _REPO / "pyproject.toml")
 
 
 class TestLoad:
@@ -52,3 +53,14 @@ class TestLoad:
         assert install.title == "Instalar e atualizar"
         assert install.step_title == "Instalar o app"
         assert site.pages["conectar"].step_title == site.pages["conectar"].title
+
+    def test_the_year_and_the_company_come_from_the_project(self, tmp_path):
+        # Given
+        project = tmp_path / "pyproject.toml"
+        project.write_text(
+            '[tool.maria-cacau]\nyear = "2031"\ncompany = "Outra"\n', encoding="utf-8"
+        )
+        # When
+        site = load(_REPO / "docs", project)
+        # Then
+        assert (site.year, site.company) == ("2031", "Outra")

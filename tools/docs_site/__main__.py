@@ -62,7 +62,7 @@ def _build(config: Path, pages: Path, output: Path) -> None:
 
 def main() -> None:
     """Escreve as páginas, monta o site e confere os links."""
-    site = load(_DOCS)
+    site = load(_DOCS, _REPO / "pyproject.toml")
     shutil.rmtree(_BUILD, ignore_errors=True)
     pages, output = _BUILD / "pages", _BUILD / "site"
     _write_sources(site, pages, _BUILD / "theme")
