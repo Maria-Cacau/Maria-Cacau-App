@@ -7,6 +7,8 @@ Cenário:
 import importlib.util
 from pathlib import Path
 
+import pytest
+
 from maria_cacau.testing.data import HEADER, ROWS
 
 _SESSION = Path(__file__).parents[2] / "regression" / "netmock" / "session.py"
@@ -18,3 +20,36 @@ def test_the_committed_sheet_is_the_one_of_the_test_environment():
     spec.loader.exec_module(session)
 
     assert session.shifted_sheet() == [HEADER, *ROWS]
+
+
+def _session():
+    spec = importlib.util.spec_from_file_location("netmock_session", _SESSION)
+    session = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(session)
+    return session
+
+
+def test_a_request_nobody_answered_fails_the_run(tmp_path):
+    simulation = _session().Simulation()
+    simulation.work = tmp_path
+    (tmp_path / "flows.jsonl").write_text('{"host": "graph.facebook.com", "method": "POST"}\n{"host": "sheets.googleapis.com", "path": "/v4/x", "verdict": "UNHANDLED-SHEETS-ROUTE"}\n')
+
+    with pytest.raises(RuntimeError, match="UNHANDLED-SHEETS-ROUTE"):
+        simulation.assert_clean()
+
+
+def test_an_account_the_app_cannot_load_does_not_replace_the_key_the_simulation_verifies_with(tmp_path):
+    session = _session()
+    (tmp_path / "fixtures").mkdir()
+    session.service_account(tmp_path)
+    kept = (tmp_path / "fixtures" / "sa_public.pem").read_bytes()
+
+    session.service_account(tmp_path, valid=False)
+
+    assert (tmp_path / "fixtures" / "sa_public.pem").read_bytes() == kept
+
+
+def test_the_app_is_sent_through_the_proxy_for_http_too():
+    environment = _session().Simulation().environment()
+
+    assert environment["HTTP_PROXY"] == environment["HTTPS_PROXY"]
