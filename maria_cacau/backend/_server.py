@@ -1,6 +1,7 @@
 from enum import Enum
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify
+from flask import request as flask_request
 
 from ..core.network import HTTPRequest, HTTPResponse
 from ..core.observability import observability
@@ -29,7 +30,7 @@ def log_usage(response):
     if usage is not None and (usage.reads or usage.writes):
         observability.log(
             BackendEvent.DATA_SOURCE_API,
-            path=request.path, method=request.method, reads=usage.reads, writes=usage.writes,
+            path=flask_request.path, method=flask_request.method, reads=usage.reads, writes=usage.writes,
         )
     return response
 
