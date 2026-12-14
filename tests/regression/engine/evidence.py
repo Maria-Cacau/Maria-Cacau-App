@@ -38,7 +38,7 @@ def summary(results: dict) -> str:
 
 
 def data_uri(path: pathlib.Path) -> str:
-    kind = {'.png': 'image/png', '.gif': 'image/gif', '.woff2': 'font/woff2'}[path.suffix]
+    kind = {'.png': 'image/png', '.gif': 'image/gif'}[path.suffix]
     return f'data:{kind};base64,{base64.b64encode(path.read_bytes()).decode("ascii")}'
 
 
@@ -58,9 +58,9 @@ def fill(template: pathlib.Path, **parts: str) -> str:
 
 
 def style(templates: pathlib.Path) -> dict[str, str]:
-    """The stylesheet both pages share, with the font inside it; nothing when the templates bring their own."""
+    """The stylesheet both pages share; nothing when the templates bring their own."""
     sheet = templates / 'style.css'
-    return {'style': fill(sheet, font=data_uri(templates / 'font.woff2'))} if sheet.is_file() else {}
+    return {'style': sheet.read_text(encoding='utf-8')} if sheet.is_file() else {}
 
 
 def reading_order(result: dict) -> tuple:

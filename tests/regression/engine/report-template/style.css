@@ -1,8 +1,7 @@
-@font-face{font-family:"Atkinson Next";src:url("__FONT__") format("woff2");font-weight:200 800}
 :root{--marrom:#3A1A10;--pessego:#FDA172;--fundo:#FAF6F3;--texto:#2B1A14;--suave:#69534A;--linha:#E3D8D1;--branco:#FFF;--ok:#1F6B3A;--nok:#B3261E;--nok-fundo:#FCEEEC}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 "Atkinson Next","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}
 ol,ul{list-style:none}
 h1{font-size:32px;line-height:1.2}
