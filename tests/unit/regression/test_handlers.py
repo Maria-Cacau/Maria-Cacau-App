@@ -146,9 +146,11 @@ def test_the_error_code_of_a_dialog_is_one_of_its_texts_whole(dictionary, monkey
 
 @pytest.mark.parametrize(("text", "passes"), [
     ("Planilha de teste", True),
-    ("Planilha selecionada", True),
     ("Planilha selecionada: Planilha de teste", True),
     ("Credenciais: configuradas", True),
+    ("configuradas", True),
+    ("Planilha selecionada", False),
+    ("Credenciais", False),
     ("Planilha", False),
     ("Cred", False),
     ("teste", False),
