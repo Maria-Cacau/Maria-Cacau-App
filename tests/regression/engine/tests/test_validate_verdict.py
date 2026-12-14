@@ -286,15 +286,15 @@ class EvidenceTests(unittest.TestCase):
             evidence.report(root)
             self.assertEqual(set(self.embedded(root / 'A.html', 'assets')), {'run.gif', '01.png', '01-falha.png', 'ref-01-falha.png', 'diff-01-falha.png'})
 
-    def test_the_pages_carry_the_stylesheet_and_the_font(self):
+    def test_the_pages_carry_the_stylesheet_and_fetch_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             self.evidence_dir(root)
             for page in (evidence.report(root), root / 'A.html'):
                 text = page.read_text(encoding='utf-8')
-                self.assertIn('data:font/woff2;base64,', text)
+                self.assertIn('font-variant-numeric', text)
                 self.assertNotIn('__STYLE__', text)
-                self.assertNotIn('__FONT__', text)
+                self.assertNotRegex(text, r'@font-face|@import|url\(|<link|src="http')
 
     def test_replacement_templates_change_the_look_without_the_engine(self):
         with tempfile.TemporaryDirectory() as tmp:
