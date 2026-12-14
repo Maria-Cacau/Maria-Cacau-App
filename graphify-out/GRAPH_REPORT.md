@@ -1,17 +1,17 @@
 # Graph Report - Maria-Cacau-App  (2026-12-14)
 
 ## Corpus Check
-- 515 files · ~131,170 words
+- 515 files · ~131,194 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: (none) 7, .icns 1, .ico 1)
 
 ## Summary
-- 7250 nodes · 18101 edges · 344 communities (171 shown, 173 thin omitted)
-- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 2536 edges (avg confidence: 0.88)
+- 7250 nodes · 18102 edges · 344 communities (171 shown, 173 thin omitted)
+- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 2537 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ed4a93e7`
+- Built from commit: `6d21524c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -967,8 +967,8 @@ _Questions this graph is uniquely positioned to answer:_
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Maria-Cacau-Contagem/maria_cacau/backend/data_source/errors/_errors.py` be split into smaller, more focused modules?**
   _Cohesion score 0.09615384615384616 - nodes in this community are weakly interconnected._
-- **Why does `call()` connect `call` to `from_response`, `Maria-Cacau-Contagem/maria_cacau/core/network/api.py`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+- **Why does `ErrorModel` connect `ErrorModel` to `reports.py`, `meta_conversion/domain/test_use_case.py`, `shared/test_report.py`, `maria_cacau/features/auth/presentation/viewmodel.py`, `BackendSpy`, `DeliveryUseCase`, `maria_cacau/core/error/__init__.py`, `MetaConversionView`, `pytest`, `maria_cacau/core/network/__init__.py`, `maria_cacau/app/coordinator.py`, `settings/domain/test_use_case.py`, `SheetsUseCase`, `pyqt6_qtwidgets`, `ProductsSummaryModel`, `.from_response`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Are the 15 inferred relationships involving `UpdatesScreen` (e.g. with `download_ready()` and `failed_twice()`) actually correct?**
   _`UpdatesScreen` has 15 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/summary/domain/models.py` be split into smaller, more focused modules?**
