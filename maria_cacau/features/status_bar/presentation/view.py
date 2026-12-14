@@ -13,6 +13,9 @@ class StatusBarView(DSStatusBar):
 
     def __init__(self) -> None:
         super().__init__(trailing=f'v{__version__}', identifier=StatusBarId.ROOT)
+        # Sem isto, o texto da planilha somado ao acessório viraria a largura mínima da janela; em tela
+        # pequena o texto é que cede espaço.
+        self.setMinimumWidth(1)
 
         self._base_text: str = ''
         self._base_state: StatusBarState = StatusBarState.NO_CREDENTIALS

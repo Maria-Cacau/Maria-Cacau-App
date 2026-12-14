@@ -33,15 +33,7 @@ TXT_ATIVAR_INSTRUCAO     = 'Pressiona "ativar" para desbloquear essa área.'
 
 # ── Menus ─────────────────────────────────────────────────────────────────────
 
-MNU_AJUDA             = "Ajuda"
-
 ACT_META_CONVERSAO        = "Enviar conversão para a Meta"
-ACT_DOCUMENTACAO          = "Documentação"
-URL_DOCUMENTACAO          = "https://github.com/Maria-Cacau/.github/wiki"
-ACT_REPORTAR_PROBLEMA     = "Reportar problema"
-URL_REPORTAR_PROBLEMA     = "https://github.com/Maria-Cacau/.github/wiki/troubleshooting"
-ACT_LANÇAMENTO            = "Atualizações"
-URL_LANÇAMENTO            = "https://github.com/Maria-Cacau/Maria-Cacau-App/releases"
 
 # ── Diálogos ──────────────────────────────────────────────────────────────────
 
@@ -141,6 +133,18 @@ SETTINGS_CERT_STATUS         = "Status"
 SETTINGS_CERT_STATUS_OK      = "Configurado"
 SETTINGS_CERT_ACCOUNT        = "Conta"
 SETTINGS_CERT_FILE           = "Arquivo"
+SETTINGS_SECTION_HELP        = "Ajuda"
+SETTINGS_DOCUMENTATION_TITLE = "Documentação"
+SETTINGS_DOCUMENTATION_MESSAGE = "Como configurar e usar o app"
+SETTINGS_BTN_DOCUMENTATION   = "Abrir documentação"
+SETTINGS_REPORT_PROBLEM_TITLE = "Reportar problema"
+SETTINGS_REPORT_PROBLEM_MESSAGE = "Erros conhecidos e como resolver"
+SETTINGS_BTN_REPORT_PROBLEM  = "Reportar problema"
+SETTINGS_ABOUT_TITLE         = "Sobre o app"
+SETTINGS_ABOUT_NAME          = "Nome"
+SETTINGS_ABOUT_COMPANY       = "Empresa"
+URL_DOCUMENTACAO             = "https://github.com/Maria-Cacau/.github/wiki"
+URL_REPORTAR_PROBLEMA        = "https://github.com/Maria-Cacau/.github/wiki/troubleshooting"
 
 # ── Status bar ────────────────────────────────────────────────────────────────
 
@@ -149,6 +153,52 @@ SB_SEM_PLANILHA    = "Credenciais: configuradas     Nenhuma planilha selecionada
 SB_PLANILHA        = "Credenciais: configuradas     Planilha selecionada: {nome} — {id}"
 SB_CARREGANDO      = "Realizando consulta..."
 SB_SUCESSO         = "Consulta realizada"
+
+# ── Atualizações ──────────────────────────────────────────────────────────────
+
+UPDATES_SECTION_TITLE        = "Atualizações"
+UPDATES_ROW_VERSION          = "Versão atual"
+UPDATES_ROW_CHANNEL          = "Canal"
+UPDATES_ROW_LAST_CHECK       = "Última verificação"
+UPDATES_ROW_BRANCH           = "Branch"
+UPDATES_ROW_COMMIT           = "Commit"
+UPDATES_ROW_BUILT_AT         = "Data do build"
+UPDATES_CHANNEL_STABLE       = "Produção"
+UPDATES_CHANNEL_DEV          = "Desenvolvimento"
+UPDATES_NEVER_CHECKED        = "Nunca"
+UPDATES_TODAY                = "Hoje, {time}"
+UPDATES_YESTERDAY            = "Ontem, {time}"
+UPDATES_DEV_NOTE             = "Versões de desenvolvimento não recebem atualizações"
+UPDATES_BTN_CHECK            = "Verificar atualizações"
+UPDATES_BTN_DOWNLOAD         = "Baixar agora"
+UPDATES_BTN_INSTALL          = "Atualizar agora"
+UPDATES_BTN_RETRY            = "Tentar de novo"
+UPDATES_NOTICE_CHECKING      = "Verificando se há uma versão nova..."
+UPDATES_NOTICE_UP_TO_DATE    = "Você está na versão mais recente"
+UPDATES_NOTICE_AVAILABLE     = "Nova versão disponível: {version}"
+UPDATES_NOTICE_DOWNLOADING   = "Baixando a versão {version}"
+UPDATES_NOTICE_READY         = "Versão {version} pronta para instalar"
+UPDATES_NOTICE_WAITING       = "Esperando terminar o que está em andamento"
+UPDATES_NOTICE_INSTALLING    = "Instalando a atualização"
+UPDATES_FAILED_DOWNLOAD      = "Não foi possível baixar a atualização"
+UPDATES_FAILED_VERIFY        = "O arquivo baixado não passou na verificação"
+UPDATES_FAILED_INSTALL       = "Não foi possível instalar a atualização"
+UPDATES_FOOTER_AVAILABLE     = "Atualização disponível — clique para baixar"
+UPDATES_FOOTER_READY         = "Versão {version} pronta — clique para atualizar"
+UPDATES_FOOTER_DOWNLOADING   = "Baixando {version} · {progress}"
+UPDATES_PERCENT              = "{percent}%"
+UPDATES_SIZE_MB              = "{received} de {total} MB"
+UPDATES_SIZE_MB_TO_GB        = "{received} MB de {total} GB"
+UPDATES_SIZE_GB              = "{received} de {total} GB"
+UPDATES_DLG_AVAILABLE_TITLE  = "Nova atualização disponível"
+UPDATES_DLG_AVAILABLE_MSG    = "A versão {new} está disponível. Você está na {current}."
+UPDATES_DLG_READY_TITLE      = "Versão pronta para instalar"
+UPDATES_DLG_READY_MSG        = "A versão {new} já está disponível. Deseja instalar agora? O app vai fechar e abrir de novo sozinho."
+UPDATES_DLG_LATER            = "Depois"
+UPDATES_DLG_WAITING_TITLE    = "Esperando para atualizar"
+UPDATES_DLG_WAITING_MSG      = "Ainda há algo em andamento. Assim que terminar, o app atualiza sozinho."
+UPDATES_DLG_INSTALLING_TITLE = "Instalando a atualização"
+UPDATES_DLG_INSTALLING_MSG   = "O app vai fechar e abrir de novo sozinho."
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 

@@ -18,6 +18,7 @@ dependencies = [
     "flask",
     "keyring",
     "requests",
+    "cryptography",
     "tzdata; sys_platform == 'win32'"
 ]
 
