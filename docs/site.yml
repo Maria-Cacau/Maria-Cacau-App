@@ -1,0 +1,48 @@
+# Páginas do site de ajuda e textos da página inicial.
+# O nome de cada página é o endereço dela: `produtos` abre em produtos.html.
+
+abertura: >-
+  O MC Consultas lê uma planilha do Google, mostra quanto produzir e as entregas do dia, e envia
+  vendas para a Meta.
+exemplos_de_busca: [conectar a planilha, link inválido, DS11]
+
+paginas:
+  instalar:
+    titulo: Instalar e atualizar
+    titulo_na_etapa: Instalar o app
+    resumo: Baixar e abrir o instalador
+  certificado:
+    titulo: Configurar o certificado
+    resumo: Autorizar o app a ler a planilha
+  conectar:
+    titulo: Conectar a planilha
+    resumo: Dizer ao app qual planilha usar
+  produtos:
+    titulo: Produtos
+    resumo: Ver quanto de cada produto precisa sair no período, por dia ou por pedido
+    imagem: products-3-result.png
+  entregas:
+    titulo: Entregas
+    resumo: Ver as entregas de um dia e quem ainda não terminou de pagar
+    imagem: deliveries-3-result.png
+  meta:
+    titulo: Meta
+    resumo: Enviar uma venda para a Meta, para ajudar nos anúncios
+    imagem: meta-3-check.png
+  configuracoes:
+    titulo: Configurações
+    resumo: Cuidar das planilhas, do certificado e das atualizações
+    imagem: settings.png
+  erros:
+    titulo: Mensagens de erro
+    resumo: O que cada aviso quer dizer e o que fazer
+  novidades:
+    titulo: Novidades
+    resumo: O que mudou em cada versão do app
+
+primeira_vez: [instalar, certificado, conectar]
+funcionalidades: [produtos, entregas, meta, configuracoes]
+
+# Páginas com link no site que ainda não foram escritas: a montagem avisa em vez de falhar.
+pendentes:
+  [instalar, certificado, conectar, produtos, entregas, meta, configuracoes, erros, novidades]

@@ -1,0 +1,74 @@
+"""Lê `docs/site.yml`: as páginas do site e os textos da página inicial."""
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+from PIL import Image
+
+
+@dataclass(frozen=True)
+class Picture:
+    """Imagem de `docs/img`, com o tamanho real."""
+
+    file: str
+    width: int
+    height: int
+
+
+@dataclass(frozen=True)
+class Page:
+    """Página do site, como aparece no menu, na busca e na página inicial."""
+
+    name: str
+    title: str
+    summary: str
+    step_title: str
+    picture: Picture | None
+    pending: bool
+
+    @property
+    def file(self) -> str:
+        """Arquivo da página no site publicado."""
+        return f"{self.name}.html"
+
+
+@dataclass(frozen=True)
+class Site:
+    """Tudo o que as páginas precisam saber do site."""
+
+    opening: str
+    search_examples: list[str]
+    pages: dict[str, Page]
+    first_steps: list[Page]
+    features: list[Page]
+    name: str = field(default="Ajuda do MC Consultas")
+
+
+def picture(docs: Path, file: str) -> Picture:
+    """Imagem `file`, medida no arquivo."""
+    with Image.open(docs / "img" / file) as image:
+        return Picture(f"img/{file}", *image.size)
+
+
+def load(docs: Path) -> Site:
+    """Lê o site de `docs`."""
+    data = yaml.safe_load((docs / "site.yml").read_text(encoding="utf-8"))
+    pages = {
+        name: Page(
+            name=name,
+            title=page["titulo"],
+            summary=page["resumo"],
+            step_title=page.get("titulo_na_etapa", page["titulo"]),
+            picture=picture(docs, page["imagem"]) if "imagem" in page else None,
+            pending=name in data["pendentes"],
+        )
+        for name, page in data["paginas"].items()
+    }
+    return Site(
+        opening=data["abertura"],
+        search_examples=data["exemplos_de_busca"],
+        pages=pages,
+        first_steps=[pages[name] for name in data["primeira_vez"]],
+        features=[pages[name] for name in data["funcionalidades"]],
+    )
