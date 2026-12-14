@@ -45,4 +45,4 @@ funcionalidades: [produtos, entregas, meta, configuracoes]
 
 # Páginas com link no site que ainda não foram escritas: a montagem avisa em vez de falhar.
 pendentes:
-  [instalar, certificado, conectar, produtos, entregas, meta, configuracoes, novidades]
+  [instalar, certificado, conectar, novidades]

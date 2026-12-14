@@ -11,6 +11,7 @@ from pathlib import Path
 from .check import broken_links, unfinished
 from .content import Site, load, picture
 from .errors import load_errors
+from .page import PageReader
 from .render import render
 
 _HERE = Path(__file__).parent
@@ -50,13 +51,18 @@ def _write_sources(site: Site, images: Path, pages: Path, theme: Path) -> None:
     shutil.copytree(images, pages / "img")
     (theme / "shell.html").write_text(render("shell.html", site), encoding="utf-8")
     _write_page(pages, "index", site.name, render("home.html", site))
-    errors = render(
+    errors = load_errors(_DOCS)
+    reader = PageReader(_DOCS, images, errors)
+    for page in site.features:
+        body = render("feature.html", site, page=page, content=reader.read(page.name))
+        _write_page(pages, page.name, site.title_of(page.name), body)
+    errors_page = render(
         "errors.html",
         site,
-        errors=load_errors(_DOCS),
+        errors=errors,
         version_picture=picture(images, "version.png"),
     )
-    _write_page(pages, "erros", site.title_of("erros"), errors)
+    _write_page(pages, "erros", site.title_of("erros"), errors_page)
 
 
 def _config(site: Site) -> dict:

@@ -1,5 +1,6 @@
 """Preenche os modelos de HTML de `templates`."""
 
+from collections.abc import Callable
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -18,3 +19,8 @@ _ENVIRONMENT = Environment(
 def render(template: str, site: Site, **data: object) -> str:
     """`template` com os dados do site e os da página."""
     return _ENVIRONMENT.get_template(template).render(site=site, **data)
+
+
+def macro(template: str, name: str) -> Callable:
+    """Macro `name` de `template`, para montar um pedaço de página."""
+    return getattr(_ENVIRONMENT.get_template(template).module, name)
