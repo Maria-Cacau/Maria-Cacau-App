@@ -18,11 +18,20 @@ Abrir `build/docs-site/site/index.html` no navegador: funciona sem servidor.
 |---|---|
 | `docs/site.yml` | Páginas do site, com título e resumo, e os textos da página inicial |
 | `docs/erros.yml` | Mensagens de erro e o que fazer. Código novo no app sem entrada aqui reprova os testes |
-| `docs/img/` | Prints |
+| [Wiki do repositório](https://github.com/Maria-Cacau/Maria-Cacau-App/wiki), em `images/` | Prints, para não encher o repositório de arquivos |
 | `tools/docs_site/templates/` | HTML das páginas, igual ao protótipo aprovado |
 | `tools/docs_site/theme/` | Estilo, letra e comportamento (menu e busca) |
 
 O Zensical recebe as páginas prontas e gera o site. O visual é todo nosso: o tema dele não é usado.
+
+## Imagem nova ou trocada
+
+A imagem vai na wiki junto com o PR: branch `pr-<número do PR>` da wiki
+(`Maria-Cacau-App.wiki.git`), dentro de `images/`. O `wiki-sync` publica e apaga a branch no merge.
+
+```bash
+DOCS_WIKI=<pasta da wiki> python -m tools.docs_site    # monta com as imagens ainda não publicadas
+```
 
 ## O que a montagem confere
 

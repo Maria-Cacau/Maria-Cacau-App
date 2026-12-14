@@ -1,6 +1,7 @@
 """Monta o site de ajuda em `build/docs-site/site`: `python -m tools.docs_site`."""
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -17,6 +18,19 @@ _REPO = _HERE.parents[1]
 _DOCS = _REPO / "docs"
 _BUILD = _REPO / "build" / "docs-site"
 _ATTEMPTS = 4
+_WIKI = "https://github.com/Maria-Cacau/Maria-Cacau-App.wiki.git"
+_LOCAL_WIKI = "DOCS_WIKI"
+
+
+def _images() -> Path:
+    """Pasta de imagens da wiki: a de `DOCS_WIKI`, para ver antes de publicar, ou um clone."""
+    local = os.environ.get(_LOCAL_WIKI)
+    wiki = Path(local) if local else _BUILD / "wiki"
+    if not local:
+        subprocess.run(
+            ["git", "clone", "-q", "--depth=1", _WIKI, str(wiki)], check=True
+        )
+    return wiki / "images"
 
 
 def _write_page(folder: Path, name: str, title: str, body: str) -> None:
@@ -29,18 +43,18 @@ def _write_page(folder: Path, name: str, title: str, body: str) -> None:
     )
 
 
-def _write_sources(site: Site, pages: Path, theme: Path) -> None:
+def _write_sources(site: Site, images: Path, pages: Path, theme: Path) -> None:
     pages.mkdir(parents=True)
     theme.mkdir(parents=True)
     shutil.copytree(_HERE / "theme", pages, dirs_exist_ok=True)
-    shutil.copytree(_DOCS / "img", pages / "img")
+    shutil.copytree(images, pages / "img")
     (theme / "shell.html").write_text(render("shell.html", site), encoding="utf-8")
     _write_page(pages, "index", site.name, render("home.html", site))
     errors = render(
         "errors.html",
         site,
         errors=load_errors(_DOCS),
-        version_picture=picture(_DOCS, "version.png"),
+        version_picture=picture(images, "version.png"),
     )
     _write_page(pages, "erros", site.title_of("erros"), errors)
 
@@ -70,10 +84,11 @@ def _build(config: Path, pages: Path, output: Path) -> None:
 
 def main() -> None:
     """Escreve as páginas, monta o site e confere os links."""
-    site = load(_DOCS, _REPO / "pyproject.toml")
     shutil.rmtree(_BUILD, ignore_errors=True)
+    images = _images()
+    site = load(_DOCS, images, _REPO / "pyproject.toml")
     pages, output = _BUILD / "pages", _BUILD / "site"
-    _write_sources(site, pages, _BUILD / "theme")
+    _write_sources(site, images, pages, _BUILD / "theme")
     config = _BUILD / "mkdocs.yml"
     config.write_text(
         json.dumps(_config(site) | {"docs_dir": "pages"}, ensure_ascii=False),

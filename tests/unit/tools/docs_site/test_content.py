@@ -10,6 +10,8 @@
 from pathlib import Path
 
 import pytest
+import yaml
+from PIL import Image
 
 from tools.docs_site.content import load
 
@@ -17,8 +19,19 @@ _REPO = Path(__file__).parents[4]
 
 
 @pytest.fixture(scope="module")
-def site():
-    return load(_REPO / "docs", _REPO / "pyproject.toml")
+def images(tmp_path_factory):
+    """The pictures live in the wiki: blank ones stand in for them."""
+    folder = tmp_path_factory.mktemp("images")
+    data = yaml.safe_load((_REPO / "docs/site.yml").read_text(encoding="utf-8"))
+    for page in data["paginas"].values():
+        if "imagem" in page:
+            Image.new("RGB", (1240, 800)).save(folder / page["imagem"])
+    return folder
+
+
+@pytest.fixture(scope="module")
+def site(images):
+    return load(_REPO / "docs", images, _REPO / "pyproject.toml")
 
 
 class TestLoad:
@@ -54,13 +67,13 @@ class TestLoad:
         assert install.step_title == "Instalar o app"
         assert site.pages["conectar"].step_title == site.pages["conectar"].title
 
-    def test_the_year_and_the_company_come_from_the_project(self, tmp_path):
+    def test_the_year_and_the_company_come_from_the_project(self, images, tmp_path):
         # Given
         project = tmp_path / "pyproject.toml"
         project.write_text(
             '[tool.maria-cacau]\nyear = "2031"\ncompany = "Outra"\n', encoding="utf-8"
         )
         # When
-        site = load(_REPO / "docs", project)
+        site = load(_REPO / "docs", images, project)
         # Then
         assert (site.year, site.company) == ("2031", "Outra")
