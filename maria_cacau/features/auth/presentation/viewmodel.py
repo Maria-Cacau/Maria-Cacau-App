@@ -1,7 +1,6 @@
 """ViewModel da feature Auth: executa o UseCase em background e emite resultados via signals."""
 
-from concurrent.futures import ThreadPoolExecutor
-
+from maria_cacau.core.background_tasks import BackgroundTasks
 from maria_cacau.core.bus import bus
 from maria_cacau.core.error import ErrorModel, unexpected_error
 
@@ -12,11 +11,11 @@ from ..domain.use_case import AuthUseCase
 class AuthViewModel:
     def __init__(self) -> None:
         self.use_case = AuthUseCase()
-        self.executor = ThreadPoolExecutor(max_workers=1)
+        self.tasks = BackgroundTasks()
 
 
     def configure(self, path: str) -> None:
-        self.executor.submit(lambda: self._configure(path))
+        self.tasks.submit(lambda: self._configure(path))
 
     def _configure(self, path: str) -> None:
         try:
@@ -29,7 +28,7 @@ class AuthViewModel:
 
 
     def clear(self) -> None:
-        self.executor.submit(self._clear)
+        self.tasks.submit(self._clear)
 
     def _clear(self) -> None:
         try:

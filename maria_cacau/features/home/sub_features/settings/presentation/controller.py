@@ -2,6 +2,8 @@
 
 from mc_designsystem.components import DSDialog, DSDialogModel
 from mc_designsystem.tokens import DSStatusType
+from PyQt6.QtCore import QUrl
+from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtWidgets import QFileDialog
 
 from maria_cacau.assets import strings
@@ -16,6 +18,7 @@ from maria_cacau.features.sheets.domain.events import \
 from maria_cacau.features.sheets.domain.signals import \
     signals as sheets_signals
 from maria_cacau.features.sheets.presentation import SheetsViewModel
+from maria_cacau.features.updates import UpdatesSectionController
 
 from ..domain.models import LinkCheck, SettingsScreenModel
 from ..domain.signals import signals
@@ -25,7 +28,8 @@ from .viewmodel import SettingsViewModel
 
 class SettingsController:
     def __init__(self) -> None:
-        self.view            = SettingsView()
+        self.updates         = UpdatesSectionController()
+        self.view            = SettingsView(self.updates.view)
         self.viewmodel       = SettingsViewModel()
         self.auth_viewmodel  = AuthViewModel()
         self.sheets_viewmodel = SheetsViewModel()
@@ -43,6 +47,8 @@ class SettingsController:
         self.view.remove_requested.connect(self.on_remove)
         self.view.select_certificate_requested.connect(self.on_select_certificate)
         self.view.clear_certificate_requested.connect(self.on_clear_certificate)
+        self.view.documentation_requested.connect(self.on_open_documentation)
+        self.view.report_problem_requested.connect(self.on_report_problem)
 
         signals.screen_loaded.connect(self.handle_screen_loaded)
         signals.screen_failed.connect(self.handle_failure)
@@ -105,6 +111,12 @@ class SettingsController:
         )
         if DSDialog.confirm(self.view, model, strings.DLG_ACAO_LIMPAR, destructive=True):
             self.auth_viewmodel.clear()
+
+    def on_open_documentation(self) -> None:
+        QDesktopServices.openUrl(QUrl(strings.URL_DOCUMENTACAO))
+
+    def on_report_problem(self) -> None:
+        QDesktopServices.openUrl(QUrl(strings.URL_REPORTAR_PROBLEMA))
 
     ## Respostas
 
