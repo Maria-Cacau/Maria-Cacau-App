@@ -18,7 +18,10 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
 const badge = ok => `<span class="res ${ok ? 'ok' : 'nok'}">${ok ? 'Aprovado' : 'Reprovado'}</span>`;
 const seconds = s => (s ?? 0).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' s';
-const show = v => v === true ? 'Sim' : v === false ? 'Não' : v === null || v === undefined ? '—' : esc(v);
+const plain = v => v === true ? 'Sim' : v === false ? 'Não' : v === null || v === undefined ? '—'
+  : Array.isArray(v) ? v.map(plain).join(v.some(x => typeof x === 'object') ? '; ' : ', ')
+  : typeof v === 'object' ? Object.entries(v).map(([key, x]) => `${key}: ${plain(x)}`).join(', ') : String(v);
+const show = v => esc(plain(v));
 // The page shows the embedded image; the link opens the file of the evidence folder in full size.
 const picture = (file, alt) => `<a href="${esc(r.id)}/${esc(file)}" target="_blank"><img src="${assets[file]}" alt="${esc(alt)}"></a>`;
 const figure = (file, name, note = '') => assets[file] ? `<figure>${name ? `<figcaption>${name}${note ? ` <span>${note}</span>` : ''}</figcaption>` : ''}${picture(file, name || 'Tela do app no passo')}</figure>` : '';
@@ -29,7 +32,7 @@ const valuesTable = rows => rows.length ? `<table class="valores"><thead><tr><th
   </tbody></table>` : '';
 
 function imageDetail(image) {
-  if (image.identical) return 'Imagem idêntica à esperada';
+  if (image.identical || (image.ok && !image.changed)) return image.identical ? 'Imagem idêntica à esperada' : 'Imagem igual à esperada, fora as áreas mascaradas';
   if (image.ok) return `Imagem igual à esperada, dentro da tolerância (${image.changed} px)`;
   return image.changed >= 0 ? 'Imagem diferente da esperada' : 'Imagem sem comparação';
 }
@@ -38,19 +41,21 @@ function stepHtml(step) {
   const values = r.expectations.filter(e => e.line === step.n - 1);
   const ok = step.ok && values.every(e => e.status === 'ok');
   const others = step.reads.filter(x => !values.some(e => e.label === x.label));
-  const reads = others.length ? `Lido: ${others.map(x => `${esc(x.label)} = ${show(x.value)}`).join(', ')}<br>` : values.length ? '' : 'Nada lido neste passo<br>';
-  const images = [step, ...(step.photos ?? [])];
+  const reads = others.length || values.length ? '' : 'Nada lido neste passo<br>';
+  const extra = others.length ? `<details class="suave"><summary>Outros dados lidos</summary>${others.map(x => `<p>${esc(x.label)}: ${show(x.value)}</p>`).join('')}</details>` : '';
+  const photos = step.photos ?? [];
+  const images = [...photos, step];
   const differs = x => !x.image.ok && assets['ref-' + x.shot];
-  const during = x => x === step ? '' : 'Durante o passo';
+  const moment = x => x !== step ? 'Durante o passo' : photos.length ? 'No fim do passo' : '';
   const broken = images.some(differs);
   const pictures = broken
     ? images.map(x => `<div class="tres">${differs(x)
-      ? figure('ref-' + x.shot, 'Esperada', during(x)) + figure(x.shot, 'Atual') + figure('diff-' + x.shot, 'Diferença', '(vermelho: mudou, azul: mascarado)')
-      : figure(x.shot, 'Atual', during(x))}</div>`).join('')
-    : `<div class="imagem">${images.map(x => figure(x.shot, during(x))).join('')}</div>`;
+      ? figure('ref-' + x.shot, 'Esperada', moment(x).toLowerCase()) + figure(x.shot, 'Atual') + figure('diff-' + x.shot, 'Diferença', '(vermelho: mudou, azul: mascarado)')
+      : figure(x.shot, 'Atual', moment(x).toLowerCase())}</div>`).join('')
+    : `<div class="imagem">${images.map(x => figure(x.shot, moment(x))).join('')}</div>`;
   return `<section class="passo${broken ? ' falhou' : ''}" id="passo-${step.n}"><div class="dados">${badge(ok)}
     <h3>${step.n}. ${esc(step.keyword)} ${esc(step.text)}</h3><p class="suave">${reads}${imageDetail(step.image)} · ${seconds(step.seconds)}</p>
-    ${step.problems.map(p => `<p class="motivo">${esc(capital(p))}</p>`).join('')}</div>${valuesTable(values)}${pictures}</section>`;
+    ${step.problems.map(p => `<p class="motivo">${esc(capital(p))}</p>`).join('')}${extra}</div>${valuesTable(values)}${pictures}</section>`;
 }
 
 const gherkin = (r.text || '').split('\n').map(line => {
