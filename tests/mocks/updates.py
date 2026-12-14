@@ -3,6 +3,8 @@ use case que anota as chamadas."""
 
 import hashlib
 import io
+import threading
+import time
 import zipfile
 from collections.abc import Callable
 from datetime import datetime
@@ -11,6 +13,7 @@ from typing import Self
 import requests
 
 from maria_cacau.core.app_info import AppChannel, AppInfo
+from maria_cacau.core.background_tasks import BackgroundTasks
 from maria_cacau.features.updates.domain.models import ReleaseModel
 
 ASSET_URL = 'https://github.com/Maria-Cacau/Maria-Cacau-App/releases/download/v6.10.0/setup.zip'
@@ -181,11 +184,39 @@ class TimerSpy:
         callback()
 
 
-class BusyCheck:
-    """Mock: item do registro de prontidão que responde o que o teste mandar."""
+class BusyTasks:
+    """Mock: `BackgroundTasks` real que fica ocupado enquanto `ready` for falso, segurando uma tarefa."""
 
-    def __init__(self, ready: bool) -> None:
-        self.ready = ready
+    def __init__(self) -> None:
+        self.tasks = BackgroundTasks()
+        self._release: threading.Event | None = None
 
-    def is_ready(self) -> bool:
-        return self.ready
+    @property
+    def ready(self) -> bool:
+        return self.tasks.is_finished
+
+    @ready.setter
+    def ready(self, value: bool) -> None:
+        if value:
+            self.close()
+            return
+        if self._release is not None:
+            return
+        started, release = threading.Event(), threading.Event()
+        self._release = release
+
+        def hold() -> None:
+            started.set()
+            release.wait(timeout=5)
+
+        self.tasks.submit(hold)
+        started.wait(timeout=3)
+
+    def close(self) -> None:
+        """Libera a tarefa e espera o executor esvaziar; depois disso volta a poder ficar ocupado."""
+        if self._release is None:
+            return
+        self._release.set()
+        self._release = None
+        while not self.tasks.is_finished:
+            time.sleep(0.001)

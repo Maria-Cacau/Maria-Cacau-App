@@ -16,9 +16,9 @@ import pytest
 
 from maria_cacau.features.updates.data import data_source as data_source_module
 from maria_cacau.features.updates.data.data_source import UpdatesDataSource
-from maria_cacau.features.updates.domain import install_use_case as use_case_module
+from maria_cacau.features.updates.domain.use_cases import _install as use_case_module
 from maria_cacau.features.updates.domain.errors import UpdateError, UpdateVerificationError
-from maria_cacau.features.updates.domain.install_use_case import InstallUpdateUseCase
+from maria_cacau.features.updates.domain.use_cases import InstallUpdateUseCase
 from tests.mocks.updates import FakeServer, release_for, zip_of
 
 _RELEASE = release_for(b'zip')

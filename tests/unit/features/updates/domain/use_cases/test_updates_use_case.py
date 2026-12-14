@@ -21,10 +21,10 @@ import requests
 from maria_cacau.features.updates.data import data_source as data_source_module
 from maria_cacau.features.updates.data.data_source import UpdatesDataSource
 from maria_cacau.features.updates.constants import MANIFEST_URL
-from maria_cacau.features.updates.domain import use_case as use_case_module
+from maria_cacau.features.updates.domain.use_cases import _updates as use_case_module
 from maria_cacau.features.updates.domain.errors import UpdateError
 from maria_cacau.features.updates.domain.models import UpdateState
-from maria_cacau.features.updates.domain.use_case import UpdatesUseCase
+from maria_cacau.features.updates.domain.use_cases import UpdatesUseCase
 from tests.mocks.updates import (ASSET_URL, FakeServer, fake_app_info, frozen_now,
                                  release_for)
 

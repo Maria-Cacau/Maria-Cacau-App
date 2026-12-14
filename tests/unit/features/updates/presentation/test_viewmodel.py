@@ -20,23 +20,25 @@ Cenários:
 - o estado lido dentro do slot do signal já é o emitido; a data da última verificação vem do use case.
 
 Fora deste arquivo: a decisão da versão e o disco (use case e repository) e os eventos de log.
-Os signals e o registro de prontidão são próprios de cada teste: os globais do processo seguem intactos.
+Os signals e o registro de tarefas em segundo plano são próprios de cada teste: os globais seguem intactos.
 """
 
+from collections.abc import Iterator
 from datetime import UTC, datetime
 
 import pytest
 
+
 from maria_cacau.core.app_info import AppChannel
+from maria_cacau.core.background_tasks import BackgroundTasks
 from maria_cacau.features.updates.domain.errors import (UpdateCancelledError, UpdateError,
                                                          UpdateVerificationError)
-from maria_cacau.features.updates.domain.models import (ReleaseModel, UpdateState,
-                                                        UpdateStatusModel)
-from maria_cacau.core.readiness import _Readiness
+from maria_cacau.features.updates.domain.models import (ReleaseModel, UpdateOfferModel,
+                                                        UpdateState, UpdateStatusModel)
 from maria_cacau.features.updates.domain.signals import UpdatesSignals
 from maria_cacau.features.updates.presentation import viewmodel as viewmodel_module
 from maria_cacau.features.updates.presentation.viewmodel import UpdatesViewModel
-from tests.mocks.updates import (BusyCheck, DeferredExecutor, InstallUseCaseSpy, TimerSpy, UseCaseSpy,
+from tests.mocks.updates import (BusyTasks, DeferredExecutor, InstallUseCaseSpy, TimerSpy, UseCaseSpy,
                                  fake_app_info)
 
 _V10 = ReleaseModel('6.10.0', 'https://x/a', 'a' * 64, 200)
@@ -47,10 +49,9 @@ class _Harness:
     def __init__(self) -> None:
         self.vm = UpdatesViewModel()
         self.signals = UpdatesSignals()
-        self.readiness = _Readiness()
         self.timer = TimerSpy()
-        self.busy = BusyCheck(True)
-        self.readiness.register(self.busy)
+        self.busy = BusyTasks()
+        self.others: list[BusyTasks] = []
         self.executor = DeferredExecutor()
         self.use_case = UseCaseSpy()
         self.vm.executor = self.executor
@@ -58,7 +59,7 @@ class _Harness:
         self.install_use_case = InstallUseCaseSpy()
         self.vm.install_use_case = self.install_use_case
         self.statuses: list[UpdateStatusModel] = []
-        self.launch: list[UpdateStatusModel] = []
+        self.launch: list[UpdateOfferModel] = []
         self.installs = 0
         self.seen_in_slot: list[tuple[UpdateStatusModel, UpdateStatusModel]] = []
 
@@ -70,11 +71,11 @@ class _Harness:
 
 
 @pytest.fixture
-def h(monkeypatch: pytest.MonkeyPatch) -> _Harness:
+def h(monkeypatch: pytest.MonkeyPatch) -> Iterator[_Harness]:
     monkeypatch.setattr(viewmodel_module, 'APP_INFO', fake_app_info('6.9.0', AppChannel.STABLE))
+    monkeypatch.setattr(BackgroundTasks, '_instances', type(BackgroundTasks._instances)())
     harness = _Harness()
     monkeypatch.setattr(viewmodel_module, 'signals', harness.signals)
-    monkeypatch.setattr(viewmodel_module, 'readiness', harness.readiness)
     monkeypatch.setattr(viewmodel_module, 'QTimer', harness.timer)
 
     def on_status(status: UpdateStatusModel) -> None:
@@ -87,7 +88,10 @@ def h(monkeypatch: pytest.MonkeyPatch) -> _Harness:
     harness.signals.status_changed.connect(on_status)
     harness.signals.found_on_launch.connect(harness.launch.append)
     harness.signals.install_started.connect(on_install)
-    return harness
+    yield harness
+    harness.busy.close()
+    for other in harness.others:
+        other.close()
 
 
 def _found(release: ReleaseModel, state: UpdateState = UpdateState.AVAILABLE) -> UpdateStatusModel:
@@ -155,18 +159,53 @@ class TestUpdatesViewModelCheck:
         assert h.vm.status.state is state
         assert h.use_case.check_results == [_found(_V11)]
 
-    @pytest.mark.parametrize('state', [UpdateState.AVAILABLE, UpdateState.READY])
-    def test_launch_check_announces_what_it_found(self, h: _Harness, state: UpdateState) -> None:
-        """A verificação de abertura avisa a tela quando há algo a oferecer."""
+    def test_launch_check_offers_the_download_of_a_new_version(self, h: _Harness) -> None:
+        """Versão nova ainda não baixada: o pop-up pergunta se quer baixar, com a versão atual e a nova."""
         # Given
-        h.use_case.check_results.append(_found(_V10, state))
+        h.use_case.check_results.append(_found(_V10, UpdateState.AVAILABLE))
 
         # When
         h.vm.start()
         h.run()
 
         # Then
-        assert h.launch == [_found(_V10, state)]
+        assert h.launch == [UpdateOfferModel(
+            title='Nova atualização disponível',
+            message='A versão 6.10.0 está disponível. Você está na 6.9.0.',
+            confirm_text='Baixar agora',
+            identifier='updates.dialog_available',
+        )]
+
+    def test_launch_check_offers_the_install_of_a_downloaded_version(self, h: _Harness) -> None:
+        """Versão já baixada: o pop-up pergunta se quer instalar."""
+        # Given
+        h.use_case.check_results.append(_found(_V11, UpdateState.READY))
+
+        # When
+        h.vm.start()
+        h.run()
+
+        # Then
+        assert h.launch == [UpdateOfferModel(
+            title='Versão pronta para instalar',
+            message='A versão 6.11.0 já está disponível. Deseja instalar agora? '
+                    'O app vai fechar e abrir de novo sozinho.',
+            confirm_text='Atualizar agora',
+            identifier='updates.dialog_ready',
+        )]
+
+    def test_launch_offer_is_made_once_per_check(self, h: _Harness) -> None:
+        """Cada verificação de abertura gera um único pop-up."""
+        # Given
+        h.use_case.check_results.append(_found(_V10, UpdateState.AVAILABLE))
+
+        # When
+        h.vm.start()
+        h.run()
+        h.run()
+
+        # Then
+        assert len(h.launch) == 1
 
     def test_launch_check_stays_quiet_when_up_to_date(self, h: _Harness) -> None:
         """Em dia não avisa nada."""
@@ -233,7 +272,7 @@ class TestUpdatesViewModelCheck:
 
         # Then
         assert h.vm.status == UpdateStatusModel(UpdateState.READY, _V10)
-        assert h.launch == [UpdateStatusModel(UpdateState.READY, _V10)]
+        assert [offer.identifier for offer in h.launch] == ['updates.dialog_ready']
 
     def test_failure_with_history_ignores_the_waiting_file(self, h: _Harness) -> None:
         """Já tinha visto uma release: a falha não troca o estado por outro."""
@@ -706,8 +745,9 @@ class TestUpdatesViewModelWaiting:
     def test_one_busy_item_among_ready_ones_keeps_waiting(self, h: _Harness) -> None:
         """Basta um item ocupado para não instalar."""
         # Given
-        other = BusyCheck(False)
-        h.readiness.register(other)
+        other = BusyTasks()
+        h.others.append(other)
+        other.ready = False
         h.seed(UpdateState.READY, _V10)
         h.vm.install()
 
@@ -813,6 +853,64 @@ class TestUpdatesViewModelWaiting:
         assert h.vm.status == UpdateStatusModel(UpdateState.WAITING, _V10)
         assert h.use_case.check_results == [_found(_V11)]
         assert h.use_case.downloads == []
+
+
+class TestUpdatesViewModelAcceptOffer:
+    def test_ready_version_is_installed(self, h: _Harness) -> None:
+        """Aceitar com a versão já baixada instala, sem baixar de novo."""
+        # Given
+        h.seed(UpdateState.READY, _V10)
+
+        # When
+        h.vm.accept_offer()
+        h.run()
+
+        # Then
+        assert h.install_use_case.installs == [_V10]
+        assert h.use_case.downloads == []
+
+    @pytest.mark.parametrize('state', [UpdateState.AVAILABLE, UpdateState.DOWNLOAD_FAILED, UpdateState.VERIFY_FAILED])
+    def test_other_states_download(self, h: _Harness, state: UpdateState) -> None:
+        """Aceitar com versão ainda por baixar baixa, sem instalar."""
+        # Given
+        h.seed(state, _V10)
+
+        # When
+        h.vm.accept_offer()
+        h.run()
+
+        # Then
+        assert h.use_case.downloads == [_V10]
+        assert h.install_use_case.installs == []
+
+    @pytest.mark.parametrize('state', [UpdateState.IDLE, UpdateState.UP_TO_DATE, UpdateState.DOWNLOADING,
+                                       UpdateState.INSTALLING])
+    def test_without_anything_to_do_it_changes_nothing(self, h: _Harness, state: UpdateState) -> None:
+        """Aceitar quando não há o que baixar nem instalar não mexe em nada."""
+        # Given
+        h.seed(state, _V10)
+
+        # When
+        h.vm.accept_offer()
+        h.run()
+
+        # Then
+        assert h.vm.status == UpdateStatusModel(state, _V10)
+        assert (h.use_case.downloads, h.install_use_case.installs) == ([], [])
+
+    def test_waits_when_something_is_running(self, h: _Harness) -> None:
+        """Aceitar a instalação com trabalho em andamento coloca em espera, sem instalar."""
+        # Given
+        h.seed(UpdateState.READY, _V10)
+        h.busy.ready = False
+
+        # When
+        h.vm.accept_offer()
+        h.run()
+
+        # Then
+        assert h.vm.status.state is UpdateState.WAITING
+        assert h.install_use_case.installs == []
 
 
 class TestUpdatesViewModelStatusSignal:
