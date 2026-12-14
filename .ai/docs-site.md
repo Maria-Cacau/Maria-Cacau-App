@@ -36,6 +36,18 @@ A mudança vai na wiki junto com o PR: branch `pr-<número do PR>` da wiki
 DOCS_WIKI=<pasta da wiki> python -m tools.docs_site    # monta com o que ainda não foi publicado
 ```
 
+## O que um PR para a `develop` precisa
+
+O job `Docs` do PR monta o site e olha as labels:
+
+| Label | O que pede |
+|---|---|
+| `enhancement` | Mudança na ajuda: a branch `pr-<número>` na wiki |
+| `no-docs` | Nada: a funcionalidade não muda a ajuda |
+| Outras | Só que o site monte |
+
+A montagem vale para todos, inclusive com `no-docs`. Pôr ou tirar a label repete o job sozinho.
+
 ## O que a montagem confere
 
 - **Tela do menu sem página e código de erro sem explicação**, ou explicado duas vezes, interrompem
