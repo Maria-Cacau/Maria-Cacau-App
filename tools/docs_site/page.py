@@ -105,21 +105,26 @@ class PageReader:
             notes = Markup().join(self._note(note) for note in _NOTE.finditer(start))
             start = _NOTE.sub("", start)
         if {"faixa", "ao-lado"} <= marks:
-            figure = Markup().join(self._shot(shot) for shot in _SHOT.finditer(start))
-            start = _SHOT.sub("", start)
+            figure, start = self.take_shots(start)
         return Section(
             title=found["title"],
             marks=marks,
-            body=self._html(start),
+            body=self.html(start),
             notes=notes,
             figure=figure,
             steps=[
-                Step(step["number"] or "", step["title"], self._html(body))
+                Step(step["number"] or "", step["title"], self.html(body))
                 for step, body in steps
             ],
         )
 
-    def _html(self, text: str) -> Markup:
+    def take_shots(self, text: str) -> tuple[Markup, str]:
+        """Os prints de `text`, e o texto sem eles."""
+        shots = Markup().join(self._shot(found) for found in _SHOT.finditer(text))
+        return shots, _SHOT.sub("", text)
+
+    def html(self, text: str) -> Markup:
+        """Markdown convertido, com os avisos, prints e tabelas de erro."""
         text = _NOTE.sub(self._note, text.strip("\n") + "\n")
         text = _SHOT.sub(self._shot, text)
         text = _ERRORS.sub(self._error_table, text)
@@ -128,7 +133,7 @@ class PageReader:
     def _note(self, found: re.Match) -> Markup:
         body = re.sub(r"^ {4}", "", found["body"], flags=re.MULTILINE)
         return macro("note.html", "note")(
-            found["kind"], found["title"], self._html(body)
+            found["kind"], found["title"], self.html(body)
         )
 
     def _shot(self, found: re.Match) -> Markup:
