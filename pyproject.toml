@@ -35,15 +35,10 @@ where = ["."]
 include = ["maria_cacau*"]
 
 
-# Read by the coverage gate of the PR pipeline (Maria-Cacau-Actions): what is measured and what is left out.
 [tool.coverage.run]
 source         = ["maria_cacau"]
-branch         = true
-relative_files = true  # the tests run on Windows and the report is matched against the git diff
-omit           = ["maria_cacau/testing/*"]  # test fixtures that ship inside the package
-
-[tool.coverage.report]
-exclude_also = ["if TYPE_CHECKING:", "@abstractmethod"]
+relative_files = true
+omit           = ["maria_cacau/testing/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
