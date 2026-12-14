@@ -1,4 +1,4 @@
-"""Lê `docs/erros.yml`: as mensagens de erro do app e o que fazer em cada uma."""
+"""Lê `docs/erros.yml`, da wiki: as mensagens de erro do app e o que fazer em cada uma."""
 
 import html
 import re

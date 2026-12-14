@@ -8,30 +8,29 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .check import broken_links, unfinished
+from .check import broken_links, code_problems, unfinished
 from .content import Site, load, picture
-from .errors import load_errors
+from .errors import Errors, load_errors
 from .page import PageReader
 from .render import render
 
 _HERE = Path(__file__).parent
 _REPO = _HERE.parents[1]
-_DOCS = _REPO / "docs"
 _BUILD = _REPO / "build" / "docs-site"
 _ATTEMPTS = 4
 _WIKI = "https://github.com/Maria-Cacau/Maria-Cacau-App.wiki.git"
 _LOCAL_WIKI = "DOCS_WIKI"
 
 
-def _images() -> Path:
-    """Pasta de imagens da wiki: a de `DOCS_WIKI`, para ver antes de publicar, ou um clone."""
+def _wiki() -> Path:
+    """Textos e imagens da wiki: a pasta de `DOCS_WIKI`, para ver antes de publicar, ou um clone."""
     local = os.environ.get(_LOCAL_WIKI)
     wiki = Path(local) if local else _BUILD / "wiki"
     if not local:
         subprocess.run(
             ["git", "clone", "-q", "--depth=1", _WIKI, str(wiki)], check=True
         )
-    return wiki / "images"
+    return wiki
 
 
 def _write_page(folder: Path, name: str, title: str, body: str) -> None:
@@ -44,15 +43,17 @@ def _write_page(folder: Path, name: str, title: str, body: str) -> None:
     )
 
 
-def _write_sources(site: Site, images: Path, pages: Path, theme: Path) -> None:
+def _write_sources(
+    site: Site, errors: Errors, wiki: Path, pages: Path, theme: Path
+) -> None:
+    images = wiki / "images"
     pages.mkdir(parents=True)
     theme.mkdir(parents=True)
     shutil.copytree(_HERE / "theme", pages, dirs_exist_ok=True)
     shutil.copytree(images, pages / "img")
     (theme / "shell.html").write_text(render("shell.html", site), encoding="utf-8")
     _write_page(pages, "index", site.name, render("home.html", site))
-    errors = load_errors(_DOCS)
-    reader = PageReader(_DOCS, images, errors)
+    reader = PageReader(wiki / "docs", images, errors)
     for page in site.features:
         body = render("feature.html", site, page=page, content=reader.read(page.name))
         _write_page(pages, page.name, site.title_of(page.name), body)
@@ -91,10 +92,14 @@ def _build(config: Path, pages: Path, output: Path) -> None:
 def main() -> None:
     """Escreve as páginas, monta o site e confere os links."""
     shutil.rmtree(_BUILD, ignore_errors=True)
-    images = _images()
-    site = load(_DOCS, images, _REPO / "pyproject.toml")
+    wiki = _wiki()
+    docs = wiki / "docs"
+    site = load(docs, wiki / "images", _REPO / "pyproject.toml")
+    errors = load_errors(docs)
+    if problems := code_problems(errors, _REPO / "maria_cacau"):
+        sys.exit("Error codes:\n" + "\n".join(problems))
     pages, output = _BUILD / "pages", _BUILD / "site"
-    _write_sources(site, images, pages, _BUILD / "theme")
+    _write_sources(site, errors, wiki, pages, _BUILD / "theme")
     config = _BUILD / "mkdocs.yml"
     config.write_text(
         json.dumps(_config(site) | {"docs_dir": "pages"}, ensure_ascii=False),
