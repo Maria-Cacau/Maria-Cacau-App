@@ -22,7 +22,8 @@ import threading
 import pytest
 
 from maria_cacau.core.network import HTTPMethod, HTTPRequest, HTTPResponse
-from tests.mocks.network import FailingClient, GatedClient, RecordingClient, json_response
+from tests.mocks.network import (FailingClient, GatedClient, RecordingClient,
+                                 json_response)
 from tools.driver.masking import MASK
 from tools.driver.traffic import Traffic, path_matches
 

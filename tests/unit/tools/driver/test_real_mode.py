@@ -29,13 +29,13 @@ import pytest
 import requests
 
 from maria_cacau.core.environment import DATA_DIR
-from maria_cacau.core.storage import (CacheStorage, SecurityStorage,
-                                      StorageKey)
+from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
 from maria_cacau.core.storage._file import FileStorage
 from tests.mocks.driver import DriverWindow, RequestSignals
 from tests.mocks.network import RecordingClient
 from tools.driver import (cli, data_mode, isolation, lifecycle, locate,
-                          output_guard, real_meta, real_network, runner, session)
+                          output_guard, real_meta, real_network, runner,
+                          session)
 from tools.driver.actions import Driver
 from tools.driver.network import NetworkCommands
 from tools.driver.protocol import Command, DriverError
