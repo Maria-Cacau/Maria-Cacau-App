@@ -35,6 +35,8 @@ jobs:
       installer: true
       # Identifica o app no Windows: é o que faz a versão nova instalar por cima da antiga. Nunca muda.
       app-id: D68E7972-373F-4899-9F20-06DF1460B5F2
+      # Arquivos de dados que o Nuitka não acha sozinho; sem eles o build passa e o app não abre.
+      include-package-data: tzdata mc_designsystem
     secrets:
       actions-bot-private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}
       release-signing-key: ${{ secrets.RELEASE_SIGNING_KEY }}
