@@ -1,6 +1,7 @@
 """Dublês da camada de rede: client que devolve uma resposta pronta e serviços de rota que só anotam a chamada."""
 
 import json
+import threading
 
 from maria_cacau.core.network import HTTPRequest, HTTPResponse
 
@@ -60,3 +61,20 @@ class DataSourceStub:
 
     def is_ready(self) -> bool:
         return self._ready
+
+
+class GatedClient:
+    """Mock: client que segura a chamada até `release()`, para observar a request em andamento."""
+
+    def __init__(self, response: HTTPResponse | None = None) -> None:
+        self.entered = threading.Event()
+        self._gate = threading.Event()
+        self._response = response or json_response(200, {})
+
+    def release(self) -> None:
+        self._gate.set()
+
+    def execute(self, request: HTTPRequest) -> HTTPResponse:
+        self.entered.set()
+        self._gate.wait(timeout=5)
+        return self._response
