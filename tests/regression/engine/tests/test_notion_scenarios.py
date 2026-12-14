@@ -34,6 +34,9 @@ class ParsingTests(unittest.TestCase):
 
         self.assertEqual([s['id'] for s in notion.read_all(call, 'ds')], ['MCBDD-1', 'MCBDD-2'])
 
+    def test_the_scenario_keeps_the_address_of_its_page(self):
+        self.assertEqual(notion.scenario_from_page({**page(1), 'url': 'https://notion.test/1'}, [])['url'], 'https://notion.test/1')
+
     def screens(self, features, answer):
         """The screens read_all gives to one page per item of `features` (a feature id or None), and the feature pages it asked for."""
         asked = []

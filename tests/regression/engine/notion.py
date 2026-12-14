@@ -72,7 +72,7 @@ def scenario_from_page(page: dict, blocks: list[dict], screen: str = '') -> dict
     props = page['properties']
     unique = props['ID']['unique_id']
     text = scenario_text(blocks)
-    return {'id': f'{unique["prefix"]}-{unique["number"]}', 'title': plain(props['Cenário']['title']), 'screen': screen,
+    return {'id': f'{unique["prefix"]}-{unique["number"]}', 'title': plain(props['Cenário']['title']), 'screen': screen, 'url': page.get('url', ''),
             'text': text, 'text_hash': text_hash(text), 'last_edited': page['last_edited_time']}
 
 
