@@ -1,0 +1,25 @@
+name: regression
+
+# The regression of a release: only a pull request to main from a release/* branch does the work; any other
+# pull request ends with Result green at once. Result is the check to require on main.
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  regression:
+    permissions:
+      contents: read
+      checks: read
+    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-regression.yml@v2
+    with:
+      # Identifies the app to Windows; the same value as app-distribution.yml. It never changes.
+      app-id: D68E7972-373F-4899-9F20-06DF1460B5F2
+      include-package-data: tzdata mc_designsystem
+      # The essential scenarios still without a test are listed in the report but do not fail the run.
+      # Remove this line (the default is false) once every essential scenario has its test.
+      allow-missing: true
+    secrets:
+      notion-token: ${{ secrets.NOTION_EVIDENCE_TOKEN }}
