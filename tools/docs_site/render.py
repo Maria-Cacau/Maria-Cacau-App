@@ -15,6 +15,6 @@ _ENVIRONMENT = Environment(
 )
 
 
-def render(template: str, site: Site) -> str:
-    """`template` com os dados do site."""
-    return _ENVIRONMENT.get_template(template).render(site=site)
+def render(template: str, site: Site, **data: object) -> str:
+    """`template` com os dados do site e os da página."""
+    return _ENVIRONMENT.get_template(template).render(site=site, **data)

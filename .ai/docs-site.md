@@ -17,6 +17,7 @@ Abrir `build/docs-site/site/index.html` no navegador: funciona sem servidor.
 | Pasta | O que é |
 |---|---|
 | `docs/site.yml` | Páginas do site, com título e resumo, e os textos da página inicial |
+| `docs/erros.yml` | Mensagens de erro e o que fazer. Código novo no app sem entrada aqui reprova os testes |
 | `docs/img/` | Prints |
 | `tools/docs_site/templates/` | HTML das páginas, igual ao protótipo aprovado |
 | `tools/docs_site/theme/` | Estilo, letra e comportamento (menu e busca) |

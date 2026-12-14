@@ -110,6 +110,75 @@ $$('[data-search]').forEach((box) => {
   });
 });
 
+/* Filtro de Mensagens de erro: esconde as linhas sem o termo e marca as palavras achadas */
+const filter = $('#filtro');
+if (filter) {
+  const rows = $$('[data-error]');
+  const clear = $('#limpar');
+  const marked = rows.flatMap((row) => $$('.msg,.cod', row)).map((node) => [node, node.textContent]);
+
+  function mark(node, text, terms) {
+    node.replaceChildren(
+      ...text.split(/([\p{L}\p{N}_]+)/u).map((part) => {
+        const word = plain(part);
+        return word && terms.some((term) => word.startsWith(term)) ? element('mark', part) : part;
+      }),
+    );
+  }
+
+  function filterErrors(query) {
+    const terms = query.trim() ? searchTerms(query) : [];
+    rows.forEach((row) => {
+      row.hidden = terms.length > 0 && !matches(row.dataset.error, terms);
+    });
+    marked.forEach(([node, text]) => mark(node, text, terms));
+    $$('.grupo').forEach((group) => {
+      group.hidden = $$('[data-error]', group).every((row) => row.hidden);
+    });
+    const found = rows.filter((row) => !row.hidden).length;
+    const summary = found === 1 ? '1 mensagem encontrada' : `${found} mensagens encontradas`;
+    filter.value = query;
+    clear.hidden = !query;
+    $('.er').classList.toggle('filtrado', terms.length > 0);
+    $('#vazio').hidden = found > 0;
+    $('#vazio h2').textContent = `Nenhuma mensagem encontrada com “${query.trim()}”`;
+    $('#conta').hidden = found === 0;
+    $('#conta').textContent = terms.length ? summary : `${rows.length} mensagens, separadas por assunto`;
+  }
+
+  function search(query) {
+    filterErrors(query);
+    history.replaceState(null, '', query ? `?q=${encodeURIComponent(query)}` : location.pathname);
+  }
+
+  filter.addEventListener('input', () => search(filter.value));
+  clear.addEventListener('click', () => {
+    search('');
+    filter.focus();
+  });
+  filterErrors(new URLSearchParams(location.search).get('q') || '');
+}
+
+/* Print ampliado */
+const zoom = $('.zoom');
+let zoomOrigin;
+$$('[data-zoom]').forEach((button) =>
+  button.addEventListener('click', () => {
+    const image = $('img', zoom);
+    image.src = button.dataset.zoom;
+    image.alt = $('img', button).alt;
+    image.width = button.dataset.w;
+    image.height = button.dataset.h;
+    zoomOrigin = button;
+    zoom.showModal();
+  }),
+);
+$('.zoom-x').addEventListener('click', () => zoom.close());
+zoom.addEventListener('click', (event) => {
+  if (event.target === zoom) zoom.close();
+});
+zoom.addEventListener('close', () => zoomOrigin?.focus());
+
 /* Menu do celular */
 const menuButton = $('.menu-bt');
 const header = $('.topo-g');

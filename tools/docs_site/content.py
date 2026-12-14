@@ -47,6 +47,10 @@ class Site:
     company: str
     name: str = field(default="Ajuda do MC Consultas")
 
+    def title_of(self, page: str) -> str:
+        """Título da aba do navegador."""
+        return f"{self.pages[page].title} | {self.name}"
+
 
 def picture(docs: Path, file: str) -> Picture:
     """Imagem `file`, medida no arquivo."""
