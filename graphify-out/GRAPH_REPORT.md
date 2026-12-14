@@ -1,7 +1,7 @@
 # Graph Report - Maria-Cacau-App  (2026-12-14)
 
 ## Corpus Check
-- 515 files · ~131,179 words
+- 515 files · ~131,170 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: (none) 7, .icns 1, .ico 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b3734956`
+- Built from commit: `bcd9da22`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -959,16 +959,16 @@ Nodes (3): run(), TimerSpy, WindowSpy
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `call()` connect `call` to `from_response`, `Maria-Cacau-Contagem/maria_cacau/core/network/api.py`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
+- **Why does `UpdateStatusModel` connect `_Harness` to `UpdatesSectionView`, `ReleaseSource`, `UpdatesFooterView`, `pytest`, `UpdatesViewModel`, `pyqt6_qtwidgets`, `FakeServer`, `UpdatesRepository`?**
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **Are the 41 inferred relationships involving `DriverError` (e.g. with `TestDriverPress` and `Calls`) actually correct?**
   _`DriverError` has 41 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `maria-cacau` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Maria-Cacau-Contagem/maria_cacau/backend/data_source/errors/_errors.py` be split into smaller, more focused modules?**
   _Cohesion score 0.09615384615384616 - nodes in this community are weakly interconnected._
-- **Why does `UpdateStatusModel` connect `_Harness` to `UpdatesSectionView`, `ReleaseSource`, `UpdatesFooterView`, `pytest`, `UpdatesViewModel`, `pyqt6_qtwidgets`, `FakeServer`, `UpdatesRepository`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Why does `ErrorModel` connect `ErrorModel` to `reports.py`, `ProductsSummaryModel`, `meta_conversion/domain/models.py`, `shared/test_report.py`, `BackendSpy`, `pytest`, `maria_cacau/core/network/__init__.py`, `maria_cacau/core/error/__init__.py`, `MetaConversionView`, `AuthViewModel`, `maria_cacau/features/home/sub_features/delivery/domain/use_case.py`, `.from_response`, `maria_cacau/app/coordinator.py`, `settings/domain/test_use_case.py`, `SheetsUseCase`, `pyqt6_qtwidgets`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Are the 15 inferred relationships involving `UpdatesScreen` (e.g. with `download_ready()` and `failed_twice()`) actually correct?**
   _`UpdatesScreen` has 15 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/delivery/domain/models.py` be split into smaller, more focused modules?**
