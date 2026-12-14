@@ -45,8 +45,8 @@ const run = [
   ...((data.unused_references ?? []).length ? [['Referências sem cenário', data.unused_references.join(', ')]] : []),
 ].map(([name, value]) => `<dt>${name}</dt><dd><code>${esc(value)}</code></dd>`).join('');
 
-const row = r => `<tr data-r="${r.ok ? 'ok' : 'nok'}"${r.ok ? '' : ' class="falha"'}><td>${badge(r.ok)}</td><td class="id">${esc(r.id)}</td>
-  <td><a href="${esc(r.id)}.html">${esc(r.title)}</a>${r.ok || !r.screen ? '' : ` <span class="suave">(${esc(r.screen)})</span>`}
+const row = r => `<tr data-r="${r.ok ? 'ok' : 'nok'}"${r.ok ? '' : ' class="falha"'}><td>${badge(r.ok)}</td><td class="id"><a href="${esc(r.id)}.html">${esc(r.id)}</a></td>
+  <td>${esc(r.title)}${r.ok || !r.screen ? '' : ` <span class="suave">(${esc(r.screen)})</span>`}
   ${r.problems.map(p => `<p class="motivo">${esc(capital(p))}</p>`).join('')}</td><td class="dur">${seconds(r.seconds)}</td></tr>`;
 const group = (name, note, rows) => `<tbody class="grupo"><tr><th colspan="4" scope="rowgroup">${esc(name)} <span>${note}</span></th></tr>${rows.map(row).join('')}</tbody>`;
 const screens = [...new Set(passed.map(r => r.screen))].map(screen => {

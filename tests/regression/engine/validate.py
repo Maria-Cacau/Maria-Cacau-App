@@ -80,7 +80,7 @@ def check_steps(scenario_id: str, run: dict, references: pathlib.Path, folder: p
 
 
 def validate_scenario(scenario: dict, regression: pathlib.Path, references: pathlib.Path, evidence: pathlib.Path) -> dict:
-    result = {'id': scenario['id'], 'title': scenario['title'], 'screen': scenario.get('screen', ''), 'text': scenario['text'], 'ok': False, 'problems': [], 'expectations': [], 'steps': [],
+    result = {'id': scenario['id'], 'title': scenario['title'], 'screen': scenario.get('screen', ''), 'url': scenario.get('url', ''), 'text': scenario['text'], 'ok': False, 'problems': [], 'expectations': [], 'steps': [],
               'plan_status': '', 'plan_changes': []}
     source = regression / scenario['id']
     if not (source / 'scenario.json').is_file():
