@@ -6,11 +6,14 @@ name: regression
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions: {}
 
 jobs:
   regression:
+    # A draft runs nothing, so Result is not reported and cannot pass; leaving draft starts the run.
+    if: ${{ !github.event.pull_request.draft }}
     permissions:
       contents: read
       checks: read
