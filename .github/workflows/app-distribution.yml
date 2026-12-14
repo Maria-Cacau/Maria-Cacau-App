@@ -32,3 +32,16 @@ jobs:
     secrets:
       actions-bot-private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}
       release-signing-key: ${{ secrets.RELEASE_SIGNING_KEY }}
+
+  # The help site of the version just released, built from its tag.
+  deploy:
+    needs: app-distribution
+    if: needs.app-distribution.outputs.released == 'true'
+    permissions:
+      contents: read
+      pull-requests: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/site-publish.yml
+    with:
+      ref: ${{ needs.app-distribution.outputs.tag }}
