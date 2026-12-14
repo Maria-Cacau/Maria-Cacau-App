@@ -13,7 +13,7 @@ class StatusBarController:
         self._state: StatusBarState = StatusBarState.NO_CREDENTIALS
         self._text: str             = strings.SB_SEM_CREDENCIAIS
         self._busy_count: int       = 0
-        
+
         self._setup_signals()
 
     def _setup_signals(self) -> None:
