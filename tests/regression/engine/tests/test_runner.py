@@ -282,9 +282,9 @@ class RunWithFakeAppTests(unittest.TestCase):
                         'allowed_missing': ['T-4']}
             ev = pathlib.Path(tmp) / 'evidence'
             summary = validate.validate_all({'source': 'notion-api', 'scenarios': [{**s, 'screen': f'tela de {s["id"]}', 'url': f'https://notion.test/{s["id"]}'} for s in SCENARIOS.values()] + [
-                {'id': 'MCBDD-4', 'title': 'x', 'screen': 'tela de MCBDD-4'}]}, coverage, out, tests, ev, '6.0.0', {})
-            self.assertEqual([r['screen'] for r in summary['results'] + summary['missing']], ['tela de MCBDD-1', 'tela de MCBDD-2', 'tela de MCBDD-4'])
-            self.assertEqual([r['url'] for r in summary['results']], ['https://notion.test/MCBDD-1', 'https://notion.test/MCBDD-2'])
+                {'id': 'T-4', 'title': 'x', 'screen': 'tela de T-4'}]}, coverage, out, tests, ev, '6.0.0', {})
+            self.assertEqual([r['screen'] for r in summary['results'] + summary['missing']], ['tela de T-1', 'tela de T-2', 'tela de T-4'])
+            self.assertEqual([r['url'] for r in summary['results']], ['https://notion.test/T-1', 'https://notion.test/T-2'])
             evidence.report(ev)
             evidence.sums(ev)
             self.assertEqual(summary['installer']['sha256'], 'ab' * 32)
