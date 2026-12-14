@@ -9,9 +9,9 @@ from PyQt6.QtCore import QTimer
 
 from maria_cacau.assets import strings
 from maria_cacau.core.app_info import APP_INFO, AppChannel
+from maria_cacau.core.background_tasks import BackgroundTasks
 from maria_cacau.core.ids import UpdatesId
 from maria_cacau.core.observability import observability
-from maria_cacau.core.background_tasks import BackgroundTasks
 
 from ..constants import PROGRESS_INTERVAL, READINESS_INTERVAL_MS
 from ..domain.errors import UpdateCancelledError, UpdateVerificationError
