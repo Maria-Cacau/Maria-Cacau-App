@@ -32,7 +32,6 @@ select = [
     "C4",      # lista e dicionário montados do jeito difícil
     "PERF",    # laço lento
     "PLR0124", # valor comparado com ele mesmo
-    "PLR2004", # número solto no meio da conta
     "T10", "T20",  # breakpoint e print esquecidos
     # Padrão da linguagem
     "N",       # nomes
@@ -44,6 +43,9 @@ ignore = [
     "E501",    # tamanho de linha
     "RUF002",  # travessão e afins na docstring
 ]
+
+# PLR2004 (número solto) fica fora: o ruff não tem lista de valores permitidos (só de tipos), e no app
+# quase tudo é código HTTP (200, 300, 429, 500) ou tamanho de texto (2, 5).
 
 [lint.mccabe]
 max-complexity = 10
@@ -58,6 +60,25 @@ max-statements = 50
 "__init__.py" = ["F401"]
 # ViewModels rodam no ThreadPoolExecutor: todo erro precisa virar signal de erro para a UI.
 "**/viewmodel.py" = ["BLE001"]
+# Exceções do código que já existia, uma por arquivo, com o motivo.
+"maria_cacau/backend/data_source/_normalizer.py" = ["RET504"]  # a variável nomeia o resultado
+"maria_cacau/backend/data_source/_utils.py" = ["UP042", "B905"]  # str+Enum mantém o str() atual; zip de colunas
+"maria_cacau/backend/data_source/_viewmodel.py" = ["B905"]  # zip de colunas: strict mudaria o comportamento
+"maria_cacau/backend/utils/dates.py" = ["UP042"]  # str+Enum mantém o str() atual
+"maria_cacau/backend/features/orders/shared/mapper.py" = ["PLW2901"]  # item reatribuído de propósito no laço
+"maria_cacau/core/error/models.py" = ["N818"]  # nome público ErrorModel, usado no app todo
+"maria_cacau/core/network/_config.py" = ["PLW0603"]  # cliente HTTP único do processo
+"maria_cacau/core/network/_observability.py" = ["UP047"]  # TypeVar mantido até subir o piso de versão
+"maria_cacau/core/storage/_handler.py" = ["UP046"]  # Generic mantido até subir o piso de versão
+"maria_cacau/core/storage/_file.py" = ["SIM105"]  # try/except/pass com comentário do motivo
+"maria_cacau/core/storage/_keys.py" = ["S105"]  # nome da chave no cofre, não é senha
+"maria_cacau/features/home/sub_features/settings/presentation/view.py" = ["A002"]  # `type` é nome do parâmetro do Qt
+"maria_cacau/features/updates/presentation/section_view.py" = ["A002"]  # `type` é nome do parâmetro do Qt
+"maria_cacau/features/updates/domain/use_cases/_install.py" = ["S603"]  # comando montado só com caminhos do próprio app
+"maria_cacau/testing/**" = [
+    "ARG",     # dublê repete a assinatura do tipo real
+    "S105",    # token falso
+]
 "tests/**" = [
     "S",       # assert, senha de mentira e pasta temporária
     "ARG",     # dublê repete a assinatura do tipo real
