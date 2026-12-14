@@ -1,0 +1,121 @@
+# Mensagens de erro do app e o que fazer em cada uma. A página Mensagens de erro e o bloco
+# "Não funcionou?" das outras páginas leem daqui. `fazer` aceita Markdown.
+
+grupos:
+  - nome: Certificado
+    erros:
+      - codigos: [AUTH002, AUTH003]
+        mensagem: Dados inválidos. Confirme se o arquivo está correto e tente novamente.
+        fazer: Escolha o arquivo `.json` certo. Se for o certo, peça outro a quem entregou
+      - codigos: [DS08]
+        mensagem: Sessão expirada. Reconecte as credenciais.
+        fazer: "[Selecione o certificado](certificado.html) de novo. Se voltar a aparecer, peça um novo"
+      - codigos: [DS18]
+        mensagem: Planilha e certificado não configurados.
+        fazer: Faça a [primeira configuração](index.html#primeira-vez-no-computador)
+
+  - nome: Planilha
+    erros:
+      - mensagem: Link inválido.
+        fazer: Copie o endereço completo da planilha, direto do navegador
+      - codigos: [DS10]
+        mensagem: Planilha não encontrada.
+        fazer: Confira se a planilha ainda existe e conecte de novo
+      - codigos: [DS11]
+        mensagem: Sem permissão para acessar a planilha.
+        fazer: "[Compartilhe a planilha](conectar.html#o-que-a-planilha-precisa-ter) com a conta do certificado"
+      - codigos: [DS16]
+        mensagem: Estrutura da planilha incompatível.
+        fazer: Alguém mudou a planilha. Desfaça a mudança ou avise quem administra
+      - codigos: [DS19]
+        mensagem: A planilha não tem a coluna esperada.
+        fazer: Confira os títulos das colunas na aba **Cadastro**
+      - codigos: [SERVER_ERROR]
+        mensagem: Qualquer mensagem com este código
+        fazer: Confira se a aba **Cadastro** existe com esse nome. Se existir, reporte o problema
+
+  - nome: Consulta e internet
+    erros:
+      - codigos: [DS06]
+        mensagem: Sem conexão com a internet.
+        fazer: Confira a internet e tente de novo
+      - codigos: [DS07]
+        mensagem: A conexão demorou demais.
+        fazer: Tente de novo
+      - codigos: [DS13]
+        mensagem: "Período inválido: a data final é anterior à inicial."
+        fazer: Corrija as datas
+      - codigos: [DS14]
+        mensagem: Limite de requisições atingido.
+        fazer: Espere alguns minutos e tente de novo
+      - codigos: [DS15]
+        mensagem: Resposta inesperada da API.
+        fazer: Tente de novo em alguns minutos
+
+  - nome: Meta
+    nota: Nesta tela o código nem sempre aparece, então procure pela mensagem.
+    erros:
+      - codigos: [DS22]
+        mensagem: Pedido não encontrado na planilha.
+        fazer: Confira o número do pedido e a planilha em uso
+      - codigos: [CV01]
+        mensagem: Pedido marcado para não enviar.
+        fazer: Alguém escreveu "Ignorado" em **Meta Status**. Para enviar, apague
+      - codigos: [CV02]
+        mensagem: Pedido sem telefone e sem e-mail.
+        fazer: Preencha pelo menos um dos dois na planilha
+      - codigos: [CV03]
+        mensagem: Pedido sem data de 1º pagamento válida.
+        fazer: Corrija a data na planilha
+      - codigos: [CV04]
+        mensagem: Fora do prazo da Meta.
+        fazer: Passaram mais de 7 dias do pagamento. Não dá mais para enviar
+      - codigos: [CV05]
+        mensagem: Valor total zerado.
+        fazer: Confira o valor do pedido na planilha
+      - codigos: [MT01]
+        mensagem: Credenciais da Meta não configuradas.
+        fazer: Peça um certificado com os dados da Meta
+      - codigos: [MT02]
+        mensagem: Não foi possível falar com a Meta.
+        fazer: Espere um pouco e tente de novo
+      - codigos: [MT03]
+        mensagem: Credenciais da Meta inválidas ou expiradas.
+        fazer: Peça um certificado novo
+      - codigos: [MT04]
+        mensagem: A Meta recusou o envio deste pedido.
+        fazer: Veja [como tentar de novo](meta.html#a-meta-recusou-e-agora)
+      - codigos: [DS20]
+        mensagem: Erro ao gravar o status na planilha.
+        fazer: "A Meta **já recebeu** a venda, só a anotação falhou. Não envie de novo: [avise](#reportar)"
+
+  - nome: Atualização
+    erros:
+      - mensagem: Não foi possível baixar a atualização
+        fazer: Confira a internet e clique em **Tentar de novo**
+      - mensagem: O arquivo baixado não passou na verificação
+        fazer: Clique em **Tentar de novo**. O app não instala um arquivo com problema
+      - mensagem: Não foi possível instalar a atualização
+        fazer: Clique em **Tentar de novo**. Se continuar, [instale à mão](instalar.html)
+
+  - nome: Outros
+    erros:
+      - codigos: [E001]
+        mensagem: Um erro inesperado aconteceu.
+        fazer: Feche e abra o app. Se continuar, [reporte o problema](#reportar)
+      - comeca_com: HTTP
+        mensagem: Erro ao buscar os dados.
+        fazer: Tente de novo. Se continuar, [reporte o problema](#reportar)
+
+# Códigos que existem no app, mas nunca aparecem para quem usa.
+fora_da_tela:
+  AUTH001: acontece só na abertura, que segue sem avisar
+  DS01: nenhuma tela lê o certificado por esse caminho
+  DS02: nenhuma tela grava o certificado por esse caminho
+  DS03: o app confere o arquivo antes e mostra AUTH003
+  DS04: o app mostra AUTH003
+  DS05: o app mostra AUTH003
+  DS09: a tela não deixa conectar uma planilha sem link
+  DS12: os campos de data só aceitam data válida
+  DS17: não é usado
+  DS21: protege o código contra um erro de programação

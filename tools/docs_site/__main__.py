@@ -8,7 +8,8 @@ import sys
 from pathlib import Path
 
 from .check import broken_links, unfinished
-from .content import Site, load
+from .content import Site, load, picture
+from .errors import load_errors
 from .render import render
 
 _HERE = Path(__file__).parent
@@ -35,6 +36,13 @@ def _write_sources(site: Site, pages: Path, theme: Path) -> None:
     shutil.copytree(_DOCS / "img", pages / "img")
     (theme / "shell.html").write_text(render("shell.html", site), encoding="utf-8")
     _write_page(pages, "index", site.name, render("home.html", site))
+    errors = render(
+        "errors.html",
+        site,
+        errors=load_errors(_DOCS),
+        version_picture=picture(_DOCS, "version.png"),
+    )
+    _write_page(pages, "erros", site.title_of("erros"), errors)
 
 
 def _config(site: Site) -> dict:
