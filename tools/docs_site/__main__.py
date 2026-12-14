@@ -19,6 +19,8 @@ _HERE = Path(__file__).parent
 _REPO = _HERE.parents[1]
 _BUILD = _REPO / "build" / "docs-site"
 _ATTEMPTS = 4
+# Endereço inteiro: o GitHub mostra a página de erro em qualquer pasta, onde um link relativo quebra.
+_PUBLISHED_BASE = "/Maria-Cacau-App/"
 _WIKI = "https://github.com/Maria-Cacau/Maria-Cacau-App.wiki.git"
 _LOCAL_WIKI = "DOCS_WIKI"
 
@@ -52,7 +54,9 @@ def _write_sources(
     theme.mkdir(parents=True)
     shutil.copytree(_HERE / "theme", pages, dirs_exist_ok=True)
     shutil.copytree(images, pages / "img")
-    (theme / "shell.html").write_text(render("shell.html", site), encoding="utf-8")
+    for name, base in (("shell.html", ""), ("404.html", _PUBLISHED_BASE)):
+        shell = render("shell.html", site, not_found_base=base)
+        (theme / name).write_text(shell, encoding="utf-8")
     _write_page(pages, "index", site.name, render("home.html", site))
     reader = PageReader(wiki / "docs", images, errors)
     for page in [*site.first_steps, *site.features]:
