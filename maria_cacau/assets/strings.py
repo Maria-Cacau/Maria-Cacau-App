@@ -33,15 +33,7 @@ TXT_ATIVAR_INSTRUCAO     = 'Pressiona "ativar" para desbloquear essa área.'
 
 # ── Menus ─────────────────────────────────────────────────────────────────────
 
-MNU_AJUDA             = "Ajuda"
-
 ACT_META_CONVERSAO        = "Enviar conversão para a Meta"
-ACT_DOCUMENTACAO          = "Documentação"
-URL_DOCUMENTACAO          = "https://github.com/Maria-Cacau/.github/wiki"
-ACT_REPORTAR_PROBLEMA     = "Reportar problema"
-URL_REPORTAR_PROBLEMA     = "https://github.com/Maria-Cacau/.github/wiki/troubleshooting"
-ACT_LANÇAMENTO            = "Atualizações"
-URL_LANÇAMENTO            = "https://github.com/Maria-Cacau/Maria-Cacau-App/releases"
 
 # ── Diálogos ──────────────────────────────────────────────────────────────────
 
@@ -141,6 +133,18 @@ SETTINGS_CERT_STATUS         = "Status"
 SETTINGS_CERT_STATUS_OK      = "Configurado"
 SETTINGS_CERT_ACCOUNT        = "Conta"
 SETTINGS_CERT_FILE           = "Arquivo"
+SETTINGS_SECTION_HELP        = "Ajuda"
+SETTINGS_DOCUMENTATION_TITLE = "Documentação"
+SETTINGS_DOCUMENTATION_MESSAGE = "Como configurar e usar o app"
+SETTINGS_BTN_DOCUMENTATION   = "Abrir documentação"
+SETTINGS_REPORT_PROBLEM_TITLE = "Reportar problema"
+SETTINGS_REPORT_PROBLEM_MESSAGE = "Erros conhecidos e como resolver"
+SETTINGS_BTN_REPORT_PROBLEM  = "Reportar problema"
+SETTINGS_ABOUT_TITLE         = "Sobre o app"
+SETTINGS_ABOUT_NAME          = "Nome"
+SETTINGS_ABOUT_COMPANY       = "Empresa"
+URL_DOCUMENTACAO             = "https://github.com/Maria-Cacau/.github/wiki"
+URL_REPORTAR_PROBLEMA        = "https://github.com/Maria-Cacau/.github/wiki/troubleshooting"
 
 # ── Status bar ────────────────────────────────────────────────────────────────
 
