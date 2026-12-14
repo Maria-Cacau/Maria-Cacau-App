@@ -10,7 +10,7 @@ from PIL import Image
 
 @dataclass(frozen=True)
 class Picture:
-    """Imagem de `docs/img`, com o tamanho real."""
+    """Imagem da wiki, com o tamanho real."""
 
     file: str
     width: int
@@ -52,13 +52,13 @@ class Site:
         return f"{self.pages[page].title} | {self.name}"
 
 
-def picture(docs: Path, file: str) -> Picture:
-    """Imagem `file`, medida no arquivo."""
-    with Image.open(docs / "img" / file) as image:
+def picture(images: Path, file: str) -> Picture:
+    """Imagem `file` da pasta `images`, medida no arquivo."""
+    with Image.open(images / file) as image:
         return Picture(f"img/{file}", *image.size)
 
 
-def load(docs: Path, project: Path) -> Site:
+def load(docs: Path, images: Path, project: Path) -> Site:
     """Lê o site de `docs`; o ano e a empresa vêm do `pyproject.toml`, como no app."""
     app = tomllib.loads(project.read_text(encoding="utf-8"))["tool"]["maria-cacau"]
     data = yaml.safe_load((docs / "site.yml").read_text(encoding="utf-8"))
@@ -68,7 +68,7 @@ def load(docs: Path, project: Path) -> Site:
             title=page["titulo"],
             summary=page["resumo"],
             step_title=page.get("titulo_na_etapa", page["titulo"]),
-            picture=picture(docs, page["imagem"]) if "imagem" in page else None,
+            picture=picture(images, page["imagem"]) if "imagem" in page else None,
             pending=name in data["pendentes"],
         )
         for name, page in data["paginas"].items()
