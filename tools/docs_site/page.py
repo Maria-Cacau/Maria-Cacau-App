@@ -37,12 +37,13 @@ class Step:
 
 @dataclass(frozen=True)
 class Section:
-    """Seção da página; `marks` diz onde ela fica."""
+    """Seção da página; `marks` diz onde ela fica e `figure` é o print abaixo da faixa."""
 
     title: str
     marks: frozenset[str]
     body: Markup
     notes: Markup
+    figure: Markup
     steps: list[Step]
 
     @property
@@ -99,15 +100,19 @@ class PageReader:
         if unknown := marks - _MARKS:
             raise ValueError(f"{page}.md has an unknown mark: {', '.join(unknown)}")
         (_, start), *steps = _split(_STEP, text)
-        notes = Markup()
+        notes = figure = Markup()
         if "ao-lado" in marks:
             notes = Markup().join(self._note(note) for note in _NOTE.finditer(start))
             start = _NOTE.sub("", start)
+        if {"faixa", "ao-lado"} <= marks:
+            figure = Markup().join(self._shot(shot) for shot in _SHOT.finditer(start))
+            start = _SHOT.sub("", start)
         return Section(
             title=found["title"],
             marks=marks,
             body=self._html(start),
             notes=notes,
+            figure=figure,
             steps=[
                 Step(step["number"] or "", step["title"], self._html(body))
                 for step, body in steps

@@ -54,7 +54,9 @@ def _write_sources(
     (theme / "shell.html").write_text(render("shell.html", site), encoding="utf-8")
     _write_page(pages, "index", site.name, render("home.html", site))
     reader = PageReader(wiki / "docs", images, errors)
-    for page in site.features:
+    for page in [*site.first_steps, *site.features]:
+        if page.pending:
+            continue
         body = render("feature.html", site, page=page, content=reader.read(page.name))
         _write_page(pages, page.name, site.title_of(page.name), body)
     errors_page = render(

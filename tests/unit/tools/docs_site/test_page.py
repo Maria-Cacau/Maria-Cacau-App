@@ -4,6 +4,7 @@
 - Each `###` is a step, with its number when it has one
 - A picture becomes a button that opens it larger, never wider than its real size
 - A note becomes a box; in a section marked `ao-lado`, it leaves the text
+- In the band, the picture of a section marked `ao-lado` leaves the text too
 - `erros:` becomes the table of the codes, or of a whole group
 - Lists and tables get the look of the prototype
 - An unknown mark, an unknown code and text before the first section are errors
@@ -49,6 +50,17 @@ def read(tmp_path):
 
 
 class TestSections:
+    def test_in_the_band_the_note_and_the_picture_leave_the_text(self, read):
+        # When
+        (section,) = read(
+            "## Quando fazer {faixa indice ao-lado}\n\nSempre.\n\n"
+            '!!! alerta "Cuidado"\n    Antes, prepare.\n\n![Tela](wide.png)'
+        ).sections
+        # Then
+        assert section.body == "<p>Sempre.</p>"
+        assert "Antes, prepare." in section.notes
+        assert 'alt="Tela"' in section.figure
+
     def test_each_heading_is_a_section_and_the_marks_say_where_it_goes(self, read):
         # When
         content = read(
