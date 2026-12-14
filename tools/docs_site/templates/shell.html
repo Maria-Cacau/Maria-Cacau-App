@@ -4,14 +4,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+{% if not_found_base %}
+<base href="{{ not_found_base }}">
+<title>Página não encontrada | {{ site.name }}</title>
+{% else %}
 <title>{% raw %}{{ page.meta.title }}{% endraw %}</title>
+{% endif %}
 <meta name="description" content="{{ site.opening }}">
 <link rel="stylesheet" href="site.css">
 </head>
-<body data-page="{% raw %}{{ page.meta.page_name }}{% endraw %}">
+<body data-page="{% if not not_found_base %}{% raw %}{{ page.meta.page_name }}{% endraw %}{% endif %}">
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 <header class="topo"><div class="cont topo-g">
- <a class="marca" href="index.html"><b>MC Consultas</b> <span>Ajuda</span></a>
+ <a class="marca" href="index.html"><b>{{ site.name }}</b></a>
  <button type="button" class="menu-bt" aria-expanded="false" aria-controls="menu">{{ icon("menu") }} Menu</button>
  <nav id="menu" class="menu" aria-label="Principal">
   <a href="index.html#primeira-vez-no-computador" data-pages="{{ site.first_steps | map(attribute="name") | join(" ") }}">Primeira vez</a>
@@ -27,7 +32,11 @@
  </nav>
 </div></header>
 <main id="conteudo">
+{% if not_found_base %}
+{% include "not_found.html" %}
+{% else %}
 {% raw %}{{ page.content }}{% endraw %}
+{% endif %}
 
 <footer class="rodape"><div class="cont">Maria Cacau © {{ site.year }} {{ site.company }} -- Licensed under CC BY-NC 4.0</div></footer>
 </main>

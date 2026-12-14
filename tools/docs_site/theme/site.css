@@ -131,7 +131,6 @@ strong{font-weight:700}
 .topo :focus-visible,.balcao :focus-visible{outline-color:var(--pessego);box-shadow:none}
 .topo-g{display:flex;align-items:center;justify-content:space-between;min-height:72px;gap:24px}
 .marca{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;font-size:1.25rem}
-.marca span{color:var(--pessego)}
 .menu{display:flex;gap:32px}
 .menu a{display:inline-flex;align-items:center;min-height:44px;text-decoration-color:transparent;font-size:1.0625rem}
 .menu a[aria-current]{text-decoration-color:var(--pessego)}

@@ -45,7 +45,7 @@ class Site:
     features: list[Page]
     year: str
     company: str
-    name: str = field(default="Ajuda do MC Consultas")
+    name: str = field(default="MC App")
 
     def title_of(self, page: str) -> str:
         """Título da aba do navegador."""
