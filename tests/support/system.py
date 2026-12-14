@@ -1,13 +1,10 @@
-"""Fronteiras do sistema operacional que o teste controla: área de transferência, janelas de
-arquivos e navegador. Só a resposta da janela e a abertura do navegador são simuladas; o código do app
-que lê ou grava o arquivo roda de verdade."""
+"""Fronteiras do sistema operacional que o teste controla: área de transferência e janelas de
+arquivos. Só a resposta da janela é simulada; o código do app que lê ou grava o arquivo roda de verdade."""
 
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import QUrl
-from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtWidgets import QApplication, QFileDialog
 
 
@@ -58,19 +55,3 @@ def open_dialog(monkeypatch: pytest.MonkeyPatch) -> OpenDialog:
         QFileDialog, "getOpenFileName", lambda *args, **kwargs: (dialog.answer, "")
     )
     return dialog
-
-
-class Browser:
-    def __init__(self) -> None:
-        self.opened: list[str] = []
-
-    def open(self, url: QUrl) -> bool:
-        self.opened.append(url.toString())
-        return True
-
-
-@pytest.fixture
-def browser(monkeypatch: pytest.MonkeyPatch) -> Browser:
-    fake = Browser()
-    monkeypatch.setattr(QDesktopServices, "openUrl", fake.open)
-    return fake
