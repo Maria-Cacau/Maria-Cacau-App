@@ -16,7 +16,7 @@
 <body data-page="{% if not not_found_base %}{% raw %}{{ page.meta.page_name }}{% endraw %}{% endif %}">
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 <header class="topo"><div class="cont topo-g">
- <a class="marca" href="index.html"><b>MC Consultas</b> <span>Ajuda</span></a>
+ <a class="marca" href="index.html"><b>{{ site.name }}</b></a>
  <button type="button" class="menu-bt" aria-expanded="false" aria-controls="menu">{{ icon("menu") }} Menu</button>
  <nav id="menu" class="menu" aria-label="Principal">
   <a href="index.html#primeira-vez-no-computador" data-pages="{{ site.first_steps | map(attribute="name") | join(" ") }}">Primeira vez</a>
