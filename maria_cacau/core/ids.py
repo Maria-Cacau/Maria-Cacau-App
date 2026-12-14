@@ -80,6 +80,9 @@ class SettingsId(StrEnum):
     CERT_CLEAR = "settings.cert_clear"
     CERT_EMPTY = "settings.cert_empty"
     CERT_PICK = "settings.cert_pick"
+    HELP_DOCUMENTATION = "settings.help_documentation"
+    HELP_REPORT_PROBLEM = "settings.help_report_problem"
+    ABOUT_DETAILS = "settings.about_details"
 
 
 class StatusBarId(StrEnum):
