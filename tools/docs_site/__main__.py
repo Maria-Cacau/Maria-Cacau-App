@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .check import broken_links, code_problems, unfinished
+from .check import broken_links, gone_codes, missing_help, unfinished
 from .content import Site, load, picture
 from .errors import Errors, load_errors
 from .news import load_news
@@ -105,8 +105,11 @@ def main() -> None:
     docs = wiki / "docs"
     site = load(docs, wiki / "images", _REPO / "pyproject.toml")
     errors = load_errors(docs)
-    if problems := code_problems(errors, _REPO / "maria_cacau"):
-        sys.exit("Error codes:\n" + "\n".join(problems))
+    app = _REPO / "maria_cacau"
+    if missing := missing_help(site, errors, app):
+        sys.exit("\n".join(missing))
+    if gone := gone_codes(errors, app):
+        print(f"Explained codes this app does not have: {', '.join(gone)}")
     pages, output = _BUILD / "pages", _BUILD / "site"
     _write_sources(site, errors, wiki, pages, _BUILD / "theme")
     config = _BUILD / "mkdocs.yml"

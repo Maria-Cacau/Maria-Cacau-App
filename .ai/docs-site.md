@@ -38,8 +38,9 @@ DOCS_WIKI=<pasta da wiki> python -m tools.docs_site    # monta com o que ainda n
 
 ## O que a montagem confere
 
-- **Código de erro:** código do app sem explicação, explicado duas vezes ou que já saiu do app
-  interrompe a montagem.
+- **Tela do menu sem página e código de erro sem explicação**, ou explicado duas vezes, interrompem
+  a montagem. Código explicado que o app não tem só gera um aviso: a wiki pode estar à frente da
+  versão que está sendo montada.
 - **Arquivo vazio ou pela metade:** o Zensical pode terminar com sucesso sem gravar tudo. A montagem
   tenta de novo e falha se não completar.
 - **Link quebrado:** página, imagem ou âncora que não existe interrompe a montagem.
