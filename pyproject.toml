@@ -28,7 +28,7 @@ maria-cacau = "maria_cacau.__main__:main"
 [project.optional-dependencies]
 build = ["nuitka", "zstandard"]
 dev   = ["isort", "pillow"]
-test  = ["pytest", "pytest-qt", "pytest-timeout", "pillow"]
+test  = ["pytest", "pytest-qt", "pytest-timeout", "pillow", "pyyaml", "markdown", "jinja2"]
 
 [tool.setuptools.packages.find]
 where = ["."]
