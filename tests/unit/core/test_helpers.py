@@ -22,8 +22,8 @@ import pytest
 from PyQt6.QtWidgets import QFileDialog
 
 from maria_cacau.core.helpers import (format_brl, format_datetime, format_int,
-                                      format_relative_datetime, format_size_progress,
-                                      save_text_file)
+                                      format_relative_datetime,
+                                      format_size_progress, save_text_file)
 from tests.support.system import SaveDialog
 
 

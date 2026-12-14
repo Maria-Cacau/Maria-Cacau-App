@@ -14,10 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from maria_cacau.core import app_info
 from maria_cacau import __version__
+from maria_cacau.core import app_info
 from maria_cacau.core.app_info import AppChannel
-
 
 _asked: list[str] = []
 

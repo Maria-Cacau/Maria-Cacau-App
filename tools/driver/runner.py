@@ -13,8 +13,8 @@ from . import data_mode, isolation, output_guard, session, source
 from .actions import WINDOW_SIZE, Driver
 from .files import FileAnswers
 from .network import NetworkCommands, flask_route_exists
-from .protocol import DriverError
 from .patching import Patches
+from .protocol import DriverError
 from .server import DriverServer
 from .traffic import Traffic
 from .waiting import RequestTracker, Settler

@@ -24,10 +24,11 @@ from maria_cacau.features.updates.data import data_source as data_source_module
 from maria_cacau.features.updates.data import repository as repository_module
 from maria_cacau.features.updates.data.data_source import UpdatesDataSource
 from maria_cacau.features.updates.data.repository import UpdatesRepository
-from maria_cacau.features.updates.domain.errors import UpdateError, UpdateVerificationError
+from maria_cacau.features.updates.domain.errors import (
+    UpdateError, UpdateVerificationError)
 from maria_cacau.features.updates.domain.models import ReleaseModel
-from tests.mocks.updates import (ASSET_URL, MANIFEST_URL, FakeResponse, FakeServer,
-                                 release_for, zip_of)
+from tests.mocks.updates import (ASSET_URL, MANIFEST_URL, FakeResponse,
+                                 FakeServer, release_for, zip_of)
 from tests.support.signing import signed
 
 _PAYLOAD = b'0123456789' * 20

@@ -12,10 +12,10 @@ import time
 import zipfile
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Self
 from datetime import datetime
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Self
 
 import pytest
 import requests
@@ -26,7 +26,8 @@ from maria_cacau.features.updates.constants import (ASSET_URL_PREFIX,
 from maria_cacau.features.updates.data import data_source as data_source_module
 from maria_cacau.features.updates.data import signature as signature_module
 from maria_cacau.features.updates.domain.use_cases import InstallUpdateUseCase
-from maria_cacau.features.updates.presentation import controller as controller_module
+from maria_cacau.features.updates.presentation import \
+    controller as controller_module
 from maria_cacau.testing._sheets import _FakeWorksheet
 from tests.support.signing import TEST_PUBLIC_KEY, signed
 

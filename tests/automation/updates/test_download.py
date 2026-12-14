@@ -18,8 +18,8 @@ from maria_cacau.core.ids import UpdatesId
 from tests.support.guards import DialogAnswer
 from tests.support.screens.deliveries import DeliveriesScreen
 from tests.support.screens.products import ProductsScreen
-from tests.support.updates import QueryGate, ReleaseSource
 from tests.support.screens.updates import UpdatesScreen
+from tests.support.updates import QueryGate, ReleaseSource
 
 from ._given import VERSION
 

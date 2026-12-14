@@ -28,17 +28,21 @@ from datetime import UTC, datetime
 
 import pytest
 
-
 from maria_cacau.core.app_info import AppChannel
 from maria_cacau.core.background_tasks import BackgroundTasks
-from maria_cacau.features.updates.domain.errors import (UpdateCancelledError, UpdateError,
-                                                         UpdateVerificationError)
-from maria_cacau.features.updates.domain.models import (ReleaseModel, UpdateOfferModel,
-                                                        UpdateState, UpdateStatusModel)
+from maria_cacau.features.updates.domain.errors import (
+    UpdateCancelledError, UpdateError, UpdateVerificationError)
+from maria_cacau.features.updates.domain.models import (ReleaseModel,
+                                                        UpdateOfferModel,
+                                                        UpdateState,
+                                                        UpdateStatusModel)
 from maria_cacau.features.updates.domain.signals import UpdatesSignals
-from maria_cacau.features.updates.presentation import viewmodel as viewmodel_module
-from maria_cacau.features.updates.presentation.viewmodel import UpdatesViewModel
-from tests.mocks.updates import (BusyTasks, DeferredExecutor, InstallUseCaseSpy, TimerSpy, UseCaseSpy,
+from maria_cacau.features.updates.presentation import \
+    viewmodel as viewmodel_module
+from maria_cacau.features.updates.presentation.viewmodel import \
+    UpdatesViewModel
+from tests.mocks.updates import (BusyTasks, DeferredExecutor,
+                                 InstallUseCaseSpy, TimerSpy, UseCaseSpy,
                                  fake_app_info)
 
 _V10 = ReleaseModel('6.10.0', 'https://x/a', 'a' * 64, 200)

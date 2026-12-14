@@ -18,8 +18,8 @@ from types import ModuleType
 
 import pytest
 
-from maria_cacau.core import app_info
 import maria_cacau
+from maria_cacau.core import app_info
 
 _SCRIPT = Path(__file__).resolve().parents[3] / 'scripts' / 'write_app_info.py'
 
