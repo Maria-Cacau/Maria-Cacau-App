@@ -33,8 +33,7 @@ const warnings = [
   ...(installer ? [] : ['Sem registro do instalador testado.']),
   ...(data.results.length ? [] : ['Nenhum cenário foi validado.']),
   ...(unaccepted.length ? [`Cenários sem teste fora da lista de aceitos: ${unaccepted.map(m => m.id).join(', ')}.`] : []),
-  ...(data.problems ?? []).map(p => `${p.id} (${p.title}): ${p.why}`),
-  ...((data.orphans ?? []).length ? [`Testes de cenários que não são mais essenciais: ${data.orphans.join(', ')}.`] : []),
+  ...(data.problems ?? []).map(p => `${p.id} (${p.title}): ${[].concat(p.why).join('; ')}`),
 ].map(text => `<p class="motivo aviso">${esc(text)}</p>`).join('');
 
 const run = [
@@ -43,6 +42,7 @@ const run = [
   ['Run', data.run_id || 'local'],
   ...(installer ? [['Instalador', installer.file], ['SHA-256', installer.sha256], ['Artefato', `${installer.artifact}, run ${installer.run_id}`]] : []),
   ['Cenários', `lidos de ${data.source}`],
+  ...((data.unused_references ?? []).length ? [['Referências sem cenário', data.unused_references.join(', ')]] : []),
 ].map(([name, value]) => `<dt>${name}</dt><dd><code>${esc(value)}</code></dd>`).join('');
 
 const row = r => `<tr data-r="${r.ok ? 'ok' : 'nok'}"${r.ok ? '' : ' class="falha"'}><td>${badge(r.ok)}</td><td class="id">${esc(r.id)}</td>
