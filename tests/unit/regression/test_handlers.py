@@ -230,3 +230,30 @@ def test_consulting_entregas_opens_entregas_first(dictionary, monkeypatch):
 
     assert run(dictionary, "quando", "consulto Entregas em 08/12/2026", Ctx(SimpleNamespace()))
     assert calls == ["open", "query"]
+
+
+@pytest.mark.parametrize(("text", "items"), [
+    ("Bombom 30 e Pão (P) 3", {"Bombom": 30, "Pão (P)": 3}),
+    ("Bolo-Rei 25", {"Bolo-Rei": 25}),
+    ("Bombom 30, Pão de Mel 4 e Trufa (G) 12", {"Bombom": 30, "Pão de Mel": 4, "Trufa (G)": 12}),
+])
+def test_the_names_of_a_list_of_items_keep_their_punctuation(dictionary, text, items):
+    [action] = dictionary.resolve("então", f"a tabela mostra {text}")
+
+    assert action["params"]["l"] == items
+
+
+@pytest.mark.parametrize("text", ["Bombom 30 e Bombom 5", "Bombom 30, Pão (P) 3 e BOMBOM 2"])
+def test_an_item_repeated_in_a_list_is_refused_instead_of_collapsed(dictionary, text):
+    from phrases import PhraseError
+
+    with pytest.raises(PhraseError, match="mais de uma vez"):
+        dictionary.resolve("então", f"a tabela mostra {text}")
+
+
+def test_text_left_over_in_a_list_of_items_is_refused(dictionary):
+    from phrases import PhraseError
+    from steps import values
+
+    with pytest.raises(PhraseError, match="não é um item"):
+        values.pairs("Bombom 30 e sobrou algo")
