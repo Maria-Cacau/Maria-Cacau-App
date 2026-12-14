@@ -231,7 +231,7 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(index.name, 'index.html')
             self.assertIn('MCBDD-9', page)
             self.assertNotIn('x</script>', page)  # the data cannot close the script tag
-            self.assertIn('Essenciais sem teste', page)
+            self.assertIn('essenciais sem teste', page)
             self.assertIn('${esc(r.id)}.html', page)  # the index links each scenario page
             scenario = (root / 'A.html').read_text(encoding='utf-8')
             self.assertIn('data:image/gif;base64,', scenario)
