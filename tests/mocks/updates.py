@@ -15,6 +15,7 @@ import requests
 from maria_cacau.core.app_info import AppChannel, AppInfo
 from maria_cacau.core.background_tasks import BackgroundTasks
 from maria_cacau.features.updates.domain.models import ReleaseModel
+from tests.support.signing import signed
 
 ASSET_URL = 'https://github.com/Maria-Cacau/Maria-Cacau-App/releases/download/v6.10.0/setup.zip'
 MANIFEST_URL = 'https://github.com/Maria-Cacau/Maria-Cacau-App/releases/latest/download/latest.json'
@@ -96,7 +97,7 @@ class FakeServer:
         return route() if callable(route) else route
 
     def serve_manifest(self, release: ReleaseModel) -> None:
-        self.routes[MANIFEST_URL] = FakeResponse(json_body=manifest_of(release))
+        self.routes[MANIFEST_URL] = FakeResponse(json_body=signed(manifest_of(release)))
 
     def serve_file(self, release: ReleaseModel, chunks: list[bytes], status: int = 200) -> None:
         self.routes[release.url] = FakeResponse(chunks=chunks, status=status)

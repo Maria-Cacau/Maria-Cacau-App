@@ -28,6 +28,7 @@ from maria_cacau.features.updates.domain.errors import UpdateError, UpdateVerifi
 from maria_cacau.features.updates.domain.models import ReleaseModel
 from tests.mocks.updates import (ASSET_URL, MANIFEST_URL, FakeResponse, FakeServer,
                                  release_for, zip_of)
+from tests.support.signing import signed
 
 _PAYLOAD = b'0123456789' * 20
 _SHA = 'ab' * 32
@@ -68,7 +69,7 @@ class TestUpdatesRepositoryFetchLatest:
     def test_valid_manifest_becomes_a_release(self, repo: UpdatesRepository, server: FakeServer) -> None:
         """Manifesto completo vira o release, com o hash em minúsculas."""
         # Given
-        server.routes[MANIFEST_URL] = FakeResponse(json_body=_manifest(sha256='AB' * 32))
+        server.routes[MANIFEST_URL] = FakeResponse(json_body=signed(_manifest(sha256='AB' * 32)))
 
         # When
         release = repo.fetch_latest()
@@ -93,7 +94,7 @@ class TestUpdatesRepositoryFetchLatest:
     ) -> None:
         """O endereço do arquivo só pode ser de um asset das releases oficiais."""
         # Given
-        server.routes[MANIFEST_URL] = FakeResponse(json_body=_manifest(url=url))
+        server.routes[MANIFEST_URL] = FakeResponse(json_body=signed(_manifest(url=url)))
 
         # When / Then
         with pytest.raises(UpdateError):
@@ -105,7 +106,7 @@ class TestUpdatesRepositoryFetchLatest:
     ) -> None:
         """Hash curto, longo, com letra fora de hex ou com sobra é recusado."""
         # Given
-        server.routes[MANIFEST_URL] = FakeResponse(json_body=_manifest(sha256=sha))
+        server.routes[MANIFEST_URL] = FakeResponse(json_body=signed(_manifest(sha256=sha)))
 
         # When / Then
         with pytest.raises(UpdateError):
@@ -117,7 +118,7 @@ class TestUpdatesRepositoryFetchLatest:
     ) -> None:
         """Tamanho zero, negativo, booleano, decimal ou texto é recusado."""
         # Given
-        server.routes[MANIFEST_URL] = FakeResponse(json_body=_manifest(size=size))
+        server.routes[MANIFEST_URL] = FakeResponse(json_body=signed(_manifest(size=size)))
 
         # When / Then
         with pytest.raises(UpdateError):
@@ -126,7 +127,7 @@ class TestUpdatesRepositoryFetchLatest:
     def test_size_one_is_accepted(self, repo: UpdatesRepository, server: FakeServer) -> None:
         """O menor tamanho positivo passa."""
         # Given
-        server.routes[MANIFEST_URL] = FakeResponse(json_body=_manifest(size=1))
+        server.routes[MANIFEST_URL] = FakeResponse(json_body=signed(_manifest(size=1)))
 
         # When
         release = repo.fetch_latest()
@@ -138,7 +139,7 @@ class TestUpdatesRepositoryFetchLatest:
     def test_invalid_version_is_refused(self, repo: UpdatesRepository, server: FakeServer, version: str) -> None:
         """Versão fora de `N(.N)*` não entra."""
         # Given
-        server.routes[MANIFEST_URL] = FakeResponse(json_body=_manifest(version=version))
+        server.routes[MANIFEST_URL] = FakeResponse(json_body=signed(_manifest(version=version)))
 
         # When / Then
         with pytest.raises(UpdateError):
@@ -150,7 +151,7 @@ class TestUpdatesRepositoryFetchLatest:
         # Given
         body = _manifest()
         del body[field]
-        server.routes[MANIFEST_URL] = FakeResponse(json_body=body)
+        server.routes[MANIFEST_URL] = FakeResponse(json_body=signed(body))
 
         # When / Then
         with pytest.raises(UpdateError):
@@ -168,10 +169,19 @@ class TestUpdatesRepositoryFetchLatest:
         with pytest.raises(UpdateError):
             repo.fetch_latest()
 
+    def test_manifest_without_a_valid_signature_is_refused(self, repo: UpdatesRepository, server: FakeServer) -> None:
+        """Manifesto correto em tudo, mas sem assinatura, não vira release."""
+        # Given
+        server.routes[MANIFEST_URL] = FakeResponse(json_body=_manifest())
+
+        # When / Then
+        with pytest.raises(UpdateVerificationError):
+            repo.fetch_latest()
+
     def test_http_error_propagates(self, repo: UpdatesRepository, server: FakeServer) -> None:
         """Resposta 404 ou 500 não vira release."""
         # Given
-        server.routes[MANIFEST_URL] = FakeResponse(json_body=_manifest(), status=404)
+        server.routes[MANIFEST_URL] = FakeResponse(json_body=signed(_manifest()), status=404)
 
         # When / Then
         with pytest.raises(requests.HTTPError):
