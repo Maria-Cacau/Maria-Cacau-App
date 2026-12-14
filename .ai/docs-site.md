@@ -20,6 +20,7 @@ Abrir `build/docs-site/site/index.html` no navegador: funciona sem servidor.
 | Wiki, `docs/site.yml` | Páginas do site, com título e resumo, e os textos da página inicial |
 | Wiki, `docs/erros.yml` | Mensagens de erro e o que fazer |
 | Wiki, `docs/<página>.md` | Texto de cada página |
+| Wiki, `docs/novidades/<versão>.md` | O que mudou em cada versão do app; só o que pede explicação |
 | Wiki, `images/` | Prints |
 | `tools/docs_site/templates/` | HTML das páginas, igual ao protótipo aprovado |
 | `tools/docs_site/theme/` | Estilo, letra e comportamento (menu e busca) |

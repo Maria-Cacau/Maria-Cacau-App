@@ -11,6 +11,7 @@ from pathlib import Path
 from .check import broken_links, code_problems, unfinished
 from .content import Site, load, picture
 from .errors import Errors, load_errors
+from .news import load_news
 from .page import PageReader
 from .render import render
 
@@ -59,6 +60,8 @@ def _write_sources(
             continue
         body = render("feature.html", site, page=page, content=reader.read(page.name))
         _write_page(pages, page.name, site.title_of(page.name), body)
+    news = render("news.html", site, versions=load_news(wiki / "docs", reader))
+    _write_page(pages, "novidades", site.title_of("novidades"), news)
     errors_page = render(
         "errors.html",
         site,
