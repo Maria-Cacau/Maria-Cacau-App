@@ -43,9 +43,6 @@ def job(env: dict, fetch=None, call=None) -> int:
     dictionary = layout.dictionary(tests)
     report = plan.check(data['scenarios'], dictionary, env.get('ALLOWED_MISSING', '').replace(',', ' ').split(), layout.references(tests, env))
     (out / 'phrases.md').write_text(page.render(dictionary), encoding='utf-8')
-    only = env.get('ONLY', '').replace(',', ' ').split()
-    if only:  # a run of a few scenarios while the phrases are written: the others are neither run nor reported
-        report['covered'] = [c for c in report['covered'] if c['id'] in only]
     (out / 'coverage.json').write_text(json.dumps(report, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     text = plan.markdown(report)
     print(text)
