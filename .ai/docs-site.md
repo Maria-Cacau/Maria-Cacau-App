@@ -7,7 +7,7 @@ repositório de arquivos; `tools/docs_site` monta as páginas. Nada disso entra 
 ## Montar
 
 ```bash
-pip install -e ".[docs]"
+pip install -r tools/docs_site/requirements.txt
 python -m tools.docs_site    # gera em build/docs-site/site
 ```
 
@@ -45,3 +45,20 @@ DOCS_WIKI=<pasta da wiki> python -m tools.docs_site    # monta com o que ainda n
 - **Link quebrado:** página, imagem ou âncora que não existe interrompe a montagem.
 - **Página ainda não escrita:** fica em `pendentes`, no `site.yml`, e só gera um aviso. Ao
   escrever a página, tirar o nome dela dessa lista.
+
+## Publicar
+
+O site sai sozinho, junto com a release do app: o `app-distribution` chama o `site-publish`, que monta
+o site da tag, com a wiki daquele momento, e publica no GitHub Pages. Uma falha aqui não desfaz a
+release: basta repetir o job.
+
+Para publicar sem release: Actions > `site-publish` > Run workflow, a partir da `main`, com a branch
+ou tag a montar.
+
+| O que mudou | Caminho |
+|---|---|
+| Texto ou imagem | Publicar a mudança na wiki e rodar o `site-publish` com a tag da última release |
+| Gerador ou visual | PR para a `main` só com `tools/docs_site`, rodar com `main` e levar a correção para a `develop` |
+
+A wiki usada é sempre a atual. Antes de publicar sem release, conferir se ela não tem texto de algo
+que ainda não saiu.

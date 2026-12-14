@@ -29,7 +29,6 @@ maria-cacau = "maria_cacau.__main__:main"
 build = ["nuitka", "zstandard"]
 dev   = ["isort", "pillow"]
 test  = ["pytest", "pytest-qt", "pytest-timeout", "pillow", "pyyaml", "markdown", "jinja2"]
-docs  = ["zensical==0.1.6", "jinja2", "markdown", "pyyaml", "pillow"]
 
 [tool.setuptools.packages.find]
 where = ["."]
