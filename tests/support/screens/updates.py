@@ -131,6 +131,10 @@ class UpdatesScreen(Screen):
     def wait_until(self, condition: Callable[[], bool]) -> None:
         self._qtbot.waitUntil(lambda: bool(condition()), timeout=_TIMEOUT_MS)
 
+    def wait_for_notice(self, text: str, action: str | None = None) -> None:
+        """Espera a faixa com o texto e o botão dados: o Qt mostra o botão um instante depois do texto."""
+        self.wait_until(lambda: self.notice == text and self.notice_action == action)
+
     def wait_for_absence(self) -> None:
         """Dá ao app o tempo de ele errar: só prova que algo NÃO acontece."""
         self._qtbot.wait(_ABSENCE_MS)
@@ -218,6 +222,7 @@ class UpdatesScreen(Screen):
         self.click(UpdatesId.CHECK)
 
     def click_notice_action(self) -> None:
+        self.wait_until(lambda: self.notice_action is not None)
         self.click(UpdatesId.NOTICE_ACTION)
 
     ## Configurações: leitura

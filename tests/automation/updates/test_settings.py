@@ -62,8 +62,9 @@ class TestUpdatesSettings:
 
         # When
         updates.check()
-        updates.wait_until(lambda: updates.notice == strings.UPDATES_NOTICE_AVAILABLE.format(version=VERSION))
-        assert updates.notice_action == strings.UPDATES_BTN_DOWNLOAD
+        updates.wait_for_notice(
+            strings.UPDATES_NOTICE_AVAILABLE.format(version=VERSION), strings.UPDATES_BTN_DOWNLOAD
+        )
         updates.click_notice_action()
         updates.wait_until(lambda: release_source.is_paused)
 

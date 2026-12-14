@@ -52,15 +52,13 @@ class TestUpdatesDownload:
             updates.reopen_app()
         updates.wait_until(lambda: release_source.is_paused)
         updates.wait_until(lambda: updates.footer_percent > 0)
-        first = updates.footer_percent
         deliveries.open()
         release_source.resume(pause_again_after=3)
         updates.wait_until(lambda: release_source.is_paused)
-        updates.wait_until(lambda: updates.footer_percent > first)
+        updates.wait_until(lambda: updates.footer_progress_text == _THIRD_PROGRESS)
 
         # Then
         assert updates.footer_downloading
-        assert updates.footer_progress_text == _THIRD_PROGRESS
         assert updates.footer_bar == updates.footer_percent
         assert deliveries.is_empty
         busy_query.release()

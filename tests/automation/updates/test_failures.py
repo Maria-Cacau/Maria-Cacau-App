@@ -126,8 +126,7 @@ class TestUpdatesFailures:
 
         # Then
         assert release_source.downloads == 2
-        assert updates.notice == strings.UPDATES_FAILED_DOWNLOAD
-        assert updates.notice_action == strings.UPDATES_BTN_RETRY
+        updates.wait_for_notice(strings.UPDATES_FAILED_DOWNLOAD, strings.UPDATES_BTN_RETRY)
 
     @pytest.mark.scenario("MCBDD-104")
     def test_after_two_failures_only_settings_insists(
@@ -139,20 +138,18 @@ class TestUpdatesFailures:
 
         # When
         updates.click_notice_action()
-        updates.wait_until(lambda: release_source.downloads == 3 and updates.notice_action == strings.UPDATES_BTN_RETRY)
-        failed_again = updates.notice
+        updates.wait_until(lambda: release_source.downloads == 3)
+        updates.wait_for_notice(strings.UPDATES_FAILED_DOWNLOAD, strings.UPDATES_BTN_RETRY)
         updates.check()
-        updates.wait_worker()
 
         # Then
-        assert failed_again == strings.UPDATES_FAILED_DOWNLOAD
-        assert updates.notice == strings.UPDATES_NOTICE_AVAILABLE.format(version=VERSION)
-        assert updates.notice_action == strings.UPDATES_BTN_DOWNLOAD
+        updates.wait_for_notice(
+            strings.UPDATES_NOTICE_AVAILABLE.format(version=VERSION), strings.UPDATES_BTN_DOWNLOAD
+        )
         assert not updates.footer_visible
         updates.click_notice_action()
         updates.wait_until(lambda: release_source.downloads == 4)
-        updates.wait_until(lambda: updates.notice == strings.UPDATES_FAILED_DOWNLOAD)
-        assert updates.notice_action == strings.UPDATES_BTN_RETRY
+        updates.wait_for_notice(strings.UPDATES_FAILED_DOWNLOAD, strings.UPDATES_BTN_RETRY)
         assert not updates.footer_visible
 
     @pytest.mark.scenario("MCBDD-105")
