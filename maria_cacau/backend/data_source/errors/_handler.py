@@ -40,28 +40,28 @@ class _SheetsGuard:
     def credentials_file(self, path: str):
         try:
             yield
-        except FileNotFoundError:
-            raise CredentialsFileNotFoundError(path=path)
+        except FileNotFoundError as err:
+            raise CredentialsFileNotFoundError(path=path) from err
 
     @contextmanager
     def local_storage(self):
         try:
             yield
-        except OSError:
-            raise CredentialsSaveError()
+        except OSError as err:
+            raise CredentialsSaveError() from err
 
     @contextmanager
     def authentication(self):
         try:
             yield
-        except json.JSONDecodeError:
-            raise CredentialsFileCorruptedError()
-        except KeyError:
-            raise CredentialsFormatError()
-        except google.auth.exceptions.TransportError:
-            raise NetworkUnavailableError()
-        except Exception:  # noqa: BLE001 - erro de autenticação não mapeado acima vira credencial inválida.
-            raise InvalidCredentialsError()
+        except json.JSONDecodeError as err:
+            raise CredentialsFileCorruptedError() from err
+        except KeyError as err:
+            raise CredentialsFormatError() from err
+        except google.auth.exceptions.TransportError as err:
+            raise NetworkUnavailableError() from err
+        except Exception as err:  # noqa: BLE001 - erro de autenticação não mapeado acima vira credencial inválida.
+            raise InvalidCredentialsError() from err
 
     # ── Validações ────────────────────────────────────────────────────────
 
@@ -99,22 +99,22 @@ def handle_api(fn):
             return fn(*args, **kwargs)
         except gspread.exceptions.APIError as e:
             if e.response.status_code == 429:
-                raise ApiQuotaExceededError()
+                raise ApiQuotaExceededError() from e
             # Estado reaproveitado entre chamadas (aba aberta, linhas conhecidas) pode ter ficado
             # inválido — ex.: aba renomeada. Descarta para a próxima chamada começar do zero.
             if args and hasattr(args[0], "on_api_error"):
                 args[0].on_api_error()
-            raise ApiUnexpectedResponseError(cause=e)
-        except gspread.exceptions.SpreadsheetNotFound:
-            raise SheetNotFoundError()
-        except PermissionError:
-            raise SheetAccessDeniedError()
-        except google.auth.exceptions.RefreshError:
-            raise TokenExpiredError()
-        except google.auth.exceptions.TransportError:
-            raise NetworkUnavailableError()
-        except requests.exceptions.Timeout:
-            raise NetworkTimeoutError()
-        except requests.exceptions.ConnectionError:
-            raise NetworkUnavailableError()
+            raise ApiUnexpectedResponseError(cause=e) from e
+        except gspread.exceptions.SpreadsheetNotFound as err:
+            raise SheetNotFoundError() from err
+        except PermissionError as err:
+            raise SheetAccessDeniedError() from err
+        except google.auth.exceptions.RefreshError as err:
+            raise TokenExpiredError() from err
+        except google.auth.exceptions.TransportError as err:
+            raise NetworkUnavailableError() from err
+        except requests.exceptions.Timeout as err:
+            raise NetworkTimeoutError() from err
+        except requests.exceptions.ConnectionError as err:
+            raise NetworkUnavailableError() from err
     return wrapper
