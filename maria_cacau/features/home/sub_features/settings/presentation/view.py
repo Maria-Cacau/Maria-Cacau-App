@@ -45,8 +45,9 @@ class SettingsView(QWidget):
     select_certificate_requested = pyqtSignal()
     clear_certificate_requested  = pyqtSignal()
 
-    def __init__(self) -> None:
+    def __init__(self, updates: QWidget) -> None:
         super().__init__()
+        self._updates = updates
         self._setup_ui()
 
     ## MARK: - Life Cycle
@@ -71,6 +72,7 @@ class SettingsView(QWidget):
         )
         layout.setSpacing(LAYOUT.space24 - _SHADOW_BLEED)
         layout.addLayout(self._make_header())
+        layout.addWidget(self._updates)
         layout.addWidget(self._sheets)
         layout.addWidget(self._security)
         layout.addStretch(1)

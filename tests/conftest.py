@@ -32,8 +32,11 @@ from tests.support.screens.deliveries import deliveries  # noqa: F401
 from tests.support.screens.meta import meta  # noqa: F401
 from tests.support.screens.products import products  # noqa: F401
 from tests.support.screens.settings import settings  # noqa: F401
+from tests.support.screens.updates import updates  # noqa: F401
 from tests.support.system import (clipboard, open_dialog,  # noqa: F401
                                   save_dialog)
+from tests.support.updates import (busy_query, installer,  # noqa: F401
+                                   release_source)
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
