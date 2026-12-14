@@ -1,4 +1,4 @@
-"""Tela de Configurações (planilhas conectadas, certificado de acesso e ajuda)."""
+"""Tela de Configurações (planilhas conectadas e certificado de acesso)."""
 
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -157,14 +157,6 @@ class SettingsScreen(Screen):
     def clear_certificate_declined(self) -> None:
         """Clica em Limpar e cancela na confirmação: nada é recarregado."""
         self.click(SettingsId.CERT_CLEAR)
-
-    ## Ajuda: ações
-
-    def open_documentation(self) -> None:
-        self.click(SettingsId.HELP_DOCUMENTATION)
-
-    def report_problem(self) -> None:
-        self.click(SettingsId.HELP_REPORT_PROBLEM)
 
     ## Leitura
 
