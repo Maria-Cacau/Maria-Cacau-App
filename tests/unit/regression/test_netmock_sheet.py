@@ -53,3 +53,23 @@ def test_the_app_is_sent_through_the_proxy_for_http_too():
     environment = _session().Simulation().environment()
 
     assert environment["HTTP_PROXY"] == environment["HTTPS_PROXY"]
+
+
+def _world(monkeypatch, tmp_path, **seed):
+    session = _session()
+    monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
+    monkeypatch.setenv("CI", "true")
+    simulation = session.Simulation()
+    simulation.work = tmp_path / "work"
+    (simulation.work / "fixtures").mkdir(parents=True)
+    simulation.account = session.service_account(simulation.work)
+    simulation.seed(**seed)
+    return simulation
+
+
+def test_the_dado_of_the_refused_certificate_holds_only_with_a_certificate_and_a_sheet(monkeypatch, tmp_path):
+    assert _world(monkeypatch, tmp_path / "ok", certificate="refused").assert_certificate_and_sheet_stored()["certificate"]
+    with pytest.raises(AssertionError):  # the world of "Abrir sem certificado"
+        _world(monkeypatch, tmp_path / "no-certificate", certificate="").assert_certificate_and_sheet_stored()
+    with pytest.raises(AssertionError):  # the world of "Abrir com certificado e sem planilha"
+        _world(monkeypatch, tmp_path / "no-sheet", certificate="valid", sheets=(), active="").assert_certificate_and_sheet_stored()
