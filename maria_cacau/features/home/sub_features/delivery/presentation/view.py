@@ -1,4 +1,4 @@
-"""View da feature Delivery: resumo de entregas a partir de uma data e pagamentos pendentes."""
+"""View da feature Delivery: resumo das entregas do dia e pagamentos pendentes."""
 
 from datetime import date
 
