@@ -259,3 +259,22 @@ def test_text_left_over_in_a_list_of_items_is_refused(dictionary):
 
     with pytest.raises(PhraseError, match="não é um item"):
         values.pairs("Bombom 30 e sobrou algo")
+
+
+@pytest.mark.parametrize(("card", "passes"), [
+    ("Status Configurado Conta loja@exemplo.iam Arquivo cert.json", True),
+    ("Status Configurado Conta loja@exemplo.iam Arquivo cert json", True),  # OCR dropped the dot
+    ("Status Configurado Conta loja@exemplo.iam Arquivo old-cert.json", False),  # a longer name is another file
+    ("Status Configurado Conta loja@exemplo.iam Arquivo cert.jso", False),  # a shortened one, too
+    ("Status Configurado Conta loja@exemplo.iam Arquivo", False),
+    ("Status Configurado Conta cert.json", False),  # the name outside the file row is not the file
+])
+def test_the_file_name_of_the_certificate_card_is_compared_whole(dictionary, monkeypatch, card, passes):
+    from steps import settings
+
+    monkeypatch.setattr(settings, "open_settings", lambda app: None)
+    monkeypatch.setattr(settings, "select_certificate", lambda app, path: None)
+    monkeypatch.setattr(settings, "account_file", lambda name: name)
+    monkeypatch.setattr(settings, "_card", lambda app: card)
+
+    assert run(dictionary, "dado", 'que o certificado "cert.json" está configurado', Ctx()) is passes
