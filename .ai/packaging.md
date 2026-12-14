@@ -1,6 +1,6 @@
 # Gerar executável
 
-Compilação do projeto em um binário standalone via [Nuitka](https://nuitka.net) — automatizada
+Compilação do projeto em um instalador do Windows, com o app feito via [Nuitka](https://nuitka.net) — automatizada
 pelo workflow `app-distribution`, que roda em [`Maria-Cacau-Actions`](https://github.com/Maria-Cacau/Maria-Cacau-Actions).
 Não é mais necessário gerar o `.exe` localmente.
 
@@ -13,7 +13,28 @@ Não é mais necessário gerar o `.exe` localmente.
 4. A action `nuitka` lê os metadados do app direto do módulo (`__app_name__`, `__version__`,
    `__copyright__`, `__company__`, `__icon_win__`) e chama `python -m nuitka` com as flags de
    empacotamento
-5. O `.exe` gerado é anexado como asset na release publicada automaticamente
+5. A action `inno-setup` empacota a pasta do app num instalador por usuário (`%LOCALAPPDATA%\Programs`,
+   sem admin), com atalhos e desinstalador
+6. A release recebe dois arquivos: o `.zip` com o instalador e o `latest.json`, assinado com o secret
+   `RELEASE_SIGNING_KEY`
+
+## Atualização automática
+
+O app lê o `latest.json` da última release e só aceita o que foi assinado por uma das chaves públicas de
+`features/updates/constants.py`. Três valores precisam continuar iguais entre o app e a CI:
+
+| Valor | Onde | Se mudar |
+|---|---|---|
+| `app-id` | `app-distribution.yml` e `app-dev-release.yml` | A versão nova instala ao lado da antiga, em vez de por cima |
+| `__app_name__` | `maria_cacau/__init__.py` | O instalador não percebe que o app ainda está aberto (mutex `<nome>Mutex`) |
+| Chaves públicas | `features/updates/constants.py` | Os apps instalados recusam a versão nova |
+
+As chaves são geradas com `kings signing-key`. A de reserva já está no app: para usá-la, basta publicar a
+privada dela no secret.
+
+O canal vem da branch do build, gravada por `scripts/write_app_info.py`: só o que sai da `main` é produção
+e se atualiza. Versão de desenvolvimento nunca se atualiza e instala por cima da oficial: num computador da
+loja, depois do teste, reinstalar a versão oficial.
 
 ## Rodar localmente (debug)
 
@@ -29,7 +50,7 @@ Gerar o `.exe` só funciona numa máquina Windows.
 
 | Plataforma | Arquivo gerado |
 |---|---|
-| Windows | `dist/MC Consultas.exe` |
+| Windows | `MC Consultas <versão>.zip`, com o instalador dentro |
 
 ## Metadados do executável
 

@@ -32,5 +32,9 @@ jobs:
       clear-cache: ${{ inputs.clear-cache }}
       ci: true
       skip-ci: ${{ inputs.skip-ci }}
+      installer: true
+      # Identifica o app no Windows: é o que faz a versão nova instalar por cima da antiga. Nunca muda.
+      app-id: D68E7972-373F-4899-9F20-06DF1460B5F2
     secrets:
       actions-bot-private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}
+      release-signing-key: ${{ secrets.RELEASE_SIGNING_KEY }}
