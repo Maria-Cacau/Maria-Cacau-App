@@ -110,10 +110,9 @@ class AcceptJobTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             (root / 'run').mkdir()
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                code = cli.main(['cli.py', 'accept'], {'HEAD_REF': 'release/6.0.0', 'RUN_DIR': str(root / 'run'), 'TESTS_DIR': str(root / 'tests'), 'RUN_ID': '7'})
+            code, text = accept(root)
             self.assertEqual(code, 1)
+            self.assertIn('no scenario folder to accept', text)
 
 
 if __name__ == '__main__':
