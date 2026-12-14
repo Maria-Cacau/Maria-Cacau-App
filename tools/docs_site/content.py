@@ -1,4 +1,4 @@
-"""Lê `docs/site.yml`: as páginas do site e os textos da página inicial."""
+"""Lê `docs/site.yml`, da wiki: as páginas do site e os textos da página inicial."""
 
 import tomllib
 from dataclasses import dataclass, field

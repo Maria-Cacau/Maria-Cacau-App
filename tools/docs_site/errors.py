@@ -1,4 +1,4 @@
-"""Lê `docs/erros.yml`: as mensagens de erro do app e o que fazer em cada uma."""
+"""Lê `docs/erros.yml`, da wiki: as mensagens de erro do app e o que fazer em cada uma."""
 
 import html
 import re
@@ -60,6 +60,16 @@ class Errors:
     def codes(self) -> list[str]:
         """Códigos explicados na página."""
         return [c for group in self.groups for e in group.errors for c in e.codes]
+
+    def pick(self, names: str) -> list[ErrorMessage]:
+        """As mensagens de um grupo, pelo nome, ou dos códigos separados por espaço."""
+        for group in self.groups:
+            if group.name == names:
+                return group.errors
+        by_code = {c: e for group in self.groups for e in group.errors for c in e.codes}
+        if unknown := set(names.split()) - by_code.keys():
+            raise ValueError(f"erros.yml does not have: {sorted(unknown)}")
+        return [by_code[code] for code in names.split()]
 
 
 def load_errors(docs: Path) -> Errors:

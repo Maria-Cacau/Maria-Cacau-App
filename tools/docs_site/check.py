@@ -1,8 +1,14 @@
-"""Confere o site montado: arquivos inteiros e links que chegam a algum lugar."""
+"""Confere o site: códigos de erro explicados, arquivos inteiros e links que chegam a algum lugar."""
 
+import re
+from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+
+from .errors import Errors
+
+_CODE = re.compile(r"""\bcode\s*=\s*["']([A-Z][A-Z_]*\d*)["']""")
 
 
 class _Links(HTMLParser):
@@ -21,6 +27,21 @@ class _Links(HTMLParser):
         for name in ("href", "src"):
             if values.get(name):
                 self.targets.append(values[name])
+
+
+def code_problems(errors: Errors, app: Path) -> list[str]:
+    """Códigos de `app` sem explicação, os que saíram dele e os explicados mais de uma vez."""
+    in_app = {
+        code
+        for path in app.rglob("*.py")
+        for code in _CODE.findall(path.read_text(encoding="utf-8"))
+    }
+    explained = Counter([*errors.codes, *errors.off_screen])
+    return [
+        *(f"{code}: not in erros.yml" for code in sorted(in_app - explained.keys())),
+        *(f"{code}: not in the app" for code in sorted(explained.keys() - in_app)),
+        *(f"{code}: explained twice" for code, n in explained.items() if n > 1),
+    ]
 
 
 def unfinished(pages: Path, output: Path) -> list[str]:
