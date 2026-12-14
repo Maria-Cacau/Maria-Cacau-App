@@ -79,7 +79,6 @@ const problems = r.problems.map(p => {
   const step = /^passo (\d+):/.exec(p);
   return `<p class="motivo">${esc(capital(p))}${step ? ` <a href="#passo-${step[1]}">Ver o passo ${step[1]}</a>` : ''}</p>`;
 }).join('');
-const changes = (r.plan_changes ?? []).length ? `<details class="suave"><summary>Linhas que mudaram desde a última aceitação</summary>${r.plan_changes.map(c => `<p>${esc(c)}</p>`).join('')}</details>` : '';
 const neighbour = (id, name, none) => id ? `<a href="${esc(id)}.html">${name}: ${esc(id)}</a>` : `<span class="vazio">${none}</span>`;
 
 document.title = `${r.id}: ${r.title}`;
@@ -87,9 +86,9 @@ document.getElementById('app').innerHTML = `<nav class="nav" aria-label="Cenári
   ${neighbour(data.previous, 'Anterior', 'Primeiro cenário')}${neighbour(data.next, 'Próximo', 'Último cenário')}</nav>
   <h1>${esc(r.title)}</h1><p class="resumo">${badge(r.ok)} ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener" title="Abrir o cenário no Notion">${esc(r.id)}</a>` : `<span>${esc(r.id)}</span>`}${r.screen ? ` <span>${esc(r.screen)}</span>` : ''} <span>${seconds(r.seconds)}</span></p>
   <div class="topo"><div class="gif">${assets['run.gif'] ? picture('run.gif', `Gravação do app no cenário ${r.id}`) : '<p class="motivo">Sem gravação deste cenário.</p>'}</div>
-  <div><h2>Cenário</h2><ol class="gherkin">${gherkin}</ol>${problems}${changes}</div></div>
+  <div><h2>Cenário</h2><ol class="gherkin">${gherkin}</ol>${problems}</div></div>
   ${r.steps.length ? `<h2>Passos</h2>${r.steps.map(stepHtml).join('')}` : ''}
-  <p class="suave">App ${esc(data.version)} · ${seconds(r.seconds)}${r.plan_status ? ` · plano ${esc(r.plan_status)}` : ''}${r.session ? ` · ${esc(r.session)}` : ''}</p>`;
+  <p class="suave">App ${esc(data.version)} · ${seconds(r.seconds)}${r.session ? ` · ${esc(r.session)}` : ''}</p>`;
 if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
 </script>
 </body>
