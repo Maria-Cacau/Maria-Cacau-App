@@ -20,7 +20,7 @@ jobs:
       contents: write
       pull-requests: read
       actions: write
-    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-distribution.yml@v2
+    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-distribution.yml@v3
     with:
       clear-cache: ${{ inputs.clear-cache || false }}
       # The .exe is only built after the tests, when the version changed. There is no way to skip it.

@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   app-dev-release:
-    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-dev-release.yml@v2
+    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-dev-release.yml@v3
     with:
       bump: ${{ inputs.bump }}
       clear-cache: ${{ inputs.clear-cache }}
