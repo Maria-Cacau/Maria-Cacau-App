@@ -16,7 +16,8 @@ from maria_cacau.features.home.sub_features.settings.presentation import \
     controller as controller_module
 from maria_cacau.features.home.sub_features.settings.presentation.controller import \
     SettingsController
-from maria_cacau.features.sheets.domain.events import FeatureEvents as SheetsObsEv
+from maria_cacau.features.sheets.domain.events import \
+    FeatureEvents as SheetsObsEv
 from tests.mocks.observability import LogSpy, spy_log
 
 _ERROR = ErrorModel(code="DS09", user_message="Falhou.", dev_message="Planilha 'Pedidos da Maria' sem acesso")

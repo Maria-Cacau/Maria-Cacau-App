@@ -15,6 +15,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from maria_cacau.core.environment import DATA_DIR
+from maria_cacau.features.updates.constants import INSTALL_PENDING_NAME
 from maria_cacau.features.updates.data import data_source as data_source_module
 from maria_cacau.features.updates.data.data_source import UpdatesDataSource
 from maria_cacau.features.updates.domain.errors import (
@@ -22,8 +24,6 @@ from maria_cacau.features.updates.domain.errors import (
 from maria_cacau.features.updates.domain.use_cases import InstallUpdateUseCase
 from maria_cacau.features.updates.domain.use_cases import \
     _install as use_case_module
-from maria_cacau.core.environment import DATA_DIR
-from maria_cacau.features.updates.constants import INSTALL_PENDING_NAME
 from tests.mocks.updates import FakeServer, release_for, zip_of
 
 _RELEASE = release_for(b'zip')

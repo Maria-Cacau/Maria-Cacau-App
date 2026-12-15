@@ -16,7 +16,6 @@ from maria_cacau.core.error import unexpected_error
 from maria_cacau.core.observability import AppEvent, observability
 
 
-
 class _Dialog:
     open = False
 

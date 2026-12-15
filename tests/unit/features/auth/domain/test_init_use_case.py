@@ -16,12 +16,12 @@ Fora deste arquivo: qual planilha está em uso ao reabrir (repository de planilh
 import pytest
 
 from maria_cacau.core import session
-from maria_cacau.core.observability import AppEvent
 from maria_cacau.core.network import HTTPMethod, HTTPRequestError
+from maria_cacau.core.observability import AppEvent
 from maria_cacau.features.auth.domain.init_use_case import AppInitUseCase
+from tests.mocks.observability import spy_log
 from tests.mocks.settings import (BackendSpy, install_backend,
                                   seed_certificate, seed_sheets)
-from tests.mocks.observability import spy_log
 
 
 @pytest.fixture

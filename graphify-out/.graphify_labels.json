@@ -61,7 +61,6 @@
   "169": "maria_cacau/features/auth/domain/__init__.py",
   "171": "delivery/domain/__init__.py",
   "172": "maria_cacau/features/home/sub_features/summary/domain/__init__.py",
-  "173": "maria_cacau/features/home/sub_features/summary/presentation/__init__.py",
   "174": "maria_cacau/features/sheets/domain/__init__.py",
   "175": "maria-cacau",
   "176": "Mapeamento de uma linha do DataFrame para o model Order.",

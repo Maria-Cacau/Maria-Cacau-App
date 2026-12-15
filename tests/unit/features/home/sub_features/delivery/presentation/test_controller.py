@@ -11,8 +11,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from maria_cacau.features.home.sub_features.delivery.presentation import controller as controller_module
-from maria_cacau.features.home.sub_features.delivery.presentation.controller import DeliveryController
+from maria_cacau.features.home.sub_features.delivery.presentation import \
+    controller as controller_module
+from maria_cacau.features.home.sub_features.delivery.presentation.controller import \
+    DeliveryController
 from tests.mocks.observability import LogSpy, spy_log
 
 

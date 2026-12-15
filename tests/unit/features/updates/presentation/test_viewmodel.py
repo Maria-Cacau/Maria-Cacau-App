@@ -33,22 +33,23 @@ import pytest
 
 from maria_cacau.core.app_info import AppChannel
 from maria_cacau.core.background_tasks import BackgroundTasks
+from maria_cacau.core.environment import DATA_DIR
+from maria_cacau.core.error import ErrorModel
+from maria_cacau.features.updates.constants import INSTALL_PENDING_NAME
 from maria_cacau.features.updates.domain.errors import (
     UpdateCancelledError, UpdateError, UpdateVerificationError)
+from maria_cacau.features.updates.domain.events import FeatureEvents
 from maria_cacau.features.updates.domain.models import (ReleaseModel,
                                                         UpdateOfferModel,
                                                         UpdateState,
                                                         UpdateStatusModel)
 from maria_cacau.features.updates.domain.signals import UpdatesSignals
+from maria_cacau.features.updates.domain.use_cases import \
+    _pending_install as pending_module
 from maria_cacau.features.updates.presentation import \
     viewmodel as viewmodel_module
 from maria_cacau.features.updates.presentation.viewmodel import \
     UpdatesViewModel
-from maria_cacau.core.error import ErrorModel
-from maria_cacau.core.environment import DATA_DIR
-from maria_cacau.features.updates.constants import INSTALL_PENDING_NAME
-from maria_cacau.features.updates.domain.events import FeatureEvents
-from maria_cacau.features.updates.domain.use_cases import _pending_install as pending_module
 from tests.mocks.observability import spy_log
 from tests.mocks.updates import (BusyTasks, DeferredExecutor,
                                  InstallUseCaseSpy, TimerSpy, UseCaseSpy,
