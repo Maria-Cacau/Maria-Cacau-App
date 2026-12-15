@@ -16,6 +16,7 @@ from .viewmodel import SummaryViewModel
 class SummaryController(ReportControllerMixin):
     _copy_event = ObsEv.COPY_REPORT_ACTION
     _save_event = ObsEv.SAVE_REPORT_ACTION
+    _error_event = ObsEv.ERROR
 
     def __init__(self) -> None:
         self.view = SummaryView()
@@ -47,7 +48,7 @@ class SummaryController(ReportControllerMixin):
     def handle_report_generated(self, data: ProductsSummaryModel) -> None:
         self._summary = data
         self.view.update_data(data)
-        duration_s = round(time.time() - self._start_time, 1)
+        duration_s = round(time.time() - self._start_time, 1) if self._start_time else None
         observability.log(ObsEv.QUERY, start=data.start, end=data.end, duration_s=duration_s)
         self._start_time = None
 

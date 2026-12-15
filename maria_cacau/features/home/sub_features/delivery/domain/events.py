@@ -8,4 +8,5 @@ class FeatureEvents(Enum):
     COPY_REPORT_ACTION     = 'Copy report triggered'
     SAVE_REPORT_ACTION     = 'Save report triggered'
 
+    ERROR = 'ERROR  feature=entregas'  # extra: code=
     QUERY = 'QUERY  feature=entregas'

@@ -7,7 +7,8 @@ Cenários:
   (a que estava em uso, não a última da lista);
 - planilha em uso removida ou id guardado fora da lista: autenticado, sem planilha;
 - falha na conexão (recusa, erro do servidor, rede, qualquer exceção): nunca levanta e deixa o
-  usuário na tela de login, com o que já estava salvo registrado na sessão.
+  usuário na tela de login, com o que já estava salvo registrado na sessão; a falha vai ao log só com
+  o tipo da exceção e, se for erro do app, o código.
 
 Fora deste arquivo: qual planilha está em uso ao reabrir (repository de planilhas).
 """
@@ -15,10 +16,12 @@ Fora deste arquivo: qual planilha está em uso ao reabrir (repository de planilh
 import pytest
 
 from maria_cacau.core import session
+from maria_cacau.core.observability import AppEvent
 from maria_cacau.core.network import HTTPMethod, HTTPRequestError
 from maria_cacau.features.auth.domain.init_use_case import AppInitUseCase
 from tests.mocks.settings import (BackendSpy, install_backend,
                                   seed_certificate, seed_sheets)
+from tests.mocks.observability import spy_log
 
 
 @pytest.fixture
@@ -128,3 +131,38 @@ class TestAppInitUseCaseConnectionFailure:
         # Then
         assert session.is_authenticated is False
         assert session.active_sheet_id is None
+
+    def test_failure_is_logged_with_type_and_code_only(
+        self, backend: BackendSpy, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Resposta de erro: o log leva o tipo e o código, nunca o texto técnico."""
+        # Given
+        log = spy_log(monkeypatch)
+        seed_certificate()
+        backend.answer(401, {"code": "DS04", "user_message": "u", "dev_message": "Maria 11999990000"})
+
+        # When
+        AppInitUseCase().initialize()
+
+        # Then
+        assert [event for event, _ in log.calls] == [AppEvent.ERROR]
+        extra = log.calls[0][1]
+        assert (extra["where"], extra["code"]) == ("AppInitUseCase.pre_login", "DS04")
+        assert "Maria" not in repr(log.calls)
+
+    def test_failure_without_code_is_logged_with_the_type(
+        self, backend: BackendSpy, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Exceção comum: só o tipo; o código fica vazio."""
+        # Given
+        log = spy_log(monkeypatch)
+        seed_certificate()
+        backend.fail(RuntimeError("segredo"))
+
+        # When
+        AppInitUseCase().initialize()
+
+        # Then
+        extra = log.calls[0][1]
+        assert (extra["error"], extra["code"]) == ("RuntimeError", None)
+        assert "segredo" not in repr(log.calls)

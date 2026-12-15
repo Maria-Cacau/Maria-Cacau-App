@@ -6,7 +6,7 @@ Cenários:
 - salvar com destino cancelado: nada gravado, nenhum evento;
 - salvar com erro de escrita: aviso ao usuário, nenhum evento;
 - limpar: o resumo some e a tela é limpa;
-- erro: o aviso é mostrado e o botão volta ao estado ativo.
+- erro: o aviso é mostrado, o botão volta ao estado ativo e o evento de erro leva só o código.
 
 Fora deste arquivo: o texto do relatório (casos de uso) e o diálogo real (testes de tela).
 """
@@ -21,6 +21,7 @@ from PyQt6.QtWidgets import QApplication, QFileDialog
 from maria_cacau.core.error import ErrorModel
 from maria_cacau.shared import report as report_module
 from maria_cacau.shared.report import ReportControllerMixin
+from tests.mocks.observability import LogSpy, spy_log
 from tests.mocks.reports import SpyReportView
 from tests.support.system import SaveDialog
 
@@ -28,11 +29,13 @@ from tests.support.system import SaveDialog
 class _Event(Enum):
     COPY = "copy"
     SAVE = "save"
+    ERROR = "error"
 
 
 class _Controller(ReportControllerMixin):
     _copy_event = _Event.COPY
     _save_event = _Event.SAVE
+    _error_event = _Event.ERROR
 
     def __init__(self, view: SpyReportView, text: str) -> None:
         self.view = view
@@ -43,21 +46,24 @@ class _Controller(ReportControllerMixin):
 
 
 class _Setup:
-    def __init__(self, controller: _Controller, view: SpyReportView, logged: list, popups: list) -> None:
+    def __init__(self, controller: _Controller, view: SpyReportView, spy: LogSpy, popups: list) -> None:
         self.controller = controller
         self.view = view
-        self.logged = logged
+        self.spy = spy
         self.popups = popups
+
+    @property
+    def logged(self) -> list[Enum]:
+        return self.spy.events
 
 
 @pytest.fixture
 def setup(qapp, monkeypatch: pytest.MonkeyPatch, clipboard: QApplication) -> _Setup:
-    logged: list[Enum] = []
+    spy = spy_log(monkeypatch)
     popups: list = []
-    monkeypatch.setattr(report_module.observability, "log", lambda event, **extra: logged.append(event))
     monkeypatch.setattr(report_module.DSDialog, "message", lambda parent, model: popups.append(model))
     view = SpyReportView()
-    return _Setup(_Controller(view, "Sem nenhuma pendência!"), view, logged, popups)
+    return _Setup(_Controller(view, "Sem nenhuma pendência!"), view, spy, popups)
 
 
 class TestReportControllerMixinCopy:
@@ -174,3 +180,14 @@ class TestReportControllerMixinClearAndError:
         # Then
         assert [(p.title, p.message) for p in setup.popups] == [("Erro DS22", "Nao achou.")]
         assert (setup.view.activated, setup.view.cleared) == (1, 0)
+
+    def test_error_logs_only_the_code(self, setup: _Setup) -> None:
+        """O texto técnico pode trazer dado do cliente: o log leva só o código."""
+        # Given
+        error = ErrorModel(code="DS22", user_message="Nao achou.", dev_message="Pedido 91001,0 de Maria")
+
+        # When
+        setup.controller.handle_error(error)
+
+        # Then
+        assert setup.spy.calls == [(_Event.ERROR, {"code": "DS22"})]

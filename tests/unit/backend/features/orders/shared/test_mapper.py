@@ -3,7 +3,8 @@
 Cenários:
 - produtos: nome sem espaços nas pontas, "-" e vazio ignorados, quantidade/preço/total convertidos;
 - campo "Outro Espec." ("quantidade nome" separados por //): soma ao produto de mesmo nome sem diferenciar
-  maiúsculas, cria produto novo, junta repetidos, ignora item fora do formato;
+  maiúsculas, cria produto novo, junta repetidos, ignora item fora do formato registrando só a contagem
+  dos ignorados no log (nunca o texto);
 - valores financeiros: subtotal pela soma dos totais, retira, parcelas (valor zero ignorado, número da
   parcela, confirmação em várias grafias);
 - opcionais que viram `None` quando vazios (e-mail, complemento, observações, meta, código do Tiny);
@@ -18,7 +19,9 @@ import pytest
 
 from maria_cacau.backend.data_source import PaymentCols, ProductCols, SheetCols
 from maria_cacau.backend.features.orders.shared import OrderMapper
+from maria_cacau.backend.features.orders.shared.events import MapperEvent
 from maria_cacau.backend.shared import Event, PaymentItem, ProductItem
+from tests.mocks.observability import spy_log
 
 
 def _row(**cells: object) -> pd.Series:
@@ -162,6 +165,32 @@ class TestOrderMapperProductsNote:
 
         # Then
         assert (kept, missing) == ("2 Ovo", None)
+
+    def test_ignored_fragments_are_logged_by_count_only(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Dois itens fora do formato: o log leva `ignored=2` e nenhum trecho do texto."""
+        # Given
+        log = spy_log(monkeypatch)
+        row = _row(**{SheetCols.PRODUCTS_NOTE: "Bolo da Maria // 25 Ovo // 11999990000"})
+
+        # When
+        products = OrderMapper.to_model(row).products
+
+        # Then
+        assert [(p.name, p.quantity) for p in products] == [("Ovo", 25)]
+        assert log.calls == [(MapperEvent.PRODUCTS_NOTE_IGNORED, {"ignored": 2})]
+        assert "Maria" not in repr(log.calls) and "1199999" not in repr(log.calls)
+
+    def test_note_fully_parsed_logs_nothing(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Sem fragmento ignorado não há evento."""
+        # Given
+        log = spy_log(monkeypatch)
+        row = _row(**{SheetCols.PRODUCTS_NOTE: "13 Trufa // 1 Ovo // "})
+
+        # When
+        OrderMapper.to_model(row)
+
+        # Then
+        assert log.calls == []
 
 
 class TestOrderMapperFinancial:

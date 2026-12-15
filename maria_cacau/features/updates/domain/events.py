@@ -11,3 +11,5 @@ class FeatureEvents(Enum):
     FILE_REJECTED    = "Arquivo da atualização recusado"
     INSTALL_STARTED  = "Instalação da atualização iniciada"
     INSTALL_FAILED   = "Falha na instalação da atualização"
+    INSTALL_NOT_APPLIED = "Instalador aberto, mas a atualização não foi aplicada"
+    INSTALL_APPLIED  = "Atualização instalada"

@@ -4,11 +4,13 @@ import re
 
 from pandas import Series
 
+from .....core.observability import observability
 from ....data_source import (PAYMENT_SLOTS, PRODUCT_SLOTS, PaymentCols,
                              ProductCols, SheetCols)
 from ....shared import (Address, Customer, Customization, Delivery, Event,
                         Financial, Meta, Order, PaymentItem, ProductItem,
                         Receiver)
+from .events import MapperEvent
 
 
 class OrderMapper:
@@ -96,6 +98,7 @@ class OrderMapper:
         item_re = re.compile(r"^(\d+)\s+(.+)$")
 
         by_lower = {p.name.lower(): p for p in products}
+        ignored = 0
         for item in re.split(r"\s*//\s*", note):
             item = item.strip()
             if not item:
@@ -103,6 +106,7 @@ class OrderMapper:
 
             match = item_re.match(item)
             if not match:
+                ignored += 1
                 continue
 
             quantity, name = int(match.group(1)), match.group(2).strip()
@@ -113,6 +117,9 @@ class OrderMapper:
                 new_product = ProductItem(name=name, quantity=quantity, price=0.0, total=0.0)
                 products.append(new_product)
                 by_lower[name.lower()] = new_product
+
+        if ignored:
+            observability.log(MapperEvent.PRODUCTS_NOTE_IGNORED, ignored=ignored)
 
     @staticmethod
     def _payments(row: Series) -> list[PaymentItem]:
