@@ -57,6 +57,9 @@ class ProductsScreen(ReportScreen):
         self._qtbot.mouseClick(
             tabs, Qt.MouseButton.LeftButton, pos=tabs.option_rect(tab).center()
         )
+        if tab == ProductsTab.ORDER:
+            expected = int(self.orders_count.replace(".", ""))
+            self._qtbot.waitUntil(lambda: len(self._visible_groups(ProductsId.ORDER)) == expected)
 
     @property
     def current_tab(self) -> ProductsTab:

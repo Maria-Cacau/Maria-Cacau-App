@@ -2,6 +2,7 @@
 # pylint: disable=duplicate-code
 """View da feature Summary: resumo de produtos por período."""
 
+from collections.abc import Iterator
 from datetime import date, timedelta
 
 from mc_designsystem.components import (DSBadge, DSBarChart, DSBarChartItem,
@@ -17,7 +18,7 @@ from mc_designsystem.components import (DSBadge, DSBarChart, DSBarChartItem,
 from mc_designsystem.helpers import DSIdentifierPart, ds_part_name
 from mc_designsystem.tokens import (LAYOUT, DSIcon, DSLabelStyle, DSStatusType,
                                     qss_color)
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (QHBoxLayout, QSizePolicy, QStackedWidget,
                              QVBoxLayout, QWidget)
@@ -36,6 +37,7 @@ _TAB_DAY = ProductsTab.DAY
 _TAB_ORDER = ProductsTab.ORDER
 _TABS = (_TAB_PERIOD, _TAB_DAY, _TAB_ORDER)
 _CHART_COLOR = QColor("#CF7347")
+_ORDER_BATCH_SIZE = 10
 
 
 class SummaryView(QWidget):
@@ -47,6 +49,11 @@ class SummaryView(QWidget):
     def __init__(self) -> None:
         super().__init__()
         self._palette = DSPalette()
+        self._days: list[DayModel] = []
+        self._order_widgets: Iterator[QWidget] | None = None
+        self._order_timer = QTimer(self)
+        self._order_timer.setInterval(0)
+        self._order_timer.timeout.connect(self._build_order_batch)
         self._setup_ui()
 
     ## MARK: - Life Cycle
@@ -244,6 +251,44 @@ class SummaryView(QWidget):
 
     def _on_tab_changed(self, key: str) -> None:
         self._show_page(_TABS.index(key))
+        if key == _TAB_ORDER and self._order_widgets is None and self._days:
+            self._start_orders()
+
+    def _start_orders(self) -> None:
+        self._order_widgets = self._iter_order_widgets(self._days)
+        self._order_timer.start()
+
+    def _iter_order_widgets(self, days: list[DayModel]) -> Iterator[QWidget]:
+        for day in days:
+            yield _make_day_band(day, self._palette)
+            for order in day.orders:
+                yield _make_order_group(order, self._palette)
+
+    def _build_order_batch(self) -> None:
+        """Cria um lote de grupos fora da tela e o insere antes do stretch; para o timer ao esgotar a lista.
+
+        O lote entra como um widget só: inserir cada grupo direto no layout visível refaz o layout da
+        página inteira a cada inserção, e o custo cresce com o que já foi criado.
+        """
+        batch = QWidget()
+        layout = _make_groups_layout()
+        batch.setLayout(layout)
+        for _ in range(_ORDER_BATCH_SIZE):
+            widget = next(self._order_widgets, None)
+            if widget is None:
+                self._order_timer.stop()
+                break
+            layout.addWidget(widget)
+        if layout.count():
+            self._orders_layout.insertWidget(self._orders_layout.count() - 1, batch)
+        else:
+            batch.deleteLater()
+
+    def _discard_orders(self) -> None:
+        """Cancela o lote em andamento e remove os grupos já criados."""
+        self._order_timer.stop()
+        self._order_widgets = None
+        self._fill_groups(self._orders_layout, [])
 
     def _reset_tab(self) -> None:
         self._tabs.set_current(_TAB_PERIOD)
@@ -291,17 +336,8 @@ class SummaryView(QWidget):
 
         self._set_chart(data)
         self._fill_groups(self._days_layout, [_make_day_group(day, self._palette) for day in data.days])
-        self._fill_groups(
-            self._orders_layout,
-            [
-                group
-                for day in data.days
-                for group in (
-                    _make_day_band(day, self._palette),
-                    *(_make_order_group(order, self._palette) for order in day.orders),
-                )
-            ],
-        )
+        self._days = data.days
+        self._discard_orders()
         self._reset_tab()
 
         self._show_result(True)
@@ -322,7 +358,8 @@ class SummaryView(QWidget):
         self._date_end.set_date(week_end)
         self._chart_panel.hide()
         self._fill_groups(self._days_layout, [])
-        self._fill_groups(self._orders_layout, [])
+        self._days = []
+        self._discard_orders()
         self._reset_tab()
         self._show_result(False)
         self._update_buttons_state(False)

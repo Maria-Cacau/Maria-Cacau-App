@@ -164,6 +164,13 @@ def open_tab(app, name: str, marker: str) -> None:
     click_named(app, name, 'TabItem')
     if not app.until(lambda: any(i.startswith(marker) for i in app.ids()), 15):
         raise RuntimeError(f'the {name} tab did not show its groups')
+    if marker == 'products.order.' and not app.until(lambda: _order_titles(app) == cards(app)['orders'], 30):
+        raise RuntimeError(f'the {name} tab did not finish showing its groups')
+
+
+def _order_titles(app) -> int:
+    """How many orders the Por Pedido tab shows so far: the tab builds its groups in batches after it opens."""
+    return sum(1 for i in app.ids() if i.startswith('products.order.') and i.endswith('.title'))
 
 
 def day_groups(app) -> dict[str, tuple[int, int]]:
