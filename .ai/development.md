@@ -45,18 +45,11 @@ pip install -e ".[test]"
 pytest
 QT_QPA_PLATFORM=offscreen pytest   # sem abrir janelas
 ```
-- `tests/smoke/` — o app inteiro no ambiente de teste, pelo clique (abre autenticado, consulta produtos).
-- `tests/automation/` — uma tela por pasta (`products/`, `deliveries/`), um teste por cenário aprovado. Cada teste leva
-  `@pytest.mark.scenario("MCBDD-n")`; o `conftest.py` aborta a coleta se faltar o marcador ou se um
-  id se repetir. Cenário que falha por defeito conhecido leva `xfail(strict=True)` citando o card.
-- `tests/support/` — fixtures e utilitários: janela principal, guardas de rede e diálogo, telas,
-  navegação pela sidebar (`Screen.open`), a base `ReportScreen` das telas de relatório (consultar,
-  limpar, copiar, salvar), área de transferência e janela de arquivos (só a resposta da janela é simulada).
-  - Diálogo esperado: `with expected_dialog() as dialog:` exige exatamente um diálogo no bloco e
-    expõe `title` e `message`; diálogo fora do bloco reprova o teste.
-  - Falha da planilha: `sheet_fault(exceção)` faz a próxima leitura da planilha falsa levantar a
-    exceção do cliente real (ex.: `requests.exceptions.ConnectionError` vira DS06), com o tratamento
-    de erro do app rodando de verdade; desligada por padrão e zerada ao fim de cada teste.
+
+Pastas de `tests/` (`unit/`, `automation/`, `smoke/`, `mocks/`, `support/`, `regression/`), regras dos testes de tela
+(marcador de cenário, `expected_dialog`, `sheet_fault`) e o mínimo de cobertura:
+[`Maria-Cacau-Docs/code/testing.md`](https://github.com/Maria-Cacau/Maria-Cacau-Docs/blob/main/code/testing.md).
+A regressão da release (`tests/regression/`) fica fora do `pytest` comum: ver o `README.md` dela.
 
 ## Instalar dependências de build
 ```bash
@@ -81,21 +74,22 @@ Imagens ficam em `maria_cacau/assets/images/`. Caminhos são relativos à raiz d
 ## Google Sheets — configuração inicial
 Na primeira vez, o app precisa do `.json` da Service Account para autenticar.
 
-1. Menu **Segurança → Configurar certificado** → selecionar o `.json` da Service Account
-2. Menu **Arquivo → Conectar nova planilha** → colar o link ou ID da planilha
+1. Na sidebar, **Configurações** → seção **Segurança** → **Selecionar certificado** → escolher o `.json` da Service
+   Account
+2. Em **Configurações** → seção **Planilhas** → **Conectar planilha** → colar o link da planilha e dar um nome
 
 As credenciais são salvas via `SecurityStorage`: no cofre do sistema (Keychain no macOS, Credential
 Manager no Windows) quando o dado cabe, ou em arquivo protegido por permissões em `~/.mariacacau/`
 quando não cabe ou o cofre está indisponível na máquina — o `google-credentials` (JSON da service
 account) sempre cai em arquivo, por ser grande demais para o cofre. Nas próximas execuções, o app
-autentica automaticamente e as planilhas já conectadas aparecem em **Arquivo → Planilhas
-conectadas**.
+autentica automaticamente e as planilhas já conectadas aparecem em **Configurações** → **Planilhas**, onde
+**Usar** troca a planilha ativa.
 
 Lista de planilhas salvas: `~/.mariacacau/sheets.json`
 
 ### Credencial da Meta (envio de conversões)
 A credencial da Meta vem **no mesmo `.json`** da Service Account, num bloco opcional do app, importado
-pelo mesmo menu **Segurança → Configurar certificado**:
+pelo mesmo botão **Selecionar certificado** (Configurações → Segurança):
 
 ```json
 {
@@ -113,7 +107,7 @@ o import funciona como antes. Com `test_event_code`, todo envio vai para a área
 planilha grava `Teste` — **o arquivo distribuído para uso real não leva esse campo**. O arquivo tem o
 token de produção e a chave do Google: nunca versionar.
 
-Envio: menu **Funcionalidades → Enviar conversão para a Meta**.
+Envio: item **Meta** da sidebar (grupo Integrações): digitar o número do pedido, **Buscar** e enviar.
 
 ### Escopo de leitura e escrita
 O client do Sheets é criado em `backend/data_source/_google_sheets.py`, com escopo de leitura e
@@ -129,4 +123,5 @@ Dar permissão à Service Account no compartilhamento da planilha não basta soz
 pedido na autenticação, e é ele que decide o que o client pode fazer — a permissão do
 compartilhamento é a identidade, o escopo é o poder. Escrita disponível via `update_order`, com
 allowlist de colunas (`WRITABLE_COLS`) — arquitetura completa em
-`Maria-Cacau-Study/style-guide/backend/overview.md`, seção "Escrita — `update_order`".
+[`Maria-Cacau-Docs/backend/overview.md`](https://github.com/Maria-Cacau/Maria-Cacau-Docs/blob/main/backend/overview.md),
+seção "Escrita — `update_order`".

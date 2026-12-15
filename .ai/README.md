@@ -1,8 +1,8 @@
 # `.ai/` — documentação do repositório
 
 Documentação **específica deste repositório**: setup, build e packaging. Arquitetura, convenções de
-projeto e status de demanda **não ficam aqui** — ficam no repo `Maria-Cacau-Study`, conforme o
-`CLAUDE.md` deste repositório.
+projeto e fluxo de git **não ficam aqui** — ficam no repo
+[`Maria-Cacau-Docs`](https://github.com/Maria-Cacau/Maria-Cacau-Docs), conforme o `CLAUDE.md` deste repositório.
 
 | Documento | O que cobre |
 |---|---|
@@ -15,7 +15,8 @@ projeto e status de demanda **não ficam aqui** — ficam no repo `Maria-Cacau-S
 
 | Assunto | Onde |
 |---|---|
-| Arquitetura e decisão fechada | `Maria-Cacau-Study/style-guide/` |
-| Status de demanda, roadmap | `Maria-Cacau-Study/demandas/README.md` |
-| Estudo e protótipo | `Maria-Cacau-Study/pocs/README.md` |
+| Arquitetura, convenções de código e decisão fechada | [`Maria-Cacau-Docs`](https://github.com/Maria-Cacau/Maria-Cacau-Docs) (índice no `README.md`) |
+| Testes: padrão, pastas de `tests/` e regras dos testes de tela | `Maria-Cacau-Docs/code/testing.md` |
+| Fluxo de git, PR, labels e PR de release | `Maria-Cacau-Docs/workflow/git.md` |
+| Status de demanda, backlog | Cards do Notion |
 | Estrutura do código (grafo gerado) | `graphify-out/GRAPH_REPORT.md` |

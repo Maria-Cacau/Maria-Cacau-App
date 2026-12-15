@@ -98,4 +98,5 @@ trocar não muda o motor: o `regression.yml` passa a fazer o checkout da wiki e 
 
 O `installer.json` da evidência guarda o sha256, a versão, o SHA da head do PR e a **tree** do checkout compilado
 (`git rev-parse HEAD^{tree}`): no evento `pull_request` o checkout é o merge de head e base, então só a tree prova o que foi
-compilado e permite à `main` conferir que publica o que foi testado.
+compilado. Hoje nada compara essa tree com a da `main`: o `app-distribution` compila o instalador de novo no merge, então o
+arquivo publicado vem de outra build, não do que a regressão testou.
