@@ -4,7 +4,7 @@ Os pedidos são os do modo de teste do app (`maria_cacau/testing/data`), mais os
 que guarda o que o app grava. As datas de pagamento da Meta contam a partir de hoje."""
 
 from maria_cacau.backend.data_source.sheet_mapper import SheetCols
-from maria_cacau.testing.data import HEADER, ROWS
+from maria_cacau.testing.data import HEADER, rows
 from maria_cacau.testing.data._meta_orders import _meta_order
 from maria_cacau.testing.data._orders import _Item, _Order, _row
 
@@ -43,17 +43,20 @@ PURPOSE: dict[str, str] = {
     "95001,0": "Mesmo dia da outra, com resultado diferente: prova qual planilha está em uso (MCBDD-43, 44, 48, 50)",
 }
 
-_EXTRA = (
-    _meta_order("91010,0", {SheetCols.META_STATUS: "Ignorado"}),
-    *(_meta_order(number) for number in ("91011,0", "91012,0", "91013,0", "91014,0")),
-)
+def _extra() -> tuple[_Order, ...]:
+    return (
+        _meta_order("91010,0", {SheetCols.META_STATUS: "Ignorado"}),
+        *(_meta_order(number) for number in ("91011,0", "91012,0", "91013,0", "91014,0")),
+    )
+
+
 _OTHER = (_Order("95001,0", 3, "08/12/2026", "Sedex", (_Item("Bombom", 7, 3.00),), 0.0, 21.0),)
 
 
 def grid(sheet: str) -> list[list[str]]:
     """Cabeçalho e linhas da planilha no estado inicial de hoje."""
     contents = {
-        MAIN: [*ROWS, *(_row(order) for order in _EXTRA)],
+        MAIN: [*rows(), *(_row(order) for order in _extra())],
         OTHER: [_row(order) for order in _OTHER],
     }
     return [list(HEADER), *(list(row) for row in contents[sheet])]
