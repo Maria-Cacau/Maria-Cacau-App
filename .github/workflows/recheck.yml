@@ -1,10 +1,10 @@
 name: recheck
 
-# Re-runs the title or the evidence check of pr.yml when an edit of the PR changes its verdict.
+# Re-runs the title, the evidence or the docs check of pr.yml when an edit or a label changes its verdict.
 # Never a required check.
 on:
   pull_request:
-    types: [edited]
+    types: [edited, labeled, unlabeled]
 
 permissions: {}
 
@@ -14,6 +14,7 @@ jobs:
     if: ${{ github.event.pull_request.draft != true }}
     permissions:
       actions: write
+      contents: read
       pull-requests: read
     uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/recheck.yml@v2
     secrets:

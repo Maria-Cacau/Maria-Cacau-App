@@ -17,7 +17,6 @@ jobs:
     uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-pipeline.yml@v2
     with:
       pr-title: false
-      ruff: false  # v5 has no ruff configuration; the branches with v6 turn it on
     secrets:
       notion-token: ${{ secrets.NOTION_EVIDENCE_TOKEN }}
       notion-sync-token: ${{ secrets.NOTION_EVIDENCE_SYNC_TOKEN }}
