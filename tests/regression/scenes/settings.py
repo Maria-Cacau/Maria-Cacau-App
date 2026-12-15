@@ -7,7 +7,8 @@ import pathlib
 
 from netmock import SIMULATION
 from scenes import reading
-from scenes.common import FILES, choose_file, click_point, open_screen, paste_into, press_in_dialog, wait_dialog
+from scenes.common import (FILES, choose_file, click_point, open_screen,
+                           paste_into, press_in_dialog, wait_dialog)
 
 STATUS = 'status_bar.text'
 BUTTON_OFFSETS = {'use': 260, 'rename': 169, 'remove': 61}  # centre of each button, counted from the right edge of the Ações cell

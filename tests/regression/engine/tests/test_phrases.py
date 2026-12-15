@@ -1,10 +1,9 @@
 import unittest
 
-import support  # noqa: F401
 import page
 import plan
+import support  # noqa: F401
 from phrases import Dictionary, PhraseError
-
 
 ENTAO = 'Quando abro o app\nEntão o total é 3'
 

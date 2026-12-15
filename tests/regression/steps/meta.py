@@ -3,7 +3,8 @@ com Meta, Google e a planilha simulados; o que o pedido é vem da planilha falsa
 
 from netmock import SIMULATION, today
 from scenes.common import current_screen, wait_dialog
-from scenes.meta import can_send, note, notice, open_meta, search, send, send_label, short
+from scenes.meta import (can_send, note, notice, open_meta, search, send,
+                         send_label, short)
 from scenes.meta_world import meta_posts, settle_posts
 
 from . import DICTIONARY as d

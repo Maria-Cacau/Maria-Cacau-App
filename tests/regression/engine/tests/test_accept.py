@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-import support  # noqa: F401
 import cli
+import support  # noqa: F401
 from accept import run_origin
 
 

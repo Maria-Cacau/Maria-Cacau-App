@@ -3,10 +3,9 @@ import tempfile
 import unittest
 
 import numpy as np
-from PIL import Image
-
-import support  # noqa: F401
 import overlay
+import support  # noqa: F401
+from PIL import Image
 
 WHITE = np.full((100, 200, 3), 255, np.uint8)
 

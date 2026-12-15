@@ -3,9 +3,9 @@ import json
 import unittest
 import urllib.error
 
-import support  # noqa: F401
 import notion
 import scenarios
+import support  # noqa: F401
 
 
 def block(kind, text=''):

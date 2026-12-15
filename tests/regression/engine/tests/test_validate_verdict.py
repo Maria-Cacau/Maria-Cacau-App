@@ -4,14 +4,13 @@ import re
 import tempfile
 import unittest
 
-import numpy as np
-from PIL import Image
-
-import support  # noqa: F401
 import compare
 import evidence
+import numpy as np
+import support  # noqa: F401
 import validate
 import verdict
+from PIL import Image
 
 TEXT = 'Dado que a\nQuando b\nEntão vejo 3 pedidos e 80 itens'
 CHECKS = [{'label': 'Pedidos', 'expected': 3, 'read': 3, 'ok': True}, {'label': 'Itens a expedir', 'expected': 80, 'read': 80, 'ok': True}]

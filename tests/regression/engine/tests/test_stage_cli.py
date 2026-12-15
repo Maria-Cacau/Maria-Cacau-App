@@ -7,9 +7,9 @@ import re
 import tempfile
 import unittest
 
-import support  # noqa: F401
 import cli
 import stage
+import support  # noqa: F401
 
 SCENARIOS = [
     {'id': 'T-1', 'title': 'opens', 'text': 'Dado que o app abre configurado\nQuando abro o app\nEntão a barra mostra o app configurado'},

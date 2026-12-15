@@ -1,6 +1,8 @@
 """Entregas: consultar um dia, os cards, o gráfico por tipo de entrega, a tabela de pendências e o texto copiado."""
 
-from scenes.deliveries import DATE, NO_PENDING, cards, chart, consult, copy_report, open_deliveries, pending_rows, query_day
+from scenes.deliveries import (DATE, NO_PENDING, cards, chart, consult,
+                               copy_report, open_deliveries, pending_rows,
+                               query_day)
 
 from . import DICTIONARY as d
 from . import world

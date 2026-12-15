@@ -1,8 +1,8 @@
 import unittest
 
-import support  # noqa: F401
 import premerge
 import scope
+import support  # noqa: F401
 
 
 class ScopeTests(unittest.TestCase):

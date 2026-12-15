@@ -1,7 +1,6 @@
 """Helpers the phrases use: how to reach and read the Meta screen."""
 
 import datetime
-
 import re
 
 from scenes import reading

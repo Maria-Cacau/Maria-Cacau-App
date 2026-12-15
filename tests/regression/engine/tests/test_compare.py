@@ -2,11 +2,10 @@ import pathlib
 import tempfile
 import unittest
 
-import numpy as np
-from PIL import Image
-
-import support  # noqa: F401
 import compare
+import numpy as np
+import support  # noqa: F401
+from PIL import Image
 
 
 def flat(width=200, height=100, colour=(250, 250, 250)):

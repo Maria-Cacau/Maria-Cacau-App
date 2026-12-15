@@ -20,4 +20,5 @@ DICTIONARY.masks = ('?status_bar.trailing', '?products.date_start.field', '?prod
 # While a dialog the scenario promises is open, the button that asked for it keeps its animated spinner.
 DICTIONARY.dialog_masks = ('?products.query', '?meta.search')
 
-from . import common, deliveries, meta, opening, products, settings  # noqa: E402,F401  (each registers its phrases)
+from . import (common,  # noqa: E402,F401  (each registers its phrases)
+               deliveries, meta, opening, products, settings)

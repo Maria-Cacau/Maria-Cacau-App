@@ -4,12 +4,12 @@ import sys
 import tempfile
 import unittest
 
-import support  # noqa: F401
 import fake_app
-import runner
-import validate
 import layout
 import plan
+import runner
+import support  # noqa: F401
+import validate
 from phrases import Dictionary
 
 TESTS = support.FIXTURES / 'app-tests'
