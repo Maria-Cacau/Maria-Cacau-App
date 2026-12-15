@@ -14,7 +14,7 @@ from maria_cacau.core.app_info import APP_INFO
 from maria_cacau.core.background_tasks import BackgroundTasks
 from maria_cacau.core.error import ErrorModel
 
-from ..constants import QUIT_DELAY_MS
+from ..constants import QUIT_DELAY_MS, READINESS_INTERVAL_MS
 from ..domain.models import UpdateOfferModel, UpdateState, UpdateStatusModel
 from ..domain.signals import signals
 from .footer_view import UpdatesFooterView
@@ -62,7 +62,11 @@ class UpdatesController:
         QTimer.singleShot(QUIT_DELAY_MS, QApplication.quit)
 
     def handle_install_not_applied(self, error: ErrorModel) -> None:
-        DSDialog.message(self.footer.window(), error.to_popup())
+        window = self.footer.window()
+        if not window.isVisible():
+            QTimer.singleShot(READINESS_INTERVAL_MS, lambda: self.handle_install_not_applied(error))
+            return
+        DSDialog.message(window, error.to_popup())
 
     ## Interno
 

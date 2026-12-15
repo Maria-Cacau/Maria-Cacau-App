@@ -258,7 +258,7 @@ def release_source(monkeypatch: pytest.MonkeyPatch) -> Iterator[ReleaseSource]:
 @pytest.fixture
 def installer(monkeypatch: pytest.MonkeyPatch, qtbot) -> Iterator[Installer]:
     double = Installer()
-    monkeypatch.setattr(InstallUpdateUseCase, "_launch", lambda _use_case, path: double.launch(path))
+    monkeypatch.setattr(InstallUpdateUseCase, "_launch", lambda use_case, path: (double.launch(path), use_case.pending.discard()))
     monkeypatch.setattr(controller_module, "QApplication", SimpleNamespace(quit=double.quit))
     yield double
     if double.launches:

@@ -24,6 +24,7 @@ PROGRESS_INTERVAL: Final   = 0.1        # segundos entre dois avisos de progress
 # Instalação
 INSTALL_LOG_NAME: Final     = 'update-install.log'
 INSTALL_PENDING_NAME: Final = 'update-pending.json'
+INSTALL_GRACE: Final        = 120  # segundos em que o instalador ainda pode estar trocando os arquivos
 
 # Tela
 FOOTER_FAILURE_LIMIT: Final = 2     # falhas até o rodapé parar de insistir; daí em diante, só Configurações

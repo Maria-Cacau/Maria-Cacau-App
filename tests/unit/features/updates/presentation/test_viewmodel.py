@@ -24,8 +24,10 @@ Fora deste arquivo: a decisão da versão e o disco (use case e repository) e os
 Os signals e o registro de tarefas em segundo plano são próprios de cada teste: os globais seguem intactos.
 """
 
+import time
 from collections.abc import Iterator
 from datetime import UTC, datetime
+from types import SimpleNamespace
 
 import pytest
 
@@ -993,6 +995,8 @@ class TestUpdatesViewModelPendingInstall:
         monkeypatch.setattr(pending_module, 'APP_INFO', fake_app_info('6.9.0'))
         h.vm.pending_install.record(_V10)
         monkeypatch.setattr(pending_module, 'APP_INFO', fake_app_info(running))
+        later = time.time() + 3600
+        monkeypatch.setattr(pending_module, 'time', SimpleNamespace(time=lambda: later))
         errors: list[ErrorModel] = []
         h.signals.install_not_applied.connect(errors.append)
         return errors
