@@ -292,6 +292,18 @@ class EvidenceTests(unittest.TestCase):
             index = self.embedded(evidence.report(root), 'results')
             return index, {i: self.embedded(root / f'{i}.html', 'results') for i, _, _ in scenarios}
 
+    def test_the_bundle_carries_every_page_in_one_file_outside_the_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp) / 'evidence'
+            root.mkdir()
+            self.evidence_dir(root, missing=[{'id': 'T-9', 'title': 'x</script>'}])
+            evidence.report(root)
+            before = evidence.sums(root)
+            out = evidence.bundle(root)
+            self.assertEqual(out, root.parent / 'evidencias-6.0.0.html')
+            self.assertEqual(self.embedded(out, 'pages'), {name: (root / name).read_text(encoding='utf-8') for name in ('index.html', 'A.html')})
+            self.assertEqual(evidence.sums(root), before)
+
     def test_the_report_lists_failed_scenarios_first_then_the_screens_in_order(self):
         index, _ = self.reported(('1', 'Nova', True), ('2', 'Meta', True), ('3', 'Produtos', True), ('4', 'Meta', False), ('5', 'Produtos', True))
         self.assertEqual([r['id'] for r in index['results']], ['4', '3', '5', '2', '1'])
