@@ -143,8 +143,8 @@ SETTINGS_BTN_REPORT_PROBLEM  = "Reportar problema"
 SETTINGS_ABOUT_TITLE         = "Sobre o app"
 SETTINGS_ABOUT_NAME          = "Nome"
 SETTINGS_ABOUT_COMPANY       = "Empresa"
-URL_DOCUMENTACAO             = "https://github.com/Maria-Cacau/.github/wiki"
-URL_REPORTAR_PROBLEMA        = "https://github.com/Maria-Cacau/.github/wiki/troubleshooting"
+URL_DOCUMENTACAO             = "https://maria-cacau.github.io/Maria-Cacau-App/"
+URL_REPORTAR_PROBLEMA        = "https://maria-cacau.github.io/Maria-Cacau-App/erros.html"
 
 # ── Status bar ────────────────────────────────────────────────────────────────
 
