@@ -5,7 +5,7 @@ import sys
 from PyQt6.QtWidgets import QApplication
 
 from maria_cacau import __app_name__
-from maria_cacau.app import AppCoordinator
+from maria_cacau.app import AppCoordinator, exception_hook
 
 
 def main():
@@ -18,6 +18,7 @@ def main():
 
     app = QApplication(sys.argv)
 
+    exception_hook.install()
     coordinator = AppCoordinator(app)
     coordinator.launch()
     sys.exit(app.exec())

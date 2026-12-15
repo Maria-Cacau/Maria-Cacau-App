@@ -17,14 +17,17 @@ Cenários:
 - espera: com trabalho em andamento fica WAITING sem instalar e tenta de novo a cada 200 ms; instala
   sozinho quando tudo termina, uma vez só; desistir volta ao estado anterior e nada é instalado depois;
   desistir sem esperar não tem efeito; durante a espera não verifica nem baixa;
+- abertura com marca de instalação: app na versão de antes avisa a tela com o erro e registra a falha; em outra versão só registra o sucesso; a marca some nos dois casos;
 - o estado lido dentro do slot do signal já é o emitido; a data da última verificação vem do use case.
 
 Fora deste arquivo: a decisão da versão e o disco (use case e repository) e os eventos de log.
 Os signals e o registro de tarefas em segundo plano são próprios de cada teste: os globais seguem intactos.
 """
 
+import time
 from collections.abc import Iterator
 from datetime import UTC, datetime
+from types import SimpleNamespace
 
 import pytest
 
@@ -41,6 +44,12 @@ from maria_cacau.features.updates.presentation import \
     viewmodel as viewmodel_module
 from maria_cacau.features.updates.presentation.viewmodel import \
     UpdatesViewModel
+from maria_cacau.core.error import ErrorModel
+from maria_cacau.core.environment import DATA_DIR
+from maria_cacau.features.updates.constants import INSTALL_PENDING_NAME
+from maria_cacau.features.updates.domain.events import FeatureEvents
+from maria_cacau.features.updates.domain.use_cases import _pending_install as pending_module
+from tests.mocks.observability import spy_log
 from tests.mocks.updates import (BusyTasks, DeferredExecutor,
                                  InstallUseCaseSpy, TimerSpy, UseCaseSpy,
                                  fake_app_info)
@@ -979,3 +988,61 @@ class TestUpdatesViewModelStatusSignal:
 
         # Then
         assert [s.state for s in h.statuses] == [UpdateState.CHECKING, UpdateState.AVAILABLE]
+
+
+class TestUpdatesViewModelPendingInstall:
+    def _pending(self, h: _Harness, monkeypatch: pytest.MonkeyPatch, running: str) -> list[ErrorModel]:
+        monkeypatch.setattr(pending_module, 'APP_INFO', fake_app_info('6.9.0'))
+        h.vm.pending_install.record(_V10)
+        monkeypatch.setattr(pending_module, 'APP_INFO', fake_app_info(running))
+        later = time.time() + 3600
+        monkeypatch.setattr(pending_module, 'time', SimpleNamespace(time=lambda: later))
+        errors: list[ErrorModel] = []
+        h.signals.install_not_applied.connect(errors.append)
+        return errors
+
+    def test_old_version_after_install_logs_the_failure_and_warns(
+        self, h: _Harness, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """O instalador rodou mas o app abriu na versão de antes: log e aviso com o caminho do registro."""
+        # Given
+        log = spy_log(monkeypatch)
+        errors = self._pending(h, monkeypatch, '6.9.0')
+
+        # When
+        h.vm.start()
+
+        # Then
+        assert [event for event, _ in log.calls] == [FeatureEvents.INSTALL_NOT_APPLIED]
+        assert [e.code for e in errors] == ['UPD001']
+        assert 'update-install.log' in errors[0].user_message
+        assert not (DATA_DIR / INSTALL_PENDING_NAME).exists()
+
+    def test_new_version_after_install_logs_the_success_without_warning(
+        self, h: _Harness, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """App em outra versão: sucesso registrado, nenhum aviso, marca apagada."""
+        # Given
+        log = spy_log(monkeypatch)
+        errors = self._pending(h, monkeypatch, '6.10.0')
+
+        # When
+        h.vm.start()
+
+        # Then
+        assert [event for event, _ in log.calls] == [FeatureEvents.INSTALL_APPLIED]
+        assert errors == []
+        assert not (DATA_DIR / INSTALL_PENDING_NAME).exists()
+
+    def test_no_marker_logs_nothing(self, h: _Harness, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Abertura normal: nada registrado nem avisado."""
+        # Given
+        log = spy_log(monkeypatch)
+        errors: list[ErrorModel] = []
+        h.signals.install_not_applied.connect(errors.append)
+
+        # When
+        h.vm.start()
+
+        # Then
+        assert (log.calls, errors) == ([], [])

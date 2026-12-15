@@ -33,6 +33,7 @@ class ReportControllerMixin:
     _summary: _ReportResult | None
     _copy_event: Enum
     _save_event: Enum
+    _error_event: Enum
 
     def _default_file_name(self, summary: _ReportResult) -> str:
         raise NotImplementedError
@@ -61,5 +62,6 @@ class ReportControllerMixin:
             observability.log(self._save_event)
 
     def handle_error(self, error: ErrorModel) -> None:
+        observability.log(self._error_event, code=error.code)
         DSDialog.message(self.view, error.to_popup())
         self.view.activate_button_state()

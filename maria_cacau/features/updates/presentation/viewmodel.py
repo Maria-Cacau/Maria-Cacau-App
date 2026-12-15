@@ -14,11 +14,13 @@ from maria_cacau.core.ids import UpdatesId
 from maria_cacau.core.observability import observability
 
 from ..constants import PROGRESS_INTERVAL, READINESS_INTERVAL_MS
-from ..domain.errors import UpdateCancelledError, UpdateVerificationError
+from ..domain.errors import (InstallNotAppliedError, UpdateCancelledError,
+                             UpdateVerificationError)
 from ..domain.events import FeatureEvents
 from ..domain.models import UpdateOfferModel, UpdateState, UpdateStatusModel
 from ..domain.signals import signals
-from ..domain.use_cases import InstallUpdateUseCase, UpdatesUseCase
+from ..domain.use_cases import (InstallOutcome, InstallUpdateUseCase,
+                                PendingInstall, UpdatesUseCase)
 
 _BUSY: Final = {UpdateState.CHECKING, UpdateState.DOWNLOADING, UpdateState.WAITING, UpdateState.INSTALLING}
 _DOWNLOADABLE: Final = {UpdateState.AVAILABLE, UpdateState.DOWNLOAD_FAILED, UpdateState.VERIFY_FAILED}
@@ -31,6 +33,7 @@ class UpdatesViewModel:
     def __init__(self) -> None:
         self.use_case  = UpdatesUseCase()
         self.install_use_case = InstallUpdateUseCase()
+        self.pending_install = PendingInstall()
         # Fora do BackgroundTasks: a atualização espera as outras features, não a si mesma.
         self.executor  = ThreadPoolExecutor(max_workers=1)
         self._status   = UpdateStatusModel()
@@ -53,7 +56,16 @@ class UpdatesViewModel:
 
     def start(self) -> None:
         """Verificação de abertura: além do estado, avisa a tela quando há algo a oferecer."""
+        self._resolve_pending_install()
         self._begin_check(on_launch=True)
+
+    def _resolve_pending_install(self) -> None:
+        outcome = self.pending_install.resolve()
+        if outcome is InstallOutcome.APPLIED:
+            observability.log(FeatureEvents.INSTALL_APPLIED, version=APP_INFO.version)
+        elif outcome is InstallOutcome.NOT_APPLIED:
+            observability.log(FeatureEvents.INSTALL_NOT_APPLIED, version=APP_INFO.version)
+            signals.install_not_applied.emit(InstallNotAppliedError(APP_INFO.version))
 
     def check(self) -> None:
         self._begin_check(on_launch=False)

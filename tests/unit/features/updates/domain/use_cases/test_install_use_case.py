@@ -4,7 +4,8 @@ Cenários:
 - prepara o instalador e só então o abre; arquivo trocado no disco depois do download não é aberto;
 - fora do Windows levanta `UpdateError` sem tentar rodar nada;
 - no Windows monta o comando (instalador, opções silenciosas, log) e abre separado do app;
-- se o job proíbe o breakaway, tenta de novo sem ele; falhando duas vezes levanta `UpdateError`.
+- se o job proíbe o breakaway, tenta de novo sem ele; falhando duas vezes levanta `UpdateError`;
+- antes de abrir o instalador grava a marca da instalação; se o instalador não abre, a marca é apagada.
 
 Fora deste arquivo: como conferir e extrair (data source) e quando instalar (viewmodel).
 """
@@ -21,6 +22,8 @@ from maria_cacau.features.updates.domain.errors import (
 from maria_cacau.features.updates.domain.use_cases import InstallUpdateUseCase
 from maria_cacau.features.updates.domain.use_cases import \
     _install as use_case_module
+from maria_cacau.core.environment import DATA_DIR
+from maria_cacau.features.updates.constants import INSTALL_PENDING_NAME
 from tests.mocks.updates import FakeServer, release_for, zip_of
 
 _RELEASE = release_for(b'zip')
@@ -149,3 +152,33 @@ class TestInstallUpdateUseCaseLaunch:
         with pytest.raises(UpdateError):
             use_case.execute(_RELEASE)
         assert len(popen.calls) == 2
+
+
+class TestInstallUpdateUseCaseMarker:
+    def test_marker_is_written_before_the_installer_opens(
+        self, use_case: InstallUpdateUseCase, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Quando o instalador abre, a marca já está no disco com a versão de destino."""
+        # Given
+        seen_at_launch: list[bool] = []
+        marker = DATA_DIR / INSTALL_PENDING_NAME
+        monkeypatch.setattr(use_case, '_launch', lambda path: seen_at_launch.append(marker.exists()))
+
+        # When
+        use_case.execute(_RELEASE)
+
+        # Then
+        assert seen_at_launch == [True]
+        assert '"target": "6.10.0"' in marker.read_text(encoding='utf-8')
+
+    def test_marker_is_removed_when_the_installer_does_not_open(
+        self, use_case: InstallUpdateUseCase, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Instalador que nem abriu já é falha na hora: a abertura seguinte não repete o aviso."""
+        # Given
+        monkeypatch.setattr(use_case_module, 'sys', SimpleNamespace(platform='linux'))
+
+        # When / Then
+        with pytest.raises(UpdateError):
+            use_case.execute(_RELEASE)
+        assert not (DATA_DIR / INSTALL_PENDING_NAME).exists()

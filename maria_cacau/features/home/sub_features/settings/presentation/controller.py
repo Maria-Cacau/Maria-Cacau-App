@@ -154,9 +154,9 @@ class SettingsController:
 
     def handle_auth_error(self, error: ErrorModel) -> None:
         DSDialog.message(self.view, error.to_popup())
-        observability.log(AuthObsEv.CERT_ERROR)
+        observability.log(AuthObsEv.CERT_ERROR, code=error.code)
 
     def handle_sheets_error(self, error: ErrorModel) -> None:
         self.view.set_busy(False)
         DSDialog.message(self.view, error.to_popup())
-        observability.log(SheetsObsEv.SHEET_ERROR)
+        observability.log(SheetsObsEv.SHEET_ERROR, code=error.code)
