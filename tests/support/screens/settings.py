@@ -8,7 +8,7 @@ import pytest
 from mc_designsystem.components import (DSDetailList, DSStatusBar, DSTable,
                                         DSTextInput)
 from mc_designsystem.helpers import DSIdentifierPart, ds_part_name
-from PyQt6.QtCore import QCoreApplication, QEvent
+from PyQt6.QtCore import QCoreApplication, QEvent, Qt
 from PyQt6.QtWidgets import QLabel, QWidget
 from pytestqt.qtbot import QtBot
 
@@ -103,6 +103,12 @@ class SettingsScreen(Screen):
     def use(self, sheet_id: str) -> None:
         with self._loading():
             self.click(self._row_button(SettingsId.SHEET_USE, sheet_id))
+
+    def press_disabled_use(self, sheet_id: str) -> None:
+        """Clica no Usar desativado da linha, como quem tenta de novo: o clique não deve fazer nada."""
+        button = self.find(QWidget, self._row_button(SettingsId.SHEET_USE, sheet_id))
+        assert button.isVisible() and not button.isEnabled(), "O Usar desta linha deveria estar visível e desativado"
+        self._qtbot.mouseClick(button, Qt.MouseButton.LeftButton)
 
     def open_rename_form(self, sheet_id: str) -> None:
         self.click(self._row_button(SettingsId.SHEET_RENAME, sheet_id))
