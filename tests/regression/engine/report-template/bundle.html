@@ -10,7 +10,7 @@
 <iframe id="page" title="Evidências"></iframe>
 <script id="pages" type="application/json">__PAGES__</script>
 <script>
-// Every page of the report, by file name. The address keeps the open one after the #, so back, forward and reload work.
+// Every page of the report, by file name. The address keeps the open one after the #, so back and forward work.
 const pages = JSON.parse(document.getElementById('pages').textContent);
 const frame = document.getElementById('page');
 const wanted = () => {
