@@ -11,7 +11,7 @@ from datetime import datetime
 
 from maria_cacau.backend.data_source.sheet_mapper import PaymentCols, SheetCols
 from maria_cacau.backend.utils import TIMEZONE, DateFormat
-from maria_cacau.testing.data import HEADER, ROWS
+from maria_cacau.testing.data import HEADER, rows
 from tests.sheet import access, orders
 
 
@@ -24,12 +24,13 @@ def column(sheet: str, title: str) -> dict[str, str]:
 class TestOrders:
     def test_main_sheet_has_the_app_orders_and_the_reserved_ones(self):
         # When
-        header, *rows = orders.grid(orders.MAIN)
+        header, *grid_rows = orders.grid(orders.MAIN)
+        app_rows = rows()
 
         # Then
         assert header == HEADER
-        assert rows[:len(ROWS)] == ROWS
-        assert [row[0] for row in rows[len(ROWS):]] == ["91010,0", "91011,0", "91012,0", "91013,0", "91014,0"]
+        assert grid_rows[:len(app_rows)] == app_rows
+        assert [row[0] for row in grid_rows[len(app_rows):]] == ["91010,0", "91011,0", "91012,0", "91013,0", "91014,0"]
 
     def test_every_order_says_what_it_tests_and_is_unique(self):
         # When

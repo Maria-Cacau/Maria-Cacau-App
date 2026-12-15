@@ -36,21 +36,27 @@ def _meta_order(number: str, cells: dict[str, str] | None = None, item: _Item = 
     )
 
 
-_ORDERS = (
-    _meta_order(NUMBER_COMPLETE),
-    _meta_order(NUMBER_SENT, {SheetCols.META_STATUS: "Enviado", SheetCols.META_SENT: SENT_AT}),
-    _meta_order(NUMBER_LAST_DAY, {PaymentCols.DATE.slot(1): _paid(7)}),
-    _meta_order(NUMBER_EXPIRED, {PaymentCols.DATE.slot(1): _paid(8)}),
-    _meta_order(NUMBER_NO_PAYMENT_DATE, {PaymentCols.DATE.slot(1): ""}),
-    _meta_order(NUMBER_NO_CONTACT, {SheetCols.CUSTOMER_PHONE: "", SheetCols.CUSTOMER_EMAIL: ""}),
-    _meta_order(NUMBER_PHONE_ONLY, {
-        SheetCols.CUSTOMER_NAME:  "Cliente",
-        SheetCols.CUSTOMER_EMAIL: "",
-        SheetCols.ADDRESS_ZIP:    "",
-        SheetCols.ADDRESS_CITY:   "",
-    }),
-    _meta_order(NUMBER_EMAIL_ONLY, {SheetCols.CUSTOMER_PHONE: ""}),
-    _meta_order(NUMBER_ZERO_TOTAL, item=_Item("Pirulito", 10, 0.0)),
-)
+def _orders() -> tuple[_Order, ...]:
+    """Os pedidos com as datas contadas a partir de hoje, a cada chamada: um processo que atravessa a
+    meia-noite não pode ficar com o "pago há 7 dias" de ontem."""
+    return (
+        _meta_order(NUMBER_COMPLETE),
+        _meta_order(NUMBER_SENT, {SheetCols.META_STATUS: "Enviado", SheetCols.META_SENT: SENT_AT}),
+        _meta_order(NUMBER_LAST_DAY, {PaymentCols.DATE.slot(1): _paid(7)}),
+        _meta_order(NUMBER_EXPIRED, {PaymentCols.DATE.slot(1): _paid(8)}),
+        _meta_order(NUMBER_NO_PAYMENT_DATE, {PaymentCols.DATE.slot(1): ""}),
+        _meta_order(NUMBER_NO_CONTACT, {SheetCols.CUSTOMER_PHONE: "", SheetCols.CUSTOMER_EMAIL: ""}),
+        _meta_order(NUMBER_PHONE_ONLY, {
+            SheetCols.CUSTOMER_NAME:  "Cliente",
+            SheetCols.CUSTOMER_EMAIL: "",
+            SheetCols.ADDRESS_ZIP:    "",
+            SheetCols.ADDRESS_CITY:   "",
+        }),
+        _meta_order(NUMBER_EMAIL_ONLY, {SheetCols.CUSTOMER_PHONE: ""}),
+        _meta_order(NUMBER_ZERO_TOTAL, item=_Item("Pirulito", 10, 0.0)),
+    )
 
-META_ROWS: list[list[str]] = [_row(order) for order in _ORDERS]
+
+def meta_rows() -> list[list[str]]:
+    """As linhas da planilha falsa com as datas de hoje."""
+    return [_row(order) for order in _orders()]

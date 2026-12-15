@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from maria_cacau.testing.data import HEADER, ROWS
+from maria_cacau.testing.data import HEADER, rows
 
 _SESSION = Path(__file__).parents[2] / "regression" / "netmock" / "session.py"
 
@@ -19,7 +19,7 @@ def test_the_committed_sheet_is_the_one_of_the_test_environment():
     session = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(session)
 
-    assert session.shifted_sheet() == [HEADER, *ROWS]
+    assert session.shifted_sheet() == [HEADER, *rows()]
 
 
 def _session():

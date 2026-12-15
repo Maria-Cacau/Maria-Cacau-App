@@ -8,7 +8,7 @@ from gspread.exceptions import WorksheetNotFound
 from gspread.utils import a1_to_rowcol
 
 from ._faults import raise_pending, raise_pending_connect
-from .data import HEADER, ROWS, TAB
+from .data import HEADER, TAB, rows
 
 _ROW_RANGE = re.compile(r"^(\d+):(\d+)$")
 
@@ -79,7 +79,7 @@ class _FakeClient:
     reconexão ou a saída."""
 
     def __init__(self) -> None:
-        grid = [list(HEADER), *deepcopy(ROWS)]
+        grid = [list(HEADER), *deepcopy(rows())]
         self._spreadsheet = _FakeSpreadsheet({TAB: _FakeWorksheet(grid)})
 
     def open_by_key(self, key: str) -> _FakeSpreadsheet:

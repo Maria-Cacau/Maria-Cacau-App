@@ -4,12 +4,15 @@ Cenários:
 - manifesto gerado pela ferramenta da release é aceito, com acento e campos que o app não usa;
 - qualquer campo trocado, incluído ou retirado depois da assinatura é recusado;
 - assinatura ausente, ilegível, vazia ou de outra chave é recusada;
+- o manifesto de uma release publicada de verdade confere com as chaves do app, e um byte trocado é recusado;
 - vale qualquer chave da lista, e as do app são duas, distintas e de 32 bytes.
 
 Fora deste arquivo: o conteúdo dos campos (repository).
 """
 
 import base64
+import json
+from pathlib import Path
 
 import pytest
 
@@ -31,6 +34,9 @@ _RELEASE_MANIFEST = {
     'notes': 'Correção: ação e pão',
     'signature': 'Y9IcwnH+vFBQzD/GnUvTwE+f2qRDGNWYFfUJJ6Qly4wkeFRBE4kT2DeHNnTmgzHsNnLqacmwZRUKDqOeeBA3Dg==',
 }
+
+# `latest.json` da release 6.0.0-dev.1, baixado como está: só versão, links públicos, tamanho e assinatura.
+_PUBLISHED_MANIFEST = Path(__file__).parent / 'fixtures' / 'latest.json'
 
 
 @pytest.fixture(autouse=True)
@@ -105,3 +111,31 @@ class TestPublicKeys:
         # Then
         assert sizes == [32, 32]
         assert len(set(PUBLIC_KEYS)) == 2
+
+
+class TestPublishedManifest:
+    """O manifesto que a CI de fato publicou, conferido com as chaves que vão no app."""
+
+    @pytest.fixture(autouse=True)
+    def _app_keys(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(signature_module, 'PUBLIC_KEYS', PUBLIC_KEYS)
+
+    def test_app_accepts_it(self) -> None:
+        """Se a conferência do app deixar de entender o que a CI assina, as atualizações param."""
+        # Given
+        manifest = json.loads(_PUBLISHED_MANIFEST.read_text(encoding='utf-8'))
+
+        # When / Then
+        assert is_signed(manifest) is True, (
+            'O manifesto publicado não confere com as chaves do app: nenhum app instalado aceitaria '
+            'uma release assinada assim.'
+        )
+
+    def test_one_changed_byte_is_refused(self) -> None:
+        """Um byte diferente em qualquer lugar do arquivo e o app recusa."""
+        # Given
+        original = _PUBLISHED_MANIFEST.read_text(encoding='utf-8')
+        tampered = json.loads(original.replace('6.0.0-dev.1', '6.0.0-dev.2', 1))
+
+        # When / Then
+        assert is_signed(tampered) is False
