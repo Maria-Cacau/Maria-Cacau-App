@@ -13,7 +13,8 @@ Cenários:
 - MCBDD-57: remover uma planilha fora de uso mantém a em uso;
 - MCBDD-60: só um formulário aberto por vez;
 - MCBDD-61: duplo clique em Salvar ao conectar cria uma linha só;
-- MCBDD-85: cancelar o formulário de conectar o fecha, não salva e reabre vazio.
+- MCBDD-85: cancelar o formulário de conectar o fecha, não salva e reabre vazio;
+- MCBDD-117: usar a planilha que já está em uso não muda nada.
 """
 
 from collections.abc import Callable
@@ -250,3 +251,18 @@ class TestSheets:
         # Then
         assert settings.link == ""
         assert settings.name == ""
+
+    @pytest.mark.scenario("MCBDD-117")
+    def test_use_the_sheet_already_in_use_changes_nothing(self, settings: SettingsScreen):
+        # Given
+        settings.connect(link(OTHER_ID), OTHER_NAME)
+        settings.use(SHEET_ID)
+
+        # When
+        settings.press_disabled_use(SHEET_ID)
+
+        # Then
+        assert settings.sheets == [SEEDED, SheetRow(OTHER_NAME, OTHER_ID, in_use=False)]
+        assert not settings.can_use(SHEET_ID)
+        assert settings.can_use(OTHER_ID)
+        assert settings.status_bar == _in_use_bar(SHEET_NAME, SHEET_ID)
