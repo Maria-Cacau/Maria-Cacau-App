@@ -16,8 +16,7 @@ from maria_cacau.core.error import unexpected_error
 from maria_cacau.core.observability import AppEvent, observability
 
 
-class _Dialog:
-    open = False
+_state = {'dialog_open': False}
 
 
 def handle_uncaught(
@@ -31,13 +30,13 @@ def handle_uncaught(
         frame = traceback.extract_tb(tb)[-1] if tb else None
         where = f'{os.path.basename(frame.filename)}:{frame.lineno}:{frame.name}' if frame else None
         observability.log(AppEvent.ERROR, code='E001', error=exc_type.__name__, where=where)
-        if _Dialog.open or QApplication.instance() is None or QCoreApplication.closingDown():
+        if _state['dialog_open'] or QApplication.instance() is None or QCoreApplication.closingDown():
             return
-        _Dialog.open = True
+        _state['dialog_open'] = True
         try:
             DSDialog.message(QApplication.activeWindow(), unexpected_error(exc).to_popup())
         finally:
-            _Dialog.open = False
+            _state['dialog_open'] = False
 
 
 def install() -> None:

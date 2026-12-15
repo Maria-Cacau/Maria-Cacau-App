@@ -128,7 +128,7 @@ class TestHandleUncaught:
         # Then
         assert [extra["error"] for _, extra in log.calls] == ["ValueError", "KeyError"]
         assert len(popups) == 1
-        assert exception_hook._Dialog.open is False
+        assert exception_hook._state['dialog_open'] is False
 
     def test_without_application_only_logs(
         self, log: LogSpy, popups: list, monkeypatch: pytest.MonkeyPatch,
