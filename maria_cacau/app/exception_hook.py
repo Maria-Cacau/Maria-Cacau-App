@@ -15,7 +15,6 @@ from PyQt6.QtWidgets import QApplication
 from maria_cacau.core.error import unexpected_error
 from maria_cacau.core.observability import AppEvent, observability
 
-
 _state = {'dialog_open': False}
 
 
