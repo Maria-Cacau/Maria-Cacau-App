@@ -6,17 +6,22 @@ Não é mais necessário gerar o `.exe` localmente.
 
 ## Como funciona
 
-1. O PR de release (workflow `pr-release`) bumpa a versão em `pyproject.toml` e é mergeado na `main`
-2. O push na `main` com mudança em `pyproject.toml` dispara `app-distribution`
-3. A action `build` roda o `scripts/build.bat` do próprio repo (grupo de extras `build`, que inclui
+1. O PR de release (workflow `pr-release`, a partir da `develop`) bumpa a versão em `pyproject.toml` e abre o PR
+   `release/X.Y.Z` para a `main`
+2. No PR, o workflow `regression` compila um instalador, roda os cenários no app instalado e para no environment
+   `release-evidence`, onde uma pessoa lê a evidência e aprova; as imagens novas são aceitas pelo
+   `regression-accept` (`tests/regression/README.md`)
+3. Com o PR aprovado, o merge na `main` com mudança em `pyproject.toml` dispara `app-distribution`: ele roda os
+   testes e, só se a versão mudou, compila de novo (a `main` não reaproveita o instalador da regressão)
+4. A action `build` roda o `scripts/build.bat` do próprio repo (grupo de extras `build`, que inclui
    `nuitka`) num runner Windows
-4. A action `nuitka` lê os metadados do app direto do módulo (`__app_name__`, `__version__`,
+5. A action `nuitka` lê os metadados do app direto do módulo (`__app_name__`, `__version__`,
    `__copyright__`, `__company__`, `__icon_win__`) e chama `python -m nuitka` com as flags de
    empacotamento
-5. A action `inno-setup` empacota a pasta do app num instalador por usuário (`%LOCALAPPDATA%\Programs`,
+6. A action `inno-setup` empacota a pasta do app num instalador por usuário (`%LOCALAPPDATA%\Programs`,
    sem admin), com atalhos e desinstalador
-6. A release recebe dois arquivos: o `.zip` com o instalador e o `latest.json`, assinado com o secret
-   `RELEASE_SIGNING_KEY`
+7. A release recebe dois arquivos: o `.zip` com o instalador e o `latest.json`, assinado com o secret
+   `RELEASE_SIGNING_KEY`; o job `deploy` publica o site de ajuda da versão
 
 ## Atualização automática
 
@@ -25,7 +30,7 @@ O app lê o `latest.json` da última release e só aceita o que foi assinado por
 
 | Valor | Onde | Se mudar |
 |---|---|---|
-| `app-id` | `app-distribution.yml` e `app-dev-release.yml` | A versão nova instala ao lado da antiga, em vez de por cima |
+| `app-id` | `app-distribution.yml`, `app-dev-release.yml` e `regression.yml` | A versão nova instala ao lado da antiga, em vez de por cima |
 | `__app_name__` | `maria_cacau/__init__.py` | O instalador não percebe que o app ainda está aberto (mutex `<nome>Mutex`) |
 | Chaves públicas | `features/updates/constants.py` | Os apps instalados recusam a versão nova |
 
@@ -41,7 +46,7 @@ loja, depois do teste, reinstalar a versão oficial.
 ```bat
 REM Windows — instala o grupo "build" (inclui nuitka) em vez do "dev" padrão
 scripts\build.bat build
-python -m nuitka ...  REM ver actions/nuitka/action.yml em Maria-Cacau-Actions pras flags exatas
+python -m nuitka ...  REM ver actions/nuitka/action.yml no KingsActions pras flags exatas
 ```
 
 Gerar o `.exe` só funciona numa máquina Windows.
@@ -92,8 +97,8 @@ dependencies = [
 "--include-package-data=tzdata",
 ```
 
-O primeiro fica neste repo. O segundo está no comando fixo da action `nuitka`, em
-`Maria-Cacau-Actions`, desde a `2.1.0`. Sem ele, o `.exe` levanta `ZoneInfoNotFoundError` ao abrir.
+O primeiro fica neste repo. O segundo é o input `include-package-data` da action `nuitka` (do `KingsActions`), abaixo. Sem ele, o `.exe`
+levanta `ZoneInfoNotFoundError` ao abrir.
 
 O `keyring` segue a mesma lógica: descobre os backends por entry point, então o backend do Windows é
 importado de forma estática em `core/storage/_keychain.py`:
