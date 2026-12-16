@@ -17,6 +17,7 @@ jobs:
     permissions:
       contents: read
       checks: read
+      pull-requests: write  # the comment with the link of the evidence
     uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-regression.yml@v3
     with:
       # Identifies the app to Windows; the same value as app-distribution.yml. It never changes.
