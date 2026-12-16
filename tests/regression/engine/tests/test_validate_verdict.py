@@ -3,6 +3,7 @@ import pathlib
 import re
 import tempfile
 import unittest
+from unittest import mock
 
 import compare
 import evidence
@@ -249,6 +250,26 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(evidence.sums(root), 2)
             self.assertEqual(sorted(line.split('  ')[1] for line in (root / 'SHA256SUMS').read_text().splitlines()), ['a.txt', 'sub/b.txt'])
             self.assertEqual(evidence.sums(root), 2)
+
+    def test_sums_end_every_line_with_a_line_feed_and_use_forward_slashes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / 'sub').mkdir()
+            (root / 'sub' / 'b.txt').write_text('b')
+            written = []
+            original = pathlib.Path.write_text
+
+            def spy(path, data, *args, **kwargs):
+                written.append(kwargs)
+                return original(path, data, *args, **kwargs)
+
+            with mock.patch.object(pathlib.Path, 'write_text', spy):
+                evidence.sums(root)
+            raw = (root / 'SHA256SUMS').read_bytes()
+            self.assertNotIn(b'\r', raw)
+            self.assertTrue(raw.endswith(b'  sub/b.txt\n'))
+            # Linux text mode never makes a CR, so the spy is what fails there if newline='\n' is dropped.
+            self.assertEqual(written[-1].get('newline'), '\n')
 
     def evidence_dir(self, root, **data):
         folder = root / 'A'

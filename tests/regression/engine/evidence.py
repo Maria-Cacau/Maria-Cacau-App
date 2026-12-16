@@ -15,7 +15,8 @@ def sums(root: pathlib.Path) -> int:
     """Writes SHA256SUMS for every file of the evidence dir; returns the number of files."""
     files = sorted(p for p in root.rglob('*') if p.is_file() and p.name != 'SHA256SUMS')
     lines = ''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(root).as_posix()}\n' for p in files)
-    (root / 'SHA256SUMS').write_text(lines, encoding='utf-8')
+    # newline='\n': on Windows the default would write CRLF, and `sha256sum -c` on Linux reads the CR as part of the file name.
+    (root / 'SHA256SUMS').write_text(lines, encoding='utf-8', newline='\n')
     return len(files)
 
 
