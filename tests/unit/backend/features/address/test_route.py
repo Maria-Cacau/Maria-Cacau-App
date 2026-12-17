@@ -118,10 +118,6 @@ class TestAddressRouteErrors:
         assert (response.status_code, response.json()["code"]) == (422, "CP01")
         assert viacep.calls == []
 
-    @pytest.mark.xfail(
-        strict=True, raises=AssertionError,
-        reason="barra no CEP não casa com a rota `/address/<zip_code>`; o servidor responde 500 SERVER_ERROR em vez de 422 CP01",
-    )
     @pytest.mark.parametrize("zip_code", ["01001%2F000", "01001/000"])
     def test_slash_in_zip_is_422(self, viacep: ViaCepGetSpy, zip_code: str) -> None:
         """Barra é um caractere inválido como outro qualquer: CP01, não erro de servidor."""
