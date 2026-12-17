@@ -7,12 +7,13 @@ from ..core.network import HTTPRequest, HTTPResponse
 from ..core.observability import observability
 from .data_source import DataSourceError, current_api_usage, start_api_usage
 from .errors import BackendError, generic_mapper, translate
-from .features import auth_bp, orders_bp, sheet_bp
+from .features import address_bp, auth_bp, orders_bp, sheet_bp
 
 _app = Flask(__name__)
 _app.register_blueprint(orders_bp)
 _app.register_blueprint(auth_bp)
 _app.register_blueprint(sheet_bp)
+_app.register_blueprint(address_bp)
 
 
 class BackendEvent(Enum):
