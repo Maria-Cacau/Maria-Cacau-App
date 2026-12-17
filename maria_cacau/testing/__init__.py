@@ -9,7 +9,7 @@ from ._sheets import create_sheets_client
 from ._storage import (clear_meta_credentials, seed_meta_credentials,
                        seed_storage)
 from ._viacep import (fail_next_viacep_get, fake_viacep_get, reset_viacep_get,
-                       viacep_response)
+                      viacep_response)
 
 __all__ = [
     'clear_meta_credentials',

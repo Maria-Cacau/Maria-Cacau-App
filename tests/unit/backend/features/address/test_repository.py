@@ -19,7 +19,8 @@ from typing import Any
 import pytest
 import requests
 
-from maria_cacau.backend.features.address import repository as address_repository
+from maria_cacau.backend.features.address import \
+    repository as address_repository
 from maria_cacau.backend.features.address.errors import (
     ZipLookupUnavailableError, ZipNotFoundError)
 from maria_cacau.backend.features.address.repository import ViaCepRepository
