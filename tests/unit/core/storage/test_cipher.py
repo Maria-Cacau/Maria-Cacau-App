@@ -15,7 +15,8 @@ import sys
 import pytest
 
 from maria_cacau.core.storage import _cipher
-from maria_cacau.core.storage._cipher import DPAPICipher, FileCipher, PlainCipher, default_cipher
+from maria_cacau.core.storage._cipher import (DPAPICipher, FileCipher,
+                                              PlainCipher, default_cipher)
 
 _windows_only = pytest.mark.skipif(sys.platform != "win32", reason="DPAPI só existe no Windows")
 
