@@ -17,9 +17,9 @@ Quando o usuário pedir "finalizar a demanda" (ou variações), executar sempre:
 3. Verificar se há perguntas pertinentes para atualizar no CBL — regra completa no `CLAUDE.md` da pasta que contém
    este repo
 
-`isort` e a atualização do grafo (`graphify update .`) não são manuais — o workflow `code-standardize` roda os dois
+A ordenação dos imports (ruff) e a atualização do grafo (`graphify update .`) não são manuais — o workflow `code-standardize` roda os dois
 automaticamente a cada push na `develop` e nas branches de épico `epic/**`. Não rodar nenhum dos dois manualmente ao
-finalizar; o CI resolve. Só rodar `isort` manual se o usuário pedir explicitamente antes disso.
+finalizar; o CI resolve. Só rodar `ruff check --select I --fix` manual se o usuário pedir explicitamente antes disso.
 
 Um PR roda um workflow só, o `pr` (`.github/workflows/pr.yml`): `Verify` → `Tests` e `Evidence` → `Result`, o único
 check obrigatório. O job `Evidence` exige a evidência do Notion aprovada e preenche o PR na evidência; o
