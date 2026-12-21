@@ -46,6 +46,8 @@ class SecurityStorage(StorageHandler[str]):
         if location is not None:
             value = self._backend(location).retrieve(key)
             if value is not None:
+                if location == StorageLocation.FILE:
+                    self._move_if_small(value, key)
                 return value
             observability.log(StorageEvent.INDEX_STALE, key=key, expected=location.value)
 
@@ -56,6 +58,8 @@ class SecurityStorage(StorageHandler[str]):
             if value is not None:
                 # Autocura do índice — não migra o dado, só registra onde ele já está.
                 self._index.set(key, probe_location)
+                if probe_location == StorageLocation.FILE:
+                    self._move_if_small(value, key)
                 return value
 
         observability.log(StorageEvent.KEY_NOT_FOUND, key=key)
@@ -72,6 +76,12 @@ class SecurityStorage(StorageHandler[str]):
                 self._keychain.delete(key)
         self._file.clean_all()
         self._index.clear()
+
+    def _move_if_small(self, value: str, key: str) -> None:
+        """Segredo pequeno que ficou em arquivo (keychain indisponível na época) volta ao keychain."""
+        if self._keychain is not None and resolve(value) == StorageLocation.KEYCHAIN:
+            self.save(value, key)
+            observability.log(StorageEvent.SMALL_SECRET_MOVED, key=key)
 
     def _resolve(self, data: str, preferred: StorageLocation | None, key: str) -> StorageLocation:
         if self._keychain is None:
