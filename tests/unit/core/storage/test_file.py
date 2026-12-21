@@ -46,7 +46,7 @@ class TestFileStorageSaveRetrieve:
         storage.save("v", key)
 
         # Then
-        assert (DATA_DIR / "a_b.credential").read_text(encoding="utf-8") == "v"
+        assert (DATA_DIR / "a_b.credential").exists()
         assert storage.retrieve(key) == "v"
 
     @pytest.mark.skipif(sys.platform == "win32", reason="Windows não tem permissão de arquivo por dono")

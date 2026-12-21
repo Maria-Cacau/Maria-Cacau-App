@@ -17,4 +17,3 @@ class StorageEvent(Enum):
     LEGACY_MIGRATED        = "Arquivo em texto puro migrado para o formato cifrado"
     ENCRYPTION_UNAVAILABLE = "Cifra indisponível nesta plataforma — arquivo gravado sem criptografia"
     DECRYPT_FAILED         = "Falha ao decifrar o arquivo — pertence a outro usuário ou máquina"
-    SMALL_SECRET_MOVED     = "Segredo pequeno movido do arquivo para o keychain"
