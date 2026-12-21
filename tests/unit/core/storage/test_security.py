@@ -22,6 +22,7 @@ import pytest
 from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.storage import SecurityStorage, StorageLocation
 from maria_cacau.core.storage import _security as security_module
+from maria_cacau.core.storage._file import FileStorage
 from maria_cacau.core.storage._index import StorageIndex
 from maria_cacau.testing import memory_keyring
 
@@ -36,8 +37,7 @@ def _in_keychain(key: str) -> str | None:
 
 
 def _in_file(key: str) -> str | None:
-    path = DATA_DIR / f"{key}.credential"
-    return path.read_text(encoding="utf-8") if path.exists() else None
+    return FileStorage().retrieve(key)
 
 
 def _where(key: str) -> list[StorageLocation]:

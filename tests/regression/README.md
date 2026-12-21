@@ -62,7 +62,8 @@ app: o motor chama a função de `d.states`. O app reabre quando o cenário pede
 rodou num mundo simulado, ou quando o reset falha.
 
 **Evidência:** o artefato `evidencias-<versão>` traz `index.html` e os `<id>.html` (abrem com duplo clique), `results.json`, os GIFs,
-as imagens, o `installer.json` e `SHA256SUMS`. O push do bot do `regression-accept` dispara o PR de novo.
+as imagens, o `installer.json` e `SHA256SUMS`. O motor também grava, fora dessa pasta, o `evidencias-<versão>.html`: o relatório
+inteiro num arquivo só, para o GitHub abrir no navegador quando o workflow o envia sem zip. O push do bot do `regression-accept` dispara o PR de novo.
 
 > [!NOTE]
 > As imagens de `references/` precisam vir de uma execução do CI com a build atual: a janela mudou (Ajuda dentro de
