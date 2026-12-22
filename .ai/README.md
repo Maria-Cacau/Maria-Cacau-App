@@ -2,7 +2,7 @@
 
 Documentação **específica deste repositório**: setup, build e packaging. Arquitetura, convenções de
 projeto e fluxo de git **não ficam aqui** — ficam no repo
-[`Maria-Cacau-Docs`](https://github.com/Maria-Cacau/Maria-Cacau-Docs), conforme o `CLAUDE.md` deste repositório.
+[`Maria-Cacau-Docs`](https://github.com/Maria-Cacau/Maria-Cacau-Docs), conforme o `AGENTS.md` deste repositório.
 
 | Documento | O que cobre |
 |---|---|
