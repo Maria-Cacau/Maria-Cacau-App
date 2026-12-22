@@ -8,7 +8,6 @@ import importlib.util
 from pathlib import Path
 
 import pytest
-
 from maria_cacau_backend.testing.data import HEADER, rows
 
 _SESSION = Path(__file__).parents[2] / "regression" / "netmock" / "session.py"

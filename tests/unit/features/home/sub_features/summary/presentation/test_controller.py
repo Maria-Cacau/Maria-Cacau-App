@@ -11,10 +11,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from maria_cacau.features.home.sub_features.summary.presentation import \
-    controller as controller_module
-from maria_cacau.features.home.sub_features.summary.presentation.controller import \
-    SummaryController
+from maria_cacau.features.home.sub_features.summary.presentation import (
+    controller as controller_module,
+)
+from maria_cacau.features.home.sub_features.summary.presentation.controller import (
+    SummaryController,
+)
 from tests.mocks.observability import LogSpy, spy_log
 
 

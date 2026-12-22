@@ -9,9 +9,16 @@ from maria_cacau.core.helpers import format_brl
 from maria_cacau.features.auth.data import AuthRepository
 
 from ..data import MetaConversionRepository
-from .models import (WINDOW_DAYS, ConversionNoticeModel, ConversionOrderModel,
-                     ConversionRowModel, ConversionScreenModel,
-                     ConversionState, MetaStatus, NoticeLevel)
+from .models import (
+    WINDOW_DAYS,
+    ConversionNoticeModel,
+    ConversionOrderModel,
+    ConversionRowModel,
+    ConversionScreenModel,
+    ConversionState,
+    MetaStatus,
+    NoticeLevel,
+)
 
 # Mesmo fuso do backend: a janela de 7 dias é contada no horário da loja, não no da máquina.
 _TIMEZONE = ZoneInfo("America/Sao_Paulo")

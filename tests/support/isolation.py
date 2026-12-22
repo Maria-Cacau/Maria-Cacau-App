@@ -16,13 +16,14 @@ from maria_cacau_backend import Environment
 from maria_cacau_backend._runtime import runtime
 from maria_cacau_backend.data_source import data_source
 from maria_cacau_backend.features.meta import meta_session
+from maria_cacau_backend.testing import reset_faults, reset_meta_post
+
 from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.network import _config as network
 from maria_cacau.core.observability import observability
 from maria_cacau.core.session import AppSession, session
 from maria_cacau.core.storage._index import StorageIndex
 from maria_cacau.testing import memory_keyring
-from maria_cacau_backend.testing import reset_faults, reset_meta_post
 
 _KEPT_FILES = {"logs.log"}
 _DATA_SOURCE_FIELDS = ("_client", "_sheet_id", "_vm")

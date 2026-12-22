@@ -26,10 +26,18 @@ import requests
 from maria_cacau.features.updates.data import data_source as data_source_module
 from maria_cacau.features.updates.data.data_source import UpdatesDataSource
 from maria_cacau.features.updates.domain.errors import (
-    UpdateCancelledError, UpdateVerificationError)
+    UpdateCancelledError,
+    UpdateVerificationError,
+)
 from maria_cacau.features.updates.domain.models import ReleaseModel
-from tests.mocks.updates import (ASSET_URL, MANIFEST_URL, FakeResponse,
-                                 FakeServer, manifest_of, release_for)
+from tests.mocks.updates import (
+    ASSET_URL,
+    MANIFEST_URL,
+    FakeResponse,
+    FakeServer,
+    manifest_of,
+    release_for,
+)
 
 _PAYLOAD = b'0123456789' * 20
 _SHA = 'ab' * 32

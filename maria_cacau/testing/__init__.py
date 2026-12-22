@@ -4,8 +4,7 @@ de dentro dos ramos `AppEnvironment.TEST`; em produção este pacote nunca é ca
 Os da planilha, da Meta e do ViaCEP ficam em `maria_cacau_backend.testing`."""
 
 from ._keyring import memory_keyring
-from ._storage import (clear_meta_credentials, seed_meta_credentials,
-                       seed_storage)
+from ._storage import clear_meta_credentials, seed_meta_credentials, seed_storage
 
 __all__ = [
     'clear_meta_credentials',

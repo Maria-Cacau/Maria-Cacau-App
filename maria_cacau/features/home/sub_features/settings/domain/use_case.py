@@ -5,8 +5,14 @@ from maria_cacau.core import session
 from maria_cacau.features.auth.data import AuthRepository
 from maria_cacau.features.sheets.data import SheetsRepository
 
-from .models import (CertificateModel, CertificateRowModel, LinkCheck,
-                     LinkCheckModel, SettingsScreenModel, SheetRowModel)
+from .models import (
+    CertificateModel,
+    CertificateRowModel,
+    LinkCheck,
+    LinkCheckModel,
+    SettingsScreenModel,
+    SheetRowModel,
+)
 
 _ACCOUNT_FIELD = "client_email"
 

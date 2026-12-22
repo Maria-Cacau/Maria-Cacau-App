@@ -14,13 +14,20 @@ from maria_cacau.core.ids import UpdatesId
 from maria_cacau.core.observability import observability
 
 from ..constants import PROGRESS_INTERVAL, READINESS_INTERVAL_MS
-from ..domain.errors import (InstallNotAppliedError, UpdateCancelledError,
-                             UpdateVerificationError)
+from ..domain.errors import (
+    InstallNotAppliedError,
+    UpdateCancelledError,
+    UpdateVerificationError,
+)
 from ..domain.events import FeatureEvents
 from ..domain.models import UpdateOfferModel, UpdateState, UpdateStatusModel
 from ..domain.signals import signals
-from ..domain.use_cases import (InstallOutcome, InstallUpdateUseCase,
-                                PendingInstall, UpdatesUseCase)
+from ..domain.use_cases import (
+    InstallOutcome,
+    InstallUpdateUseCase,
+    PendingInstall,
+    UpdatesUseCase,
+)
 
 _BUSY: Final = {UpdateState.CHECKING, UpdateState.DOWNLOADING, UpdateState.WAITING, UpdateState.INSTALLING}
 _DOWNLOADABLE: Final = {UpdateState.AVAILABLE, UpdateState.DOWNLOAD_FAILED, UpdateState.VERIFY_FAILED}

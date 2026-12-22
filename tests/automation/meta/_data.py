@@ -2,14 +2,21 @@
 
 from datetime import date, datetime, timedelta
 
-from maria_cacau.assets import strings
+from maria_cacau_backend.testing.data import (
+    NUMBER_COMPLETE,
+    NUMBER_EMAIL_ONLY,
+    NUMBER_EXPIRED,
+    NUMBER_LAST_DAY,
+    NUMBER_NO_CONTACT,
+    NUMBER_NO_PAYMENT_DATE,
+    NUMBER_PHONE_ONLY,
+    NUMBER_SENT,
+    NUMBER_ZERO_TOTAL,
+    SENT_AT,
+)
 from maria_cacau_backend.utils import TIMEZONE
-from maria_cacau_backend.testing.data import (NUMBER_COMPLETE, NUMBER_EMAIL_ONLY,
-                                      NUMBER_EXPIRED, NUMBER_LAST_DAY,
-                                      NUMBER_NO_CONTACT,
-                                      NUMBER_NO_PAYMENT_DATE,
-                                      NUMBER_PHONE_ONLY, NUMBER_SENT,
-                                      NUMBER_ZERO_TOTAL, SENT_AT)
+
+from maria_cacau.assets import strings
 from tests.support.screens.meta import DataField
 
 __all__ = [

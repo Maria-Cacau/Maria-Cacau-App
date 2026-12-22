@@ -5,17 +5,14 @@ from dataclasses import dataclass
 from datetime import date
 
 import pytest
-from mc_designsystem.components import (DSBadge, DSDateInput, DSLabel, DSTable,
-                                        DSTabs)
+from mc_designsystem.components import DSBadge, DSDateInput, DSLabel, DSTable, DSTabs
 from mc_designsystem.helpers import DSIdentifierPart, ds_part_name
 from PyQt6.QtCore import Qt
 from pytestqt.qtbot import QtBot
 
 from maria_cacau.core.ids import ProductsId, ProductsTab
-from maria_cacau.features.home.sub_features.sidebar.domain.models import \
-    SidebarItem
-from maria_cacau.features.home.sub_features.summary.domain.signals import \
-    signals
+from maria_cacau.features.home.sub_features.sidebar.domain.models import SidebarItem
+from maria_cacau.features.home.sub_features.summary.domain.signals import signals
 
 from ._report import ReportScreen
 

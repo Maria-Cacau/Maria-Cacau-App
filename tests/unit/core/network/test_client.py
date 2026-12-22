@@ -14,8 +14,13 @@ import logging
 import maria_cacau_backend as backend_package
 import pytest
 
-from maria_cacau.core.network import (HTTPMethod, HTTPRequest, HTTPResponse,
-                                      LocalClient, _observability)
+from maria_cacau.core.network import (
+    HTTPMethod,
+    HTTPRequest,
+    HTTPResponse,
+    LocalClient,
+    _observability,
+)
 from tests.mocks.network import FailingClient, RecordingClient, json_response
 
 

@@ -18,18 +18,27 @@ import socket
 
 import keyring
 import pytest
-
 from maria_cacau_backend.data_source import data_source
 from maria_cacau_backend.features.meta import meta_session
 from maria_cacau_backend.features.meta.session import MetaCredentials
+from maria_cacau_backend.testing import (
+    fail_next_meta_post,
+    fail_next_read,
+    reset_faults,
+    reset_meta_post,
+)
+
 from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.network import _config as network
 from maria_cacau.core.session import session
-from maria_cacau.core.storage import (CacheStorage, SecurityStorage,
-                                      StorageKey, StorageLocation)
+from maria_cacau.core.storage import (
+    CacheStorage,
+    SecurityStorage,
+    StorageKey,
+    StorageLocation,
+)
 from maria_cacau.core.storage._index import StorageIndex
 from maria_cacau.features.auth.data import repository as auth_repository
-from maria_cacau_backend.testing import (fail_next_meta_post, fail_next_read, reset_faults, reset_meta_post)
 from maria_cacau.testing._keyring import MemoryKeyring
 from tests.support.isolation import isolated_state
 from tests.support.keychain import SystemKeychainBlocked

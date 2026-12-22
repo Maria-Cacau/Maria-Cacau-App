@@ -10,8 +10,7 @@ import pytest
 from maria_cacau.assets import strings
 from tests.support.screens.meta import DataField, MetaScreen
 
-from ._data import (COMPLETE_DATA, NUMBER_COMPLETE, NUMBER_PHONE_ONLY,
-                    payment_label)
+from ._data import COMPLETE_DATA, NUMBER_COMPLETE, NUMBER_PHONE_ONLY, payment_label
 
 
 class TestMetaData:

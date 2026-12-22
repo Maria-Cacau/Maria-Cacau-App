@@ -4,8 +4,7 @@ import json
 from pathlib import Path
 
 from maria_cacau.core.environment import DATA_DIR
-from maria_cacau.core.network import (HTTPMethod, HTTPRequest, HTTPResponse,
-                                      override)
+from maria_cacau.core.network import HTTPMethod, HTTPRequest, HTTPResponse, override
 from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
 
 ACCOUNT = "service@example-project.iam.example.com"

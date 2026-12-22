@@ -2,9 +2,10 @@
 
 import json
 
+from maria_cacau_backend.testing.data import SHEET_ID, SHEET_NAME
+
 from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
-from maria_cacau_backend.testing.data import SHEET_ID, SHEET_NAME
 
 _FAKE_SERVICE_ACCOUNT = {
     "type":         "service_account",

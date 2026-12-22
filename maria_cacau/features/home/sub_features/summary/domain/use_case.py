@@ -3,8 +3,13 @@
 from collections import defaultdict
 
 from ..data.repository import SummaryRepository
-from .models import (DayModel, OrderModel, ProductRowModel,
-                     ProductsSummaryModel, SummaryStatsModel)
+from .models import (
+    DayModel,
+    OrderModel,
+    ProductRowModel,
+    ProductsSummaryModel,
+    SummaryStatsModel,
+)
 
 _DIVIDER = "\n\n" + "-" * 55
 

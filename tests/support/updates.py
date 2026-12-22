@@ -19,16 +19,14 @@ from typing import Self
 
 import pytest
 import requests
+from maria_cacau_backend.testing._sheets import _FakeWorksheet
 
 from maria_cacau.core.app_info import AppChannel, AppInfo
-from maria_cacau.features.updates.constants import (ASSET_URL_PREFIX,
-                                                    MANIFEST_URL)
+from maria_cacau.features.updates.constants import ASSET_URL_PREFIX, MANIFEST_URL
 from maria_cacau.features.updates.data import data_source as data_source_module
 from maria_cacau.features.updates.data import signature as signature_module
 from maria_cacau.features.updates.domain.use_cases import InstallUpdateUseCase
-from maria_cacau.features.updates.presentation import \
-    controller as controller_module
-from maria_cacau_backend.testing._sheets import _FakeWorksheet
+from maria_cacau.features.updates.presentation import controller as controller_module
 from tests.support.signing import TEST_PUBLIC_KEY, signed
 
 PRODUCTION = AppInfo("1.4.0", AppChannel.STABLE, "main", "a1b2c3d", datetime(2026, 12, 1, 10, 0))

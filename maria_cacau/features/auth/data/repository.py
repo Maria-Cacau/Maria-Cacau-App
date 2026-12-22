@@ -8,11 +8,12 @@ from maria_cacau.core.network import HTTPResponseError
 from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
 from maria_cacau.features._shared import ErrorMapper
 
-from ..domain.errors import (InvalidCertificateFileError,
-                             InvalidMetaCredentialsError,
-                             NoCachedCredentialsError)
-from .apis import (ConnectAuthAPI, ConnectMetaAPI, DisconnectAuthAPI,
-                   DisconnectMetaAPI)
+from ..domain.errors import (
+    InvalidCertificateFileError,
+    InvalidMetaCredentialsError,
+    NoCachedCredentialsError,
+)
+from .apis import ConnectAuthAPI, ConnectMetaAPI, DisconnectAuthAPI, DisconnectMetaAPI
 
 # Bloco próprio do app dentro do JSON da service account — sai antes de salvar, para a credencial
 # do Google guardada continuar idêntica ao arquivo original.

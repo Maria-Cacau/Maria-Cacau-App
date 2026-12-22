@@ -24,19 +24,15 @@ from tests.support.keychain import block_system_keychain
 block_system_keychain()
 
 from tests.support.app import main_window  # noqa: F401
-from tests.support.faults import (connect_fault, meta_events,  # noqa: F401
-                                  meta_fault, sheet_fault)
-from tests.support.guards import (dialog_guard, expected_dialog,  # noqa: F401
-                                  guards, network_guard)
+from tests.support.faults import connect_fault, meta_events, meta_fault, sheet_fault  # noqa: F401
+from tests.support.guards import dialog_guard, expected_dialog, guards, network_guard  # noqa: F401
 from tests.support.screens.deliveries import deliveries  # noqa: F401
 from tests.support.screens.meta import meta  # noqa: F401
 from tests.support.screens.products import products  # noqa: F401
 from tests.support.screens.settings import settings  # noqa: F401
 from tests.support.screens.updates import updates  # noqa: F401
-from tests.support.system import (browser, clipboard,  # noqa: F401
-                                  open_dialog, save_dialog)
-from tests.support.updates import (busy_query, installer,  # noqa: F401
-                                   release_source)
+from tests.support.system import browser, clipboard, open_dialog, save_dialog  # noqa: F401
+from tests.support.updates import busy_query, installer, release_source  # noqa: F401
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:

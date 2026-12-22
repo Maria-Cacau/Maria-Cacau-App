@@ -1,8 +1,8 @@
 from concurrent.futures import ThreadPoolExecutor
 
+from maria_cacau_backend import BackendServer, Environment
 from mc_designsystem.components import DSImage
 from mc_designsystem.tokens import load_fonts
-from maria_cacau_backend import BackendServer, Environment
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import QApplication
 

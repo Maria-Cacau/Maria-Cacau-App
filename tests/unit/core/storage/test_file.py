@@ -28,8 +28,7 @@ from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.storage._cipher import PlainCipher
 from maria_cacau.core.storage._events import StorageEvent
 from maria_cacau.core.storage._file import FileStorage
-from tests.mocks.cipher import (ExplodingCipher, FixedOutputCipher,
-                                ReversingCipher)
+from tests.mocks.cipher import ExplodingCipher, FixedOutputCipher, ReversingCipher
 from tests.mocks.observability import spy_log
 
 _FILE = DATA_DIR / "chave.credential"

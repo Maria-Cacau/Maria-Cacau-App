@@ -15,8 +15,7 @@ from maria_cacau.assets import strings
 from tests.support.certificate import write_certificate
 from tests.support.guards import DialogAnswer
 from tests.support.screens.products import ProductsScreen
-from tests.support.screens.settings import (Certificate, SettingsScreen,
-                                            SheetRow)
+from tests.support.screens.settings import Certificate, SettingsScreen, SheetRow
 from tests.support.system import OpenDialog
 
 from ._data import OTHER_ID, OTHER_NAME, SHEET_ID, SHEET_NAME, link

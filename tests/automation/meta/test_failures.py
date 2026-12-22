@@ -13,16 +13,25 @@ from collections.abc import Callable
 
 import pytest
 import requests
+from maria_cacau_backend.features.orders.subfeatures.conversion.errors import (
+    MetaAuthError,
+    MetaNotConfiguredError,
+    MetaRejectedError,
+    MetaUnavailableError,
+    ZeroTotalError,
+)
+from maria_cacau_backend.testing import meta_error_response
 
 from maria_cacau.assets import strings
-from maria_cacau_backend.features.orders.subfeatures.conversion.errors import (
-    MetaAuthError, MetaNotConfiguredError, MetaRejectedError,
-    MetaUnavailableError, ZeroTotalError)
-from maria_cacau_backend.testing import meta_error_response
 from tests.support.screens.meta import MetaScreen
 
-from ._data import (NUMBER_COMPLETE, NUMBER_LAST_DAY, NUMBER_ZERO_TOTAL,
-                    payment_label, sent_label)
+from ._data import (
+    NUMBER_COMPLETE,
+    NUMBER_LAST_DAY,
+    NUMBER_ZERO_TOTAL,
+    payment_label,
+    sent_label,
+)
 
 _EXPIRED_TOKEN_CODE = 190
 _INVALID_PARAMETER_CODE = 100

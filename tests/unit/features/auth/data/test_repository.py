@@ -44,10 +44,18 @@ from maria_cacau.core.network import HTTPMethod
 from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
 from maria_cacau.features.auth.data.repository import AuthRepository
 from maria_cacau.features.auth.domain.errors import (
-    InvalidCertificateFileError, InvalidMetaCredentialsError,
-    NoCachedCredentialsError)
-from tests.mocks.settings import (ACCOUNT, BackendSpy, install_backend,
-                                  service_account, write_bytes, write_json)
+    InvalidCertificateFileError,
+    InvalidMetaCredentialsError,
+    NoCachedCredentialsError,
+)
+from tests.mocks.settings import (
+    ACCOUNT,
+    BackendSpy,
+    install_backend,
+    service_account,
+    write_bytes,
+    write_json,
+)
 
 _USER_MESSAGE_INVALID = "Dados inválidos. Confirme se o arquivo está correto e tente novamente."
 

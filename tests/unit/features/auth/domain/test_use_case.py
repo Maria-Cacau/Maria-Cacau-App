@@ -20,8 +20,14 @@ from maria_cacau.core import session
 from maria_cacau.core.network import HTTPMethod
 from maria_cacau.features.auth.domain.errors import InvalidCertificateFileError
 from maria_cacau.features.auth.domain.use_case import AuthUseCase
-from tests.mocks.settings import (BackendSpy, install_backend, seed_sheets,
-                                  service_account, write_bytes, write_json)
+from tests.mocks.settings import (
+    BackendSpy,
+    install_backend,
+    seed_sheets,
+    service_account,
+    write_bytes,
+    write_json,
+)
 
 
 @pytest.fixture

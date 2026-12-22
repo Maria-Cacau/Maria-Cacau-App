@@ -7,14 +7,17 @@ from PyQt6.QtWidgets import QWidget
 
 from maria_cacau.core.bus import bus
 from maria_cacau.core.network import HTTPRequest, HTTPResponse
-from maria_cacau.features.home.sub_features.delivery.data.repository import \
-    OrdersRepository
+from maria_cacau.features.home.sub_features.delivery.data.repository import (
+    OrdersRepository,
+)
 from maria_cacau.features.home.sub_features.delivery.domain.models import (
-    DeliveriesSummary, PendentRowModel)
-from maria_cacau.features.home.sub_features.summary.data.repository import \
-    SummaryRepository
-from maria_cacau.features.home.sub_features.summary.domain.models import \
-    OrderModel
+    DeliveriesSummary,
+    PendentRowModel,
+)
+from maria_cacau.features.home.sub_features.summary.data.repository import (
+    SummaryRepository,
+)
+from maria_cacau.features.home.sub_features.summary.domain.models import OrderModel
 
 
 def json_response(payload: object, status: int = 200) -> HTTPResponse:

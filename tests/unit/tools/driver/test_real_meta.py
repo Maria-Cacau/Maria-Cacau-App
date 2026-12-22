@@ -7,13 +7,14 @@ Cenários:
 """
 
 import pytest
-
 from maria_cacau_backend._server import _app
 from maria_cacau_backend.data_source import data_source
-from maria_cacau_backend.features.orders.subfeatures.conversion.meta import \
-    MetaRepository
-from maria_cacau.core.storage import SecurityStorage
+from maria_cacau_backend.features.orders.subfeatures.conversion.meta import (
+    MetaRepository,
+)
 from maria_cacau_backend.testing import received_meta_events
+
+from maria_cacau.core.storage import SecurityStorage
 from tools.driver import real_meta
 from tools.driver.patching import Patches
 from tools.driver.real_errors import MetaSendRefusedError

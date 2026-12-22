@@ -1,7 +1,8 @@
 """Pedidos de teste: o pedido válido da tela de conversão."""
 
-from maria_cacau.features.home.sub_features.meta_conversion.domain.models import \
-    ConversionOrderModel
+from maria_cacau.features.home.sub_features.meta_conversion.domain.models import (
+    ConversionOrderModel,
+)
 
 
 def conversion_order(**fields: object) -> ConversionOrderModel:
