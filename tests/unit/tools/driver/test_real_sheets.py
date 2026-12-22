@@ -13,10 +13,11 @@ from google.oauth2.service_account import Credentials
 from gspread.http_client import HTTPClient
 from gspread.worksheet import Worksheet
 
-from maria_cacau.backend.data_source import _google_sheets as google_sheets
-from maria_cacau.backend.data_source import data_source
-from maria_cacau.backend.data_source._viewmodel import _SheetsViewModel
-from maria_cacau.core.environment import AppEnvironment
+from maria_cacau_backend import Environment
+from maria_cacau_backend._runtime import runtime
+from maria_cacau_backend.data_source import _google_sheets as google_sheets
+from maria_cacau_backend.data_source import data_source
+from maria_cacau_backend.data_source._viewmodel import _SheetsViewModel
 from tools.driver import real_sheets
 from tools.driver.patching import Patches
 from tools.driver.real_errors import SheetWriteRefusedError
@@ -43,7 +44,7 @@ class TestRealSheets:
     def test_google_client_is_created_with_the_read_only_scope(self, installed: Patches, monkeypatch: pytest.MonkeyPatch):
         # Given
         scopes: list[list[str]] = []
-        monkeypatch.setattr(google_sheets, "ENVIRONMENT", AppEnvironment.PROD)
+        monkeypatch.setattr(runtime, "environment", Environment.PROD)
         monkeypatch.setattr(Credentials, "from_service_account_info", staticmethod(lambda info, scopes: scopes_of(info, scopes)))
         monkeypatch.setattr(google_sheets, "track_api_usage", lambda http_client: None)
         monkeypatch.setattr(gspread, "authorize", lambda creds: FakeClient())

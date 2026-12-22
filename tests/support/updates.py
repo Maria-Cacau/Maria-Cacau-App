@@ -28,7 +28,7 @@ from maria_cacau.features.updates.data import signature as signature_module
 from maria_cacau.features.updates.domain.use_cases import InstallUpdateUseCase
 from maria_cacau.features.updates.presentation import \
     controller as controller_module
-from maria_cacau.testing._sheets import _FakeWorksheet
+from maria_cacau_backend.testing._sheets import _FakeWorksheet
 from tests.support.signing import TEST_PUBLIC_KEY, signed
 
 PRODUCTION = AppInfo("1.4.0", AppChannel.STABLE, "main", "a1b2c3d", datetime(2026, 12, 1, 10, 0))

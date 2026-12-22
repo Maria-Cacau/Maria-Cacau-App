@@ -59,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from maria_cacau.app import AppCoordinator
     from maria_cacau.app.window import MainWindow
-    from maria_cacau.backend._server import _app
+    from maria_cacau_backend._server import _app
     from maria_cacau.core.bus import bus
     from maria_cacau.core.network import HTTPRequest, HTTPResponse, override
     from maria_cacau.core.network._config import get_client

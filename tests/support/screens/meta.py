@@ -19,8 +19,8 @@ from maria_cacau.features.home.sub_features.meta_conversion.presentation.view im
     MetaConversionView
 from maria_cacau.features.home.sub_features.sidebar.domain.models import \
     SidebarItem
-from maria_cacau.testing import (clear_meta_credentials, reset_meta_post,
-                                 seed_meta_credentials)
+from maria_cacau.testing import clear_meta_credentials, seed_meta_credentials
+from maria_cacau_backend.testing import reset_meta_post
 
 from ._screen import Screen
 

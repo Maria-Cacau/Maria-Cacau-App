@@ -1,16 +1,17 @@
 """`LocalClient`: entrega a request ao backend e registra a chamada no log.
 
 Cenários:
-- a request vai ao backend sem alteração e a resposta volta igual;
+- a request chega ao pacote com os tipos dele, sem perder campo, e a resposta volta nos tipos do app;
 - o log registra path, método, status e duração, e nunca o corpo, os cabeçalhos ou a query;
 - a duração é arredondada em milésimos;
 - erro do backend sobe como veio.
 
-Fora deste arquivo: o backend em si (`test_server.py`).
+Fora deste arquivo: o backend em si, testado no pacote `maria-cacau-backend`.
 """
 
 import logging
 
+import maria_cacau_backend as backend_package
 import pytest
 
 from maria_cacau.core.network import (HTTPMethod, HTTPRequest, HTTPResponse,
@@ -32,16 +33,18 @@ class TestLocalClient:
     def test_request_reaches_backend_and_response_returns(self) -> None:
         """Nada é alterado no caminho de ida nem de volta."""
         # Given
-        response = json_response(200, {"ok": 1})
+        response = backend_package.HTTPResponse(200, {"X-A": "1"}, b'{"ok": 1}')
         backend = RecordingClient(response)
-        request = HTTPRequest(path="/orders", method=HTTPMethod.PUT, body={"a": 1}, params={"b": "2"})
+        request = HTTPRequest("/orders", HTTPMethod.PUT, headers={"X-B": "3"}, params={"b": "2"}, body={"a": 1})
 
         # When
         result = LocalClient(backend).execute(request)
 
         # Then
-        assert backend.requests == [request]
-        assert result is response
+        assert backend.requests == [backend_package.HTTPRequest(
+            "/orders", backend_package.HTTPMethod.PUT, headers={"X-B": "3"}, params={"b": "2"}, body={"a": 1},
+        )]
+        assert result == HTTPResponse(200, {"X-A": "1"}, b'{"ok": 1}')
 
     def test_backend_error_propagates(self) -> None:
         """Falha do backend não é engolida."""

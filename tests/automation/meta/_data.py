@@ -3,8 +3,8 @@
 from datetime import date, datetime, timedelta
 
 from maria_cacau.assets import strings
-from maria_cacau.backend.utils import TIMEZONE
-from maria_cacau.testing.data import (NUMBER_COMPLETE, NUMBER_EMAIL_ONLY,
+from maria_cacau_backend.utils import TIMEZONE
+from maria_cacau_backend.testing.data import (NUMBER_COMPLETE, NUMBER_EMAIL_ONLY,
                                       NUMBER_EXPIRED, NUMBER_LAST_DAY,
                                       NUMBER_NO_CONTACT,
                                       NUMBER_NO_PAYMENT_DATE,

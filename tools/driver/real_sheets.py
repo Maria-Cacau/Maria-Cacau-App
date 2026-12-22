@@ -3,7 +3,7 @@
 import gspread.http_client
 import gspread.worksheet
 
-from maria_cacau.backend.data_source import _google_sheets as google_sheets
+from maria_cacau_backend.data_source import _google_sheets as google_sheets
 
 from .patching import Patches
 from .real_errors import SheetWriteRefusedError
