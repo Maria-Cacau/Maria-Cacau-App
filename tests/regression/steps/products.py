@@ -1,8 +1,19 @@
 """Produtos: consultar um período, os cards, a tabela, as abas Por Dia e Por Pedido, copiar e salvar."""
 
-from scenes.common import (FILES, cards, choose_file, copied, day_groups,
-                           open_products, open_tab, order_groups, query,
-                           set_period, table_rows, total_geral)
+from scenes.common import (
+    FILES,
+    cards,
+    choose_file,
+    copied,
+    day_groups,
+    open_products,
+    open_tab,
+    order_groups,
+    query,
+    set_period,
+    table_rows,
+    total_geral,
+)
 
 from . import DICTIONARY as d
 from . import world

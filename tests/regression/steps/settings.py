@@ -7,11 +7,24 @@ import time
 from netmock import OTHER_ID, OTHER_NAME, SHEET_ID, SHEET_NAME, SIMULATION
 from scenes import reading
 from scenes.common import open_products, query, set_period, wait_dialog
-from scenes.settings import (account_file, certificate_rows, close_the_window,
-                             connect, fill_form, link, not_a_certificate,
-                             open_form, open_settings, pick_certificate_file,
-                             remove, rows, select_certificate, settings_state,
-                             status, use)
+from scenes.settings import (
+    account_file,
+    certificate_rows,
+    close_the_window,
+    connect,
+    fill_form,
+    link,
+    not_a_certificate,
+    open_form,
+    open_settings,
+    pick_certificate_file,
+    remove,
+    rows,
+    select_certificate,
+    settings_state,
+    status,
+    use,
+)
 
 from . import DICTIONARY as d
 from . import world

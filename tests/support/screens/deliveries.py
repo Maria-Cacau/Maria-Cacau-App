@@ -4,15 +4,12 @@ from dataclasses import dataclass
 from datetime import date
 
 import pytest
-from mc_designsystem.components import (DSBarChart, DSDateInput, DSLabel,
-                                        DSTable)
+from mc_designsystem.components import DSBarChart, DSDateInput, DSLabel, DSTable
 from pytestqt.qtbot import QtBot
 
 from maria_cacau.core.ids import DeliveriesId
-from maria_cacau.features.home.sub_features.delivery.domain.signals import \
-    signals
-from maria_cacau.features.home.sub_features.sidebar.domain.models import \
-    SidebarItem
+from maria_cacau.features.home.sub_features.delivery.domain.signals import signals
+from maria_cacau.features.home.sub_features.sidebar.domain.models import SidebarItem
 
 from ._report import ReportScreen
 

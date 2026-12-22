@@ -25,8 +25,7 @@ from maria_cacau.assets import strings
 from tests.support.guards import DialogAnswer
 from tests.support.screens.settings import SettingsScreen, SheetRow
 
-from ._data import (OTHER_ID, OTHER_NAME, SEEDED, SHEET_ID, SHEET_NAME,
-                    THIRD_NAME, link)
+from ._data import OTHER_ID, OTHER_NAME, SEEDED, SHEET_ID, SHEET_NAME, THIRD_NAME, link
 
 _OTHER_IN_USE = SheetRow(OTHER_NAME, OTHER_ID, in_use=True)
 _SEEDED_IDLE = SheetRow(SHEET_NAME, SHEET_ID, in_use=False)

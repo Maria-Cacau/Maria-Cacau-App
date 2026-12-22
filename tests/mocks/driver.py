@@ -2,10 +2,19 @@
 
 from datetime import date
 
-from mc_designsystem.components import (DSButton, DSDateInput, DSDialog,
-                                        DSDialogAction, DSDialogActionRole,
-                                        DSDialogModel, DSOption, DSTable,
-                                        DSTableColumn, DSTabs, DSTextInput)
+from mc_designsystem.components import (
+    DSButton,
+    DSDateInput,
+    DSDialog,
+    DSDialogAction,
+    DSDialogActionRole,
+    DSDialogModel,
+    DSOption,
+    DSTable,
+    DSTableColumn,
+    DSTabs,
+    DSTextInput,
+)
 from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtWidgets import QDialog, QPushButton, QVBoxLayout, QWidget
 

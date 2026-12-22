@@ -7,10 +7,13 @@ Cenários:
 Fora deste arquivo: a regra de soma (caso de uso) e o erro HTTP (repositório).
 """
 
-from maria_cacau.features.home.sub_features.summary.data.mapper import \
-    OrdersSummaryMapper
+from maria_cacau.features.home.sub_features.summary.data.mapper import (
+    OrdersSummaryMapper,
+)
 from maria_cacau.features.home.sub_features.summary.domain.models import (
-    OrderModel, ProductRowModel)
+    OrderModel,
+    ProductRowModel,
+)
 from tests.mocks.reports import json_response
 
 

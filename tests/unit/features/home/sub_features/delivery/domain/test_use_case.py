@@ -11,10 +11,15 @@ Fora deste arquivo: a leitura da planilha, a resposta HTTP e o filtro "falta pag
 """
 
 from maria_cacau.features.home.sub_features.delivery.domain.models import (
-    CarrierRowModel, DeliveriesSummary, DeliveryCount, PendentRowModel,
-    PendentTableRowModel)
-from maria_cacau.features.home.sub_features.delivery.domain.use_case import \
-    DeliveryUseCase
+    CarrierRowModel,
+    DeliveriesSummary,
+    DeliveryCount,
+    PendentRowModel,
+    PendentTableRowModel,
+)
+from maria_cacau.features.home.sub_features.delivery.domain.use_case import (
+    DeliveryUseCase,
+)
 from tests.mocks.reports import SpyDeliveryRepository
 
 

@@ -37,23 +37,32 @@ from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.error import ErrorModel
 from maria_cacau.features.updates.constants import INSTALL_PENDING_NAME
 from maria_cacau.features.updates.domain.errors import (
-    UpdateCancelledError, UpdateError, UpdateVerificationError)
+    UpdateCancelledError,
+    UpdateError,
+    UpdateVerificationError,
+)
 from maria_cacau.features.updates.domain.events import FeatureEvents
-from maria_cacau.features.updates.domain.models import (ReleaseModel,
-                                                        UpdateOfferModel,
-                                                        UpdateState,
-                                                        UpdateStatusModel)
+from maria_cacau.features.updates.domain.models import (
+    ReleaseModel,
+    UpdateOfferModel,
+    UpdateState,
+    UpdateStatusModel,
+)
 from maria_cacau.features.updates.domain.signals import UpdatesSignals
-from maria_cacau.features.updates.domain.use_cases import \
-    _pending_install as pending_module
-from maria_cacau.features.updates.presentation import \
-    viewmodel as viewmodel_module
-from maria_cacau.features.updates.presentation.viewmodel import \
-    UpdatesViewModel
+from maria_cacau.features.updates.domain.use_cases import (
+    _pending_install as pending_module,
+)
+from maria_cacau.features.updates.presentation import viewmodel as viewmodel_module
+from maria_cacau.features.updates.presentation.viewmodel import UpdatesViewModel
 from tests.mocks.observability import spy_log
-from tests.mocks.updates import (BusyTasks, DeferredExecutor,
-                                 InstallUseCaseSpy, TimerSpy, UseCaseSpy,
-                                 fake_app_info)
+from tests.mocks.updates import (
+    BusyTasks,
+    DeferredExecutor,
+    InstallUseCaseSpy,
+    TimerSpy,
+    UseCaseSpy,
+    fake_app_info,
+)
 
 _V10 = ReleaseModel('6.10.0', 'https://x/a', 'a' * 64, 200)
 _V11 = ReleaseModel('6.11.0', 'https://x/b', 'b' * 64, 400)

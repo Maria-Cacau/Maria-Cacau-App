@@ -11,8 +11,7 @@ Fora deste arquivo: a chamada em si (`test_api.py`) e o isolamento entre testes 
 
 import pytest
 
-from maria_cacau.core.network import (_config, clear_override, configure,
-                                      override)
+from maria_cacau.core.network import _config, clear_override, configure, override
 from maria_cacau.core.network._errors import NetworkNotConfiguredError
 from tests.mocks.network import RecordingClient
 

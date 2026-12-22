@@ -1,261 +1,228 @@
-# Graph Report - Maria-Cacau-App  (2026-12-21)
+# Graph Report - Maria-Cacau-App  (2026-12-22)
 
 ## Corpus Check
-- 647 files · ~194,331 words
+- 493 files · ~158,768 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 7, .toml 2, .css 2)
 
 ## Summary
-- 9530 nodes · 23026 edges · 422 communities (238 shown, 184 thin omitted)
-- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 2815 edges (avg confidence: 0.89)
+- 7716 nodes · 18892 edges · 364 communities (199 shown, 165 thin omitted)
+- Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 2491 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8c63f494`
+- Built from commit: `1696b282`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Maria-Cacau-Contagem/maria_cacau/backend/data_source/errors/_errors.py
-- Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/summary/domain/models.py
+- data_source/errors/_errors.py
+- Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/delivery/domain/models.py
 - DriverError
 - SecurityStorage
 - Maria-Cacau-Contagem/maria_cacau/core/network/api.py
 - BackgroundTasks
-- docs_site/__main__.py
+- content.py
 - .log
 - _Harness
-- Maria-Cacau-Contagem/maria_cacau/backend/features/orders/shared/models.py
+- shared/models.py
 - DataSourceProtocol
 - _SheetsSection
-- FakeResponse
+- parse_version
 - Enum
-- SheetBuilder
+- json
 - DSChart
-- handle_uncaught
+- LogSpy
 - from_response
 - SecurityStorage
 - AppSession
 - Maria-Cacau-Contagem/maria_cacau/backend/utils/numbers.py
-- ViaCepGetSpy
+- RecordingClient
 - SummaryView
-- test_utils.py
-- maria_cacau/backend/data_source/errors/_errors.py
-- mocks/updates.py
+- DriverWindow
+- StorageIndex
+- screens/updates.py
+- support/updates.py
 - SettingsView
 - BackendSpy
-- DriverError
-- maria_cacau/core/observability.py
-- address/test_repository.py
-- backend/test_server.py
-- maria_cacau/backend/data_source/__init__.py
-- deliveries/response/schema.json
-- screens/updates.py
-- clear-cache
-- MetaRepository
-- settings/domain/test_use_case.py
+- Driver
+- TestObservabilityFormat
+- test_file.py
+- world.py
+- re
+- MetaConversionUseCase
+- strings.py
+- with
+- summary/domain/use_case.py
+- SettingsUseCase
 - Traffic
-- .from_response
+- maria_cacau/core/network/__init__.py
 - bump
 - MetaScreen
 - call
-- DriverWindow
-- GoogleSheetsDataSource
-- DataSourceProtocol
-- maria_cacau/core/storage/__init__.py
+- test_actions.py
+- unexpected_error
+- steps/common.py
+- KeychainStorage
 - Maria-Cacau-Contagem/maria_cacau/backend/data_source/sheet_mapper.py
-- Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/payments/service.py
+- deliveries/service.py
 - StatusBarController
 - pre-merge.yml
-- UpdatesDataSource
+- FakeServer
 - http_response
 - ProductsScreen
 - Patches
 - Recorder
-- shared/mapper.py
-- RecordingClient
-- user_data
+- test_missing_help.py
+- test_traffic.py
+- success
 - HTTPResponse
-- AddressService
-- validate
+- _security.py
+- conversion_order
 - attributes
-- FakeServer
+- .test_success_saves_the_moment
 - .get_by_date
-- payments/response/schema.json
-- driver/test_isolation.py
+- QueryGate
+- build_environment
 - test_driver_evidence.py
-- FakeSheet
-- run
-- bump
-- list/schema.json
-- dataclasses
-- SheetModel
+- .set
+- driver/cli.py
+- with
+- install
+- source/controller.py
+- TestSheetsUseCaseBackendFailure
 - Path
 - PendingInstall
-- .sheets
+- SettingsScreen
 - StatusBarController
 - steps/settings.py
 - code-standardize.yml
 - DeliveryView
 - MonkeyPatch
-- SettingsScreen
-- to_datetime
-- RequestTracker
+- test_setup.py
+- spy_log
+- NetworkCommands
 - .get_by_period
-- DeliveryView
-- StorageKey
+- connect
+- CacheStorage
 - steps/meta.py
-- conversion/test_service.py
+- engine/cli.py
 - GoogleSheetsDataSource
 - CpfValidationView
-- UpdatesScreen
+- updates
 - is_signed
-- fake_viacep_get
-- parametrize
-- _SheetsViewModel
-- _sheets.py
-- frozen_datetime
+- RegistrationTests
+- result
+- SummaryViewModel
+- check
+- .test_number_label
 - with
 - describe.py
 - steps/products.py
 - Command
 - policies
 - Dictionary
-- properties
-- HTTPRequest
+- .test_compares_by_number
 - pull_request_template.md
-- _summarize
+- OrderModel
 - DeliveriesScreen
 - main
 - Maria Cacau — App
-- deliveries/response/example.json
-- OrdersRepository
+- _Observability
+- meta_conversion/domain/events.py
 - AppInitUseCase
 - start
-- payments/response/example.json
-- _row
-- reports.py
+- meta_conversion/domain/signals.py
+- Clock
+- OrdersRepository
 - HomeFeaturesModel
 - screen_of
-- maria_cacau/backend/utils/__init__.py
+- clean_config
 - ParsingTests
-- .reopen_app
+- server
 - MockDataSource
 - MetaConversionView
-- maria_cacau/features/home/sub_features/delivery/domain/use_case.py
+- reports.py
 - test_real_meta.py
 - maria-cacau
 - test_real_network.py
 - unit/test_isolation.py
 - test_network.py
-- support/updates.py
-- item/example.json
-- address
-- financial
+- tests/conftest.py
+- _installer_payload
 - addon.py
 - SaveDialog
-- check_real_folder
-- customer
-- delivery
-- receiver
-- PaymentsRepository
-- .click
-- ReportControllerMixin
-- customization
-- item/schema.json
-- list/example.json
+- Path
+- ReportScreen
 - mask_value
-- meta
-- pathlib
-- UpdatesRepository
+- job
 - FileStorage
 - steps/deliveries.py
 - App
 - evidence.py
-- Backend
 - refuse_output
-- re
-- _discard
+- phrases.py
+- Simulation
 - pipeline
 - Overlay
-- .wait_until
-- .execute
-- ProductRowModel
+- .reopen_app
+- ProductsSummaryModel
 - engine/overlay.py
 - UpdatesViewModel
 - meta_conversion/domain/use_case.py
-- shared/test_mapper.py
 - UpdatesController
-- TestViaCepRepositoryTransport
 - _read_app_info
 - app-tests/steps/__init__.py
 - TestSecurityStorageIndexedKeychainUnavailable
-- _service
-- docs_site/page.py
+- load_errors
 - test_handlers.py
 - Calls
-- OrderModel
-- recheck.yml
+- ProductRowModel
+- recheck
 - frozen_datetime
-- maria_cacau/backend/data_source/_google_sheets.py
+- test_real_sheets.py
 - Path
-- LogSpy
-- MemoryKeyring
-- Browser
+- delivery/presentation/test_controller.py
+- system.py
 - settings/presentation/test_controller.py
 - driver
 - SheetsRepository
 - ValidateTests
-- parametrize
 - ReleaseSource
-- PageReader
+- ._section
 - policies
 - UpdatesScreen
-- test_response.py
 - _SheetFormCard
-- BackendError
-- test_scope_premerge.py
+- judge
 - opening.py
 - test_helpers.py
 - UpdatesFooterView
 - UpdatesSectionView
 - _HelpSection
 - _SecuritySection
-- sheet/test_main.py
-- app.py
-- test_access.py
+- AppCoordinator
 - MetaConversionController
-- DSDialog
-- Summary
-- address/response/example.json
-- sheet/test_route.py
-- generator.py
+- AuthController
 - App
-- .test_check_without_new_version
-- _frame
 - notion.py
-- Errors
+- PageReader
 - ErrorModel
 - RunWithFakeAppTests
-- fake_app_info
-- BackendServer
 - reading.py
-- types
+- test_main.py
 - site.js
 - TestDataModeSelection
 - regression
-- broken_links
-- .delete
+- docs_site/__main__.py
+- HTTPMethod
 - gitflow-sync.yml
 - test_page.py
 - TestLoad
-- FakeClient
-- Planilha de teste
 - regression/test_phrases.py
-- pytest
+- driver/session.py
 - wiki-sync
 - accept
-- unexpected_error
+- Maria-Cacau-Contagem/maria_cacau/core/error/errors.py
 - flat
 - with
 - .call
@@ -263,9 +230,9 @@
 - MatchTests
 - regression-accept.yml
 - steps
-- DPAPICipher
-- maria_cacau/features/auth/data/repository.py
-- test_validate_verdict.py
+- FileCipher
+- AuthUseCase
+- environment.py
 - Section
 - shared/test_report.py
 - InstallerRecordTests
@@ -275,55 +242,50 @@
 - Path
 - RecorderTests
 - Frases que o teste entende
-- access.py
 - ids
 - check
 - SettingsController
 - read
-- _config
-- Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/payments/service.py
+- clean_config
+- payments/service.py
 - resolution.py
-- ReleaseModel
+- UseCaseSpy
 - DayModel
 - write
 - summary/presentation/test_controller.py
-- SummaryStatsModel
-- compare
-- SummaryController
-- AuthUseCase
+- maria_cacau/features/home/sub_features/summary/domain/models.py
+- winapp.py
+- maria_cacau/features/home/sub_features/delivery/presentation/controller.py
 - World
-- wait
-- original
-- driver/conftest.py
+- main
+- patches
 - Delivery
-- auth/domain/signals.py
 - TestUnitIsolationNetwork
-- .test_install_replaces_the_system_hook
 - test_constants.py
 
 ## God Nodes (most connected - your core abstractions)
 1. `DriverError` - 128 edges
-2. `UpdatesScreen` - 105 edges
-3. `BackendSpy` - 100 edges
+2. `BackendSpy` - 116 edges
+3. `UpdatesScreen` - 105 edges
 4. `SettingsScreen` - 98 edges
-5. `SecurityStorage` - 84 edges
-6. `_Harness` - 80 edges
-7. `FakeServer` - 79 edges
+5. `_Harness` - 80 edges
+6. `FakeServer` - 79 edges
+7. `SecurityStorage` - 78 edges
 8. `ProductsScreen` - 78 edges
 9. `UpdateStatusModel` - 76 edges
 10. `UpdatesDataSource` - 69 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `request()` --calls--> `original()`  [INFERRED]
-  maria_cacau/backend/data_source/_usage.py → tests/unit/tools/driver/test_files.py
-- `Orders — `/orders`` --references--> `Order`  [INFERRED]
-  maria_cacau/backend/README.md → maria_cacau/backend/shared/models.py
 - `_tracked_init()` --uses--> `StorageIndex`  [INFERRED]
   tests/support/isolation.py → maria_cacau/core/storage/_index.py
 - `Estrutura` --references--> `DriverError`  [INFERRED]
   tools/driver/README.md → tools/driver/protocol.py
 - `main()` --calls--> `AppCoordinator`  [INFERRED]
   maria_cacau/__main__.py → /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/app/coordinator.py
+- `main()` --uses--> `MainWindow`  [INFERRED]
+  tools/driver/runner.py → maria_cacau/app/window.py
+- `TestReadAppInfo` --uses--> `AppChannel`  [INFERRED]
+  tests/unit/core/test_app_info.py → maria_cacau/core/app_info.py
 
 ## Import Cycles
 - 2-file cycle: `tests/regression/steps/__init__.py -> tests/regression/steps/deliveries.py -> tests/regression/steps/__init__.py`
@@ -332,53 +294,51 @@
 - 2-file cycle: `tests/regression/steps/__init__.py -> tests/regression/steps/opening.py -> tests/regression/steps/__init__.py`
 - 2-file cycle: `tests/regression/steps/__init__.py -> tests/regression/steps/products.py -> tests/regression/steps/__init__.py`
 - 2-file cycle: `tests/regression/steps/__init__.py -> tests/regression/steps/settings.py -> tests/regression/steps/__init__.py`
-- 2-file cycle: `maria_cacau/backend/data_source/__init__.py -> maria_cacau/backend/data_source/_google_sheets.py -> maria_cacau/backend/data_source/__init__.py`
 - 2-file cycle: `maria_cacau/core/network/__init__.py -> maria_cacau/core/network/_client.py -> maria_cacau/core/network/__init__.py`
 - 3-file cycle: `/Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/backend/data_source/__init__.py -> /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/backend/data_source/_google_sheets.py -> /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/backend/data_source/_viewmodel.py -> /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/backend/data_source/__init__.py`
 - 3-file cycle: `tests/regression/steps/__init__.py -> tests/regression/steps/deliveries.py -> tests/regression/steps/common.py -> tests/regression/steps/__init__.py`
 - 3-file cycle: `tests/regression/steps/__init__.py -> tests/regression/steps/meta.py -> tests/regression/steps/common.py -> tests/regression/steps/__init__.py`
 - 3-file cycle: `tests/regression/steps/__init__.py -> tests/regression/steps/products.py -> tests/regression/steps/common.py -> tests/regression/steps/__init__.py`
-- 3-file cycle: `maria_cacau/backend/data_source/__init__.py -> maria_cacau/backend/data_source/_google_sheets.py -> maria_cacau/backend/data_source/_viewmodel.py -> maria_cacau/backend/data_source/__init__.py`
 
-## Communities (422 total, 184 thin omitted)
+## Communities (364 total, 165 thin omitted)
 
-### Community 0 - "Maria-Cacau-Contagem/maria_cacau/backend/data_source/errors/_errors.py"
+### Community 0 - "data_source/errors/_errors.py"
 Cohesion: 0.10
 Nodes (20): ApiQuotaExceededError, ApiUnexpectedResponseError, CredentialsFileCorruptedError, CredentialsFileNotFoundError, CredentialsFormatError, CredentialsSaveError, DataSourceError, DataSourceNotReadyError (+12 more)
 
-### Community 1 - "Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/summary/domain/models.py"
+### Community 1 - "Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/delivery/domain/models.py"
 Cohesion: 0.05
-Nodes (23): DeliveriesMapper, ErrorMapper, from_response(), OrdersSummaryMapper, PaymentsMapper, CpfValidationResult, DaySummary, DeliveriesSummary (+15 more)
+Nodes (14): CpfValidationResult, DeliveriesSummary, DeliveryModel, DeliveryViewData, PendentOrder, CpfValidationSignals, DeliverySignals, SummarySignals (+6 more)
 
 ### Community 2 - "DriverError"
-Cohesion: 0.04
-Nodes (28): accept_job(), main(), phrases_job(), result_job(), selftest(), validate_job(), verdict_job(), install_tools() (+20 more)
+Cohesion: 0.06
+Nodes (3): TestRealRunnerStart, TestRunnerIsolation, DriverError
 
 ### Community 3 - "SecurityStorage"
-Cohesion: 0.04
-Nodes (17): StorageIndex, _to_location(), resolve(), StorageLocation, TestStorageIndexLoad, TestStorageIndexWrite, _in_file(), _in_keychain() (+9 more)
+Cohesion: 0.06
+Nodes (13): StorageLocation, SecurityStorage, snapshot(), _in_file(), _in_keychain(), _indexed(), TestSecurityStorageCleanAll, TestSecurityStorageDelete (+5 more)
 
 ### Community 4 - "Maria-Cacau-Contagem/maria_cacau/core/network/api.py"
 Cohesion: 0.05
-Nodes (15): BackendServer, API, entity(), clear_override(), configure(), get_client(), override(), HTTPRequestError (+7 more)
+Nodes (14): BackendServer, API, entity(), clear_override(), configure(), get_client(), override(), HTTPRequestError (+6 more)
 
 ### Community 5 - "BackgroundTasks"
-Cohesion: 0.05
-Nodes (11): BackgroundTasks, FeatureEvents, _AlwaysBusy, _Gate, isolated_registry(), tasks(), TestBackgroundTasksAllFinished, TestBackgroundTasksExecution (+3 more)
+Cohesion: 0.04
+Nodes (13): BackgroundTasks, AuthViewModel, BusyTasks, prepared(), prepare(), _AlwaysBusy, _Gate, isolated_registry() (+5 more)
 
-### Community 6 - "docs_site/__main__.py"
-Cohesion: 0.10
-Nodes (11): site(), load(), Page, picture(), Picture, Site, _build(), _wiki() (+3 more)
+### Community 6 - "content.py"
+Cohesion: 0.14
+Nodes (7): site(), load(), picture(), Picture, Site, _write_sources(), render()
 
 ### Community 7 - ".log"
-Cohesion: 0.07
-Nodes (7): DSComboBox, ProductsViewData, DSLabel, DeliveryController, SummaryController, SummaryView, SummaryViewModel
+Cohesion: 0.06
+Nodes (9): DSDialog, DSDialogIcon, DSDialogModel, DSComboBox, DSLabel, asset(), DeliveryController, SummaryController (+1 more)
 
 ### Community 8 - "_Harness"
 Cohesion: 0.02
-Nodes (20): parse_version(), UpdateState, UpdateStatusModel, UpdatesSignals, BusyTasks, DeferredExecutor, TestParseVersion, TestUpdateStateFailureText (+12 more)
+Nodes (21): UpdateCancelledError, FeatureEvents, UpdateOfferModel, UpdateState, UpdateStatusModel, TestUpdateStateFailureText, TestUpdateStatusFailed, TestUpdateStatusFooterVisible (+13 more)
 
-### Community 9 - "Maria-Cacau-Contagem/maria_cacau/backend/features/orders/shared/models.py"
+### Community 9 - "shared/models.py"
 Cohesion: 0.17
 Nodes (10): Address, Customer, Customization, Delivery, Event, Financial, Order, PaymentItem (+2 more)
 
@@ -386,372 +346,348 @@ Nodes (10): Address, Customer, Customization, Delivery, Event, Financial, Order,
 Cohesion: 0.09
 Nodes (5): AuthService, DataSourceProtocol, remove_sheet(), select_sheet(), SheetService
 
-### Community 12 - "FakeResponse"
-Cohesion: 0.11
-Nodes (5): _parse_release(), FakeResponse, signed(), _manifest(), TestUpdatesRepositoryFetchLatest
+### Community 12 - "parse_version"
+Cohesion: 0.25
+Nodes (3): _parse_release(), parse_version(), TestParseVersion
 
 ### Community 13 - "Enum"
 Cohesion: 0.15
 Nodes (7): DSButtonState, AppEvent, _Observability, Services, FeatureEvents, NetworkEvent, track()
 
-### Community 14 - "SheetBuilder"
-Cohesion: 0.07
-Nodes (6): SheetBuilder, grid(), TestFetch, TestFetchByOrderNumber, TestUpdateOrder, view_model()
+### Community 14 - "json"
+Cohesion: 0.04
+Nodes (26): dictionary(), read_json(), references(), Context, decide(), file_sha256(), installer_record(), job() (+18 more)
 
 ### Community 15 - "DSChart"
 Cohesion: 0.21
 Nodes (3): DSChartType, DSChart, _short_label()
 
-### Community 16 - "handle_uncaught"
-Cohesion: 0.12
-Nodes (8): handle_uncaught(), AppEvent, _app(), log(), popups(), _raised(), TestHandleUncaught, reentrant()
+### Community 16 - "LogSpy"
+Cohesion: 0.09
+Nodes (10): handle_uncaught(), install(), LogSpy, _app(), log(), popups(), _raised(), TestHandleUncaught (+2 more)
 
 ### Community 17 - "from_response"
 Cohesion: 0.07
-Nodes (11): ConnectAuthAPI, DeliveriesAPI, DisconnectAuthAPI, OrdersSummaryAPI, path(), PaymentsPendentAPI, AuthRepository, OrdersRepository (+3 more)
+Nodes (18): DeliveriesAPI, OrdersSummaryAPI, path(), PaymentsPendentAPI, DeliveriesMapper, ErrorMapper, from_response(), OrdersSummaryMapper (+10 more)
 
-### Community 32 - "ViaCepGetSpy"
-Cohesion: 0.07
-Nodes (9): install_viacep_spy(), ViaCepGetSpy, ViaCepResponse, viacep(), TestViaCepRepositoryResponse, get_address(), TestAddressRouteErrors, TestAddressRouteState (+1 more)
+### Community 32 - "RecordingClient"
+Cohesion: 0.06
+Nodes (15): clear_override(), configure(), get_client(), override(), NetworkNotConfiguredError, RecordingClient, pytest_collection_modifyitems(), Item (+7 more)
 
 ### Community 41 - "SummaryView"
-Cohesion: 0.15
+Cohesion: 0.19
 Nodes (4): _current_week(), _make_groups_layout(), _make_groups_page(), SummaryView
 
-### Community 55 - "test_utils.py"
+### Community 55 - "DriverWindow"
+Cohesion: 0.07
+Nodes (17): DriverWindow, _lines(), TestDescribe, window(), TestLocate, window(), dialog_title(), find() (+9 more)
+
+### Community 65 - "StorageIndex"
 Cohesion: 0.10
-Nodes (7): date_range(), DateFormat, to_datetime(), to_ranges(), TestDateRange, TestNormalizeDate, TestToRanges
+Nodes (6): StorageIndex, _to_location(), TestStorageIndexLoad, TestStorageIndexWrite, TestUnitIsolationIndexCreatedInside, TestRealStorageReads
 
-### Community 65 - "maria_cacau/backend/data_source/errors/_errors.py"
-Cohesion: 0.08
-Nodes (28): ApiQuotaExceededError, ApiUnexpectedResponseError, CredentialsFileCorruptedError, CredentialsFileNotFoundError, CredentialsFormatError, CredentialsSaveError, DataSourceError, DataSourceNotReadyError (+20 more)
+### Community 66 - "screens/updates.py"
+Cohesion: 0.16
+Nodes (7): DeliveriesId, MetaId, SettingsId, SidebarId, StatusBarId, SidebarItem, Screen
 
-### Community 67 - "mocks/updates.py"
-Cohesion: 0.08
-Nodes (12): UpdateCancelledError, UpdateError, UpdateVerificationError, frozen_now(), manifest_of(), zip_of(), server(), source() (+4 more)
+### Community 67 - "support/updates.py"
+Cohesion: 0.05
+Nodes (19): AppChannel, AppInfo, UpdateError, UpdateVerificationError, InstallUpdateUseCase, InstallOutcome, fake_app_info(), zip_of() (+11 more)
 
 ### Community 69 - "BackendSpy"
-Cohesion: 0.07
-Nodes (14): ConnectAuthAPI, AuthRepository, InvalidCertificateFileError, InvalidMetaCredentialsError, NoCachedCredentialsError, service_account(), write_json(), _nothing_saved() (+6 more)
-
-### Community 70 - "DriverError"
-Cohesion: 0.03
-Nodes (35): TestDriverShot, TestDriverTree, make_driver(), TestClipboardCommand, TestFileAnswers, TestRealRunnerStart, install_locks(), TestRealShotInTheApp (+27 more)
-
-### Community 71 - "maria_cacau/core/observability.py"
-Cohesion: 0.12
-Nodes (3): _Observability, Event, TestObservabilityFormat
-
-### Community 72 - "address/test_repository.py"
-Cohesion: 0.15
-Nodes (7): AddressError, ZipLookupUnavailableError, ZipNotFoundError, _get(), fake_viacep_get(), city_body(), TestViaCepRepositoryCall
-
-### Community 73 - "backend/test_server.py"
-Cohesion: 0.07
-Nodes (12): DeliveriesSummary, DeliveryTypeCount, DeliveriesRepository, get_deliveries(), DeliveriesMapper, DeliveriesService, TestDeliveriesRepository, _service() (+4 more)
-
-### Community 74 - "maria_cacau/backend/data_source/__init__.py"
-Cohesion: 0.06
-Nodes (25): SheetNormalizer, PaymentCols, ProductCols, SheetCols, SheetTabs, ApiUsage, current_api_usage(), start_api_usage() (+17 more)
-
-### Community 75 - "deliveries/response/schema.json"
 Cohesion: 0.08
-Nodes (23): minimum, type, items, type, properties, required, type, properties (+15 more)
+Nodes (14): AuthRepository, BackendSpy, service_account(), write_json(), _nothing_saved(), _save_meta(), _saved_credentials(), _saved_meta() (+6 more)
 
-### Community 76 - "screens/updates.py"
-Cohesion: 0.04
-Nodes (19): AppCoordinator, install(), FeatureEvents, MetaConversionSignals, FeatureEvents, SummarySignals, fitted_width(), UpdatesInstallingDialog (+11 more)
+### Community 70 - "Driver"
+Cohesion: 0.08
+Nodes (7): TestRealShotInTheApp, Driver, answer(), run(), settled(), _editor(), describe()
 
-### Community 77 - "clear-cache"
+### Community 72 - "test_file.py"
+Cohesion: 0.10
+Nodes (7): StorageEvent, ExplodingCipher, FixedOutputCipher, ReversingCipher, TestFileStorageDecryptFailure, TestFileStorageLegacyMigration, TestFileStorageLogs
+
+### Community 73 - "world.py"
+Cohesion: 0.10
+Nodes (16): copiado(), dia_fora(), _lines(), maiusculas(), outro_espec(), _scenario_period(), soma_produtos(), _units() (+8 more)
+
+### Community 74 - "re"
+Cohesion: 0.14
+Nodes (9): pairs(), register(), _dress(), _icon(), _list(), _table(), _wrap_items(), inline() (+1 more)
+
+### Community 75 - "MetaConversionUseCase"
+Cohesion: 0.12
+Nodes (5): MetaConversionUseCase, seed_meta_credentials(), TestMetaConversionUseCaseConnect, TestMetaConversionUseCaseSend, TestMetaConversionUseCaseShopDay
+
+### Community 76 - "strings.py"
+Cohesion: 0.07
+Nodes (7): _EventBus, AuthSignals, SettingsSignals, SheetsSignals, fitted_width(), UpdatesInstallingDialog, UpdatesWaitingDialog
+
+### Community 77 - "with"
 Cohesion: 0.05
 Nodes (38): permissions, secrets, uses, with, default, description, required, type (+30 more)
 
-### Community 78 - "MetaRepository"
-Cohesion: 0.06
-Nodes (16): _Credentials, MetaRepository, _post(), graph_error(), GraphResponse, PostSpy, configure(), post() (+8 more)
+### Community 78 - "summary/domain/use_case.py"
+Cohesion: 0.14
+Nodes (5): _build_report(), _products_lines(), SummaryUseCase, _to_sorted_counts(), SummaryViewModel
 
-### Community 79 - "settings/domain/test_use_case.py"
-Cohesion: 0.07
-Nodes (13): CertificateModel, CertificateRowModel, LinkCheck, LinkCheckModel, SettingsScreenModel, SheetRowModel, SettingsUseCase, SettingsViewModel (+5 more)
+### Community 79 - "SettingsUseCase"
+Cohesion: 0.08
+Nodes (11): CertificateModel, CertificateRowModel, LinkCheck, LinkCheckModel, SettingsScreenModel, SheetRowModel, SettingsUseCase, _save_certificate() (+3 more)
 
 ### Community 80 - "Traffic"
-Cohesion: 0.10
-Nodes (4): asset(), Entry, Origin, Rule
+Cohesion: 0.09
+Nodes (5): asset(), Entry, Origin, Rule, Traffic
 
-### Community 81 - ".from_response"
-Cohesion: 0.17
-Nodes (3): ErrorMapper, failure(), TestErrorMapperFromResponse
+### Community 81 - "maria_cacau/core/network/__init__.py"
+Cohesion: 0.04
+Nodes (15): API, ErrorMessages, HTTPRequestError, HTTPResponseError, NetworkError, DeliveriesAPI, PaymentsPendentAPI, Responsabilidade das classes (+7 more)
 
 ### Community 82 - "bump"
 Cohesion: 0.10
 Nodes (20): description, options, required, type, bump, jobs, pr-release, name (+12 more)
 
 ### Community 83 - "MetaScreen"
-Cohesion: 0.06
-Nodes (11): meta_error_response(), payment_label(), sent_label(), today(), TestMetaData, TestMetaFailures, TestMetaQuery, TestMetaSend (+3 more)
+Cohesion: 0.05
+Nodes (17): payment_label(), sent_label(), today(), TestMetaData, TestMetaFailures, TestMetaQuery, TestMetaSend, DataField (+9 more)
 
 ### Community 84 - "call"
-Cohesion: 0.09
-Nodes (7): RemoveSheetAPI, SelectSheetAPI, _extract_sheet_id(), SheetsRepository, SheetModel, SheetsUseCase, CacheStorage
+Cohesion: 0.08
+Nodes (11): ConnectAuthAPI, DisconnectAuthAPI, RemoveSheetAPI, SelectSheetAPI, AuthRepository, _extract_sheet_id(), SheetsRepository, AppInitUseCase (+3 more)
 
-### Community 85 - "DriverWindow"
-Cohesion: 0.07
-Nodes (18): DriverWindow, driver(), replies(), Replies, send(), TestDriverClick, next_command(), TestDriverPress (+10 more)
+### Community 85 - "test_actions.py"
+Cohesion: 0.10
+Nodes (16): driver(), replies(), Replies, send(), TestDriverClick, next_command(), TestDriverPress, TestDriverRead (+8 more)
 
-### Community 86 - "GoogleSheetsDataSource"
-Cohesion: 0.11
-Nodes (7): GoogleSheetsDataSource, numbers(), source(), TestFetch, TestIsReady, TestUpdateOrder, TestPeriodWithSpaces
+### Community 86 - "unexpected_error"
+Cohesion: 0.12
+Nodes (3): SheetsUseCase, unexpected_error(), SheetsViewModel
 
-### Community 88 - "maria_cacau/core/storage/__init__.py"
-Cohesion: 0.04
-Nodes (11): StorageHandler, KeychainStorage, _set_platform_backend(), StorageKey, BackendDouble, TestKeychainStorage, TestKeychainStoragePlatformChoice, installed() (+3 more)
+### Community 87 - "steps/common.py"
+Cohesion: 0.10
+Nodes (6): date_mask(), mask(), barra(), botao(), pedidos_em_dias(), _pieces()
+
+### Community 88 - "KeychainStorage"
+Cohesion: 0.08
+Nodes (7): AppEnvironment, KeychainStorage, _set_platform_backend(), BackendDouble, TestKeychainStorage, TestKeychainStoragePlatformChoice, TestRealStorageKeychain
 
 ### Community 89 - "Maria-Cacau-Contagem/maria_cacau/backend/data_source/sheet_mapper.py"
-Cohesion: 0.11
-Nodes (10): _fix_prod4(), normalize(), _rename_at(), _rename_keys(), SheetNormalizer, PaymentCols, ProductCols, SheetCols (+2 more)
+Cohesion: 0.14
+Nodes (6): PaymentCols, ProductCols, SheetCols, SheetTabs, ErrorMessages, HTTPMethod
 
-### Community 90 - "Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/payments/service.py"
+### Community 90 - "deliveries/service.py"
 Cohesion: 0.10
-Nodes (6): DeliveriesRepository, get_deliveries(), DeliveriesMapper, to_response(), get_payments_pendent(), get_orders()
+Nodes (7): DeliveriesRepository, get_deliveries(), DeliveriesMapper, DeliveriesService, to_response(), ErrorModel, get_orders()
 
 ### Community 91 - "StatusBarController"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (3): StatusBarState, StatusBarController, StatusBarView
 
 ### Community 92 - "pre-merge.yml"
 Cohesion: 0.14
 Nodes (13): permissions, secrets, uses, jobs, evidence, name, on, workflow_dispatch (+5 more)
 
-### Community 93 - "UpdatesDataSource"
-Cohesion: 0.06
-Nodes (11): UpdatesDataSource, release_for(), _install_zip(), _manifest(), TestUpdatesDataSourceClear, TestUpdatesDataSourceDownload, TestUpdatesDataSourceExtractInstaller, TestUpdatesDataSourceFetchManifest (+3 more)
+### Community 93 - "FakeServer"
+Cohesion: 0.03
+Nodes (27): UpdatesDataSource, UpdatesRepository, ReleaseModel, UpdatesUseCase, FakeResponse, FakeServer, manifest_of(), release_for() (+19 more)
 
 ### Community 94 - "http_response"
-Cohesion: 0.05
-Nodes (15): _EventBus, ConversionAPI, OrderAPI, OrderMapper, MetaConversionRepository, ClientStub, http_response(), body() (+7 more)
+Cohesion: 0.07
+Nodes (12): OrderMapper, MetaConversionRepository, ClientStub, http_response(), body(), TestOrderMapper, signals(), TestMetaConversionRepositoryErrors (+4 more)
 
 ### Community 95 - "ProductsScreen"
-Cohesion: 0.10
-Nodes (12): TestOpen, _offline(), TestProductsQuery, week_result(), TestProductsSum, TestProductsTabs, TestAppStarts, DayGroup (+4 more)
+Cohesion: 0.07
+Nodes (15): ProductsId, ProductsTab, TestOpen, _offline(), TestProductsQuery, week_result(), TestProductsSum, TestProductsTabs (+7 more)
 
 ### Community 96 - "Patches"
-Cohesion: 0.07
-Nodes (15): files(), answers(), Base, Owner, TestPatches, TestInstallLocks, FakeClient, installed() (+7 more)
+Cohesion: 0.15
+Nodes (6): token_reads(), FakeClient, installed(), TestRealSheets, Patches, install()
 
 ### Community 97 - "Recorder"
 Cohesion: 0.07
 Nodes (12): Clock, clock(), durations(), nearest(), recorder(), screen(), Screen, TestRecorderErrors (+4 more)
 
-### Community 98 - "shared/mapper.py"
-Cohesion: 0.14
-Nodes (12): OrderMapper, Address, Customer, Customization, Delivery, Event, Financial, Meta (+4 more)
+### Community 98 - "test_missing_help.py"
+Cohesion: 0.16
+Nodes (7): app(), _errors(), _site(), TestGoneCodes, TestMissingHelp, Page, ErrorGroup
 
-### Community 99 - "RecordingClient"
-Cohesion: 0.06
-Nodes (19): configure(), get_client(), json_response(), RecordingClient, pytest_collection_modifyitems(), Item, OrdersAPI, TestAPIClientChoice (+11 more)
+### Community 99 - "test_traffic.py"
+Cohesion: 0.08
+Nodes (14): CallSpy, method(), DataSourceStub, FailingClient, GatedClient, json_response(), get(), make() (+6 more)
 
-### Community 100 - "user_data"
-Cohesion: 0.11
-Nodes (17): action_source, custom_data, currency, value, event_id, event_name, event_time, $schema (+9 more)
+### Community 100 - "success"
+Cohesion: 0.15
+Nodes (4): flask_route_exists(), _method(), _path(), success()
 
 ### Community 101 - "HTTPResponse"
-Cohesion: 0.03
-Nodes (27): Como funciona, BackendEvent, BackendServer, API, HTTPClientContract, LocalClient, clear_override(), ErrorMessages (+19 more)
+Cohesion: 0.06
+Nodes (11): HTTPClientContract, LocalClient, NetworkEvent, track(), HTTPRequest, HTTPResponse, ClockStub, TestLocalClient (+3 more)
 
-### Community 102 - "AddressService"
-Cohesion: 0.10
-Nodes (9): InvalidZipError, ZipAddress, get_address(), AddressMapper, AddressService, _text(), TestAddressMapper, TestAddressServiceAddress (+1 more)
-
-### Community 103 - "validate"
-Cohesion: 0.07
-Nodes (20): ConversionError, MetaAuthError, MetaNotConfiguredError, MetaRejectedError, MetaUnavailableError, NoContactError, NoPaymentDateError, OrderIgnoredError (+12 more)
+### Community 103 - "conversion_order"
+Cohesion: 0.12
+Nodes (5): days_ago(), conversion_order(), TestConversionOrderModelLastName, TestConversionOrderModelPaymentDay, TestConversionOrderModelState
 
 ### Community 104 - "attributes"
 Cohesion: 0.12
 Nodes (16): description, label, options, placeholder, value, body, attributes, id (+8 more)
 
-### Community 105 - "FakeServer"
+### Community 105 - ".test_success_saves_the_moment"
 Cohesion: 0.08
-Nodes (8): UpdatesUseCase, FakeServer, TestReleaseIsNewerThan, _download(), server(), TestUpdatesUseCaseCheck, TestUpdatesUseCaseLastCheck, TestUpdatesUseCasePending
+Nodes (3): TestUpdatesRepositoryLastCheck, server(), TestUpdatesUseCaseLastCheck
 
 ### Community 106 - ".get_by_date"
-Cohesion: 0.12
-Nodes (10): handle_backend_error(), handle_data_source_error(), handle_unexpected_error(), DeliveriesSummary, DeliveryTypeCount, DeliveriesService, ErrorModel, BackendError (+2 more)
+Cohesion: 0.17
+Nodes (8): handle_backend_error(), handle_data_source_error(), handle_unexpected_error(), DeliveriesSummary, DeliveryTypeCount, BackendError, generic_mapper(), translate()
 
-### Community 107 - "payments/response/schema.json"
-Cohesion: 0.14
-Nodes (13): description, $ref, items, type, properties, orders, total, required (+5 more)
+### Community 107 - "QueryGate"
+Cohesion: 0.19
+Nodes (5): busy_query(), installer(), Launch, QueryGate, release_source()
 
-### Community 108 - "driver/test_isolation.py"
-Cohesion: 0.11
-Nodes (6): session_dir(), TestIsolationEnvironment, TestIsolationSandbox, TestIsolationViolations, sandbox_active(), violations()
+### Community 108 - "build_environment"
+Cohesion: 0.16
+Nodes (7): session_dir(), TestIsolationEnvironment, TestIsolationViolations, install_locks(), build_environment(), home_path(), violations()
 
 ### Community 109 - "test_driver_evidence.py"
-Cohesion: 0.16
-Nodes (10): driver(), replies(), Replies, send(), TestAnswerFileCommand, save(), refuse(), TestRecordCommand (+2 more)
-
-### Community 110 - "FakeSheet"
 Cohesion: 0.15
-Nodes (4): FakeSheet, FakeTab, TestDifferences, TestFill
+Nodes (12): driver(), make_driver(), replies(), Replies, send(), TestAnswerFileCommand, save(), refuse() (+4 more)
 
-### Community 112 - "run"
-Cohesion: 0.07
-Nodes (34): _action_text(), _body_argument(), _body_text(), _detail_text(), _directory(), _guard_path(), _headers_text(), _indent() (+26 more)
+### Community 110 - ".set"
+Cohesion: 0.19
+Nodes (3): Base, Owner, TestPatches
 
-### Community 113 - "bump"
+### Community 112 - "driver/cli.py"
+Cohesion: 0.11
+Nodes (26): _action_text(), _body_argument(), _body_text(), _detail_text(), _directory(), _guard_path(), _headers_text(), _indent() (+18 more)
+
+### Community 113 - "with"
 Cohesion: 0.05
 Nodes (37): secrets, uses, with, default, description, options, required, type (+29 more)
 
-### Community 114 - "list/schema.json"
-Cohesion: 0.14
-Nodes (13): description, $ref, items, type, properties, orders, total, required (+5 more)
+### Community 114 - "install"
+Cohesion: 0.15
+Nodes (3): installed(), install(), _no_keychain()
 
-### Community 115 - "dataclasses"
-Cohesion: 0.11
-Nodes (9): HomeController, HomeFeaturesModel, HomeView, SidebarItem, SidebarItemModel, SidebarScreen, SidebarController, make_sidebar_items() (+1 more)
-
-### Community 116 - "SheetModel"
-Cohesion: 0.07
-Nodes (11): SheetModel, SheetsUseCase, SheetsViewModel, backend(), _in_use(), TestSheetsUseCaseBackendFailure, TestSheetsUseCaseConnect, TestSheetsUseCaseQueries (+3 more)
+### Community 115 - "source/controller.py"
+Cohesion: 0.08
+Nodes (9): HomeController, HomeFeaturesModel, HomeView, SidebarItemModel, SidebarScreen, SidebarController, make_sidebar_items(), SidebarView (+1 more)
 
 ### Community 117 - "Path"
-Cohesion: 0.15
-Nodes (6): TestOpenWithSource, TestSource, check(), missing(), resolve(), use()
+Cohesion: 0.12
+Nodes (9): launched(), stop(), TestOpenWithSource, TestSource, worktree(), check(), missing(), resolve() (+1 more)
 
 ### Community 118 - "PendingInstall"
 Cohesion: 0.11
 Nodes (5): PendingInstall, _now(), _running(), TestPendingInstallRecord, TestPendingInstallResolve
 
-### Community 119 - ".sheets"
-Cohesion: 0.19
-Nodes (4): link(), _in_use_bar(), TestSheets, SheetRow
+### Community 119 - "SettingsScreen"
+Cohesion: 0.08
+Nodes (6): link(), _in_use_bar(), TestSheets, settings(), SettingsScreen, SheetRow
 
 ### Community 120 - "StatusBarController"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (3): StatusBarState, StatusBarController, StatusBarView
 
 ### Community 121 - "steps/settings.py"
 Cohesion: 0.04
-Nodes (51): click_point(), wait_dialog(), account_file(), certificate_rows(), close_the_window(), connect(), fill_form(), link() (+43 more)
+Nodes (51): click_point(), open_screen(), paste_into(), wait_dialog(), account_file(), certificate_rows(), close_the_window(), connect() (+43 more)
 
 ### Community 122 - "code-standardize.yml"
 Cohesion: 0.12
 Nodes (15): jobs, standardize, name, on, push, workflow_dispatch, permissions, contents (+7 more)
 
-### Community 123 - "DeliveryView"
-Cohesion: 0.10
-Nodes (4): FeatureEvents, DeliverySignals, DeliveryController, DeliveryView
-
 ### Community 124 - "MonkeyPatch"
-Cohesion: 0.07
-Nodes (10): method(), _Process, temp_root(), TestRealCli, open_session(), popen(), TestRealRunnerChecks, build_environment() (+2 more)
+Cohesion: 0.09
+Nodes (8): _Process, temp_root(), TestRealCli, open_session(), popen(), TestRealRunnerChecks, sandbox_active(), _check_isolation()
 
-### Community 125 - "SettingsScreen"
-Cohesion: 0.07
-Nodes (10): SettingsId, TestCertificate, empty_app(), TestSetup, write_certificate(), write_invalid_certificate(), Certificate, settings() (+2 more)
+### Community 125 - "test_setup.py"
+Cohesion: 0.11
+Nodes (7): TestCertificate, empty_app(), TestSetup, write_certificate(), write_invalid_certificate(), Certificate, OpenDialog
 
-### Community 126 - "to_datetime"
-Cohesion: 0.14
-Nodes (4): DateFormat, to_datetime(), TestTimezone, TestToDatetime
-
-### Community 127 - "RequestTracker"
-Cohesion: 0.16
-Nodes (12): RequestSignals, Collected, Dialogs, dialogs(), settler(), signals(), TestRequestTracker, TestSettler (+4 more)
+### Community 127 - "NetworkCommands"
+Cohesion: 0.09
+Nodes (15): RequestSignals, Collected, Dialogs, dialogs(), settler(), signals(), TestRequestTracker, TestSettler (+7 more)
 
 ### Community 128 - ".get_by_period"
 Cohesion: 0.24
 Nodes (3): _cast_numeric(), OrdersSummaryRepository, _to_dataframe()
 
-### Community 129 - "DeliveryView"
+### Community 129 - "connect"
 Cohesion: 0.07
-Nodes (5): DSButton, DSGroupBox, DSLoadingHandler, DeliveryView, DSTextView
+Nodes (6): connect(), DSButton, DSGroupBox, DSLoadingHandler, DeliveryView, DSTextView
 
-### Community 130 - "StorageKey"
-Cohesion: 0.12
-Nodes (5): TestStorageKeyLegacyCache, TestStorageKeyLegacySecurity, TestStorageKeyNames, _write_credential_file(), _write_index()
+### Community 130 - "CacheStorage"
+Cohesion: 0.05
+Nodes (18): CacheStorage, StorageKey, InvalidCertificateFileError, InvalidMetaCredentialsError, NoCachedCredentialsError, clear_meta_credentials(), seed_storage(), install_backend() (+10 more)
 
 ### Community 131 - "steps/meta.py"
-Cohesion: 0.04
-Nodes (52): prepared(), prepare(), today(), current_screen(), open_screen(), paste_into(), can_send(), note() (+44 more)
-
-### Community 132 - "conversion/test_service.py"
 Cohesion: 0.05
-Nodes (17): ConversionEvent, SheetStatus, ConversionRepository, put_conversion(), ConversionService, SheetSpy, sheet(), TestConversionRepositoryGetByNumber (+9 more)
+Nodes (49): today(), current_screen(), can_send(), note(), notice(), open_meta(), search(), send() (+41 more)
+
+### Community 132 - "engine/cli.py"
+Cohesion: 0.33
+Nodes (7): accept_job(), main(), phrases_job(), result_job(), selftest(), validate_job(), verdict_job()
 
 ### Community 133 - "GoogleSheetsDataSource"
-Cohesion: 0.14
-Nodes (3): GoogleSheetsDataSource, fetch(), _SheetsViewModel
+Cohesion: 0.10
+Nodes (8): GoogleSheetsDataSource, _fix_prod4(), normalize(), _rename_at(), _rename_keys(), SheetNormalizer, fetch(), _SheetsViewModel
 
 ### Community 134 - "CpfValidationView"
 Cohesion: 0.09
-Nodes (6): connect(), DSDateInput, DSTextInput, CpfValidationController, CpfValidationView, SheetCreateView
+Nodes (5): DSDateInput, DSTextInput, CpfValidationController, CpfValidationView, SheetCreateView
 
 ### Community 136 - "is_signed"
 Cohesion: 0.07
 Nodes (6): is_signed(), _matches(), _release_key(), TestIsSigned, TestPublicKeys, TestPublishedManifest
 
-### Community 137 - "fake_viacep_get"
-Cohesion: 0.08
-Nodes (8): fail_next_viacep_get(), _FakeResponse, reset_viacep_get(), viacep_response(), _BadBody, clean_faults(), TestFakeViaCepGet, TestResetViaCepGet
+### Community 137 - "RegistrationTests"
+Cohesion: 0.24
+Nodes (4): RegistrationTests, register(), register(), register()
 
-### Community 138 - "parametrize"
-Cohesion: 0.09
-Nodes (6): api_error(), FakeResponse, Reader, TestGuardContexts, TestHandleApi, read()
+### Community 138 - "result"
+Cohesion: 0.40
+Nodes (3): needs(), ResultTests, result()
 
-### Community 139 - "_SheetsViewModel"
-Cohesion: 0.11
-Nodes (5): SheetColumnNotFoundError, normalize_header(), normalize_order_number(), to_dicts(), _SheetsViewModel
+### Community 139 - "SummaryViewModel"
+Cohesion: 0.33
+Nodes (3): ProductsViewData, _products_lines(), SummaryViewModel
 
-### Community 140 - "_sheets.py"
-Cohesion: 0.10
-Nodes (9): raise_pending(), raise_pending_connect(), create_sheets_client(), _FakeClient, _FakeSpreadsheet, _FakeWorksheet, _trim(), FailingWriteWorksheet (+1 more)
-
-### Community 141 - "frozen_datetime"
-Cohesion: 0.06
-Nodes (8): build_event(), event_id_from_order_number(), event_time_from_payment_date(), normalize_decimal(), TestBuildEvent, TestEventId, TestEventTime, TestNormalizeDecimal
+### Community 140 - "check"
+Cohesion: 0.33
+Nodes (3): TestRealNetworkRules, check(), NetworkRefusedError
 
 ### Community 142 - "with"
 Cohesion: 0.06
 Nodes (36): cancel-in-progress, group, name, url, ref, jobs, site, name (+28 more)
 
 ### Community 143 - "describe.py"
-Cohesion: 0.05
-Nodes (23): _lines(), TestDescribe, window(), TestElement, date_text(), describe(), _describe(), visit() (+15 more)
+Cohesion: 0.09
+Nodes (17): TestElement, date_text(), _describe(), visit(), _flags(), _input(), _key(), label_text() (+9 more)
 
 ### Community 144 - "steps/products.py"
-Cohesion: 0.04
-Nodes (54): cards(), choose_file(), clear_clipboard(), click_named(), click_ring(), clipboard_text(), copied(), day_groups() (+46 more)
+Cohesion: 0.05
+Nodes (37): cards(), choose_file(), clear_clipboard(), click_named(), click_ring(), clipboard_text(), copied(), day_groups() (+29 more)
 
 ### Community 145 - "Command"
-Cohesion: 0.11
-Nodes (11): call_in_thread(), run(), directory(), handler(), Handler, raw_line(), server(), TestServer (+3 more)
+Cohesion: 0.06
+Nodes (23): FakeLaunch, install(), TestProtocol, session(), run(), directory(), handler(), Handler (+15 more)
 
 ### Community 146 - "policies"
 Cohesion: 0.25
 Nodes (7): policies, actions/*, Kings-Platform/*, Maria-Cacau/*, rules, unpinned-uses, config
 
 ### Community 147 - "Dictionary"
-Cohesion: 0.10
-Nodes (9): Dictionary, derive(), build(), PlanTests, RegistrationTests, register(), register(), register() (+1 more)
-
-### Community 148 - "properties"
-Cohesion: 0.06
-Nodes (31): additionalProperties, type, type, type, description, type, type, properties (+23 more)
-
-### Community 149 - "HTTPRequest"
-Cohesion: 0.05
-Nodes (12): connect(), disconnect(), AuthService, check_connection(), CallSpy, DataSourceStub, get(), ready_data_source() (+4 more)
+Cohesion: 0.15
+Nodes (4): Dictionary, derive(), build(), PlanTests
 
 ### Community 150 - "pull_request_template.md"
 Cohesion: 0.29
 Nodes (6): Ajustes feitos, Como testar, Evidências, Infos, Notas para o review, Overview
 
-### Community 151 - "_summarize"
-Cohesion: 0.08
-Nodes (8): SummaryUseCase, SummaryViewModel, _order(), _summarize(), TestSummaryUseCaseDays, TestSummaryUseCaseProducts, TestSummaryUseCaseReport, TestSummaryUseCaseStats
+### Community 151 - "OrderModel"
+Cohesion: 0.09
+Nodes (8): OrderModel, SpySummaryRepository, _order(), _summarize(), TestSummaryUseCaseDays, TestSummaryUseCaseProducts, TestSummaryUseCaseReport, TestSummaryUseCaseStats
 
 ### Community 152 - "DeliveriesScreen"
-Cohesion: 0.16
+Cohesion: 0.15
 Nodes (6): _offline(), TestDeliveriesQuery, pendent_day(), TestDeliveriesSummary, DeliveriesScreen, Pendency
 
 ### Community 153 - "main"
@@ -762,145 +698,77 @@ Nodes (7): Calls, calls(), detail(), entry(), TestCli, TestCliNetwork, main()
 Cohesion: 0.33
 Nodes (5): Autor, Como rodar, Gerar executável, Maria Cacau — App, Plataforma e Requisitos
 
-### Community 155 - "deliveries/response/example.json"
-Cohesion: 0.40
-Nodes (4): deliveries, $schema, total, unique
-
-### Community 156 - "OrdersRepository"
-Cohesion: 0.11
-Nodes (5): OrdersRepository, get_order(), get_orders(), OrdersMapper, OrdersService
-
 ### Community 157 - "AppInitUseCase"
-Cohesion: 0.06
-Nodes (7): AppInitUseCase, BackendSpy, TestAuthRepositoryClear, TestAppInitUseCaseConnectionFailure, TestAppInitUseCaseOpening, TestSheetsRepositoryConnect, TestSheetsRepositorySelect
+Cohesion: 0.09
+Nodes (7): AppEvent, AppInitUseCase, seed_certificate(), backend(), TestAppInitUseCaseConnectionFailure, TestAppInitUseCaseOpening, backend()
 
 ### Community 158 - "start"
 Cohesion: 0.10
-Nodes (8): FakeBus, FakeWindow, start(), Start, TestRunnerFileWindows, TestRunnerOutputGuard, TestRunnerSource, refuse()
+Nodes (9): source(), FakeBus, FakeWindow, start(), Start, TestRunnerFileWindows, TestRunnerOutputGuard, TestRunnerSource (+1 more)
 
-### Community 159 - "payments/response/example.json"
-Cohesion: 0.50
-Nodes (3): orders, $schema, total
-
-### Community 160 - "_row"
-Cohesion: 0.05
-Nodes (8): _product(), _products(), _row(), TestOrderMapperDelivery, TestOrderMapperFinancial, TestOrderMapperOptionalFields, TestOrderMapperPayments, TestOrderMapperProducts
-
-### Community 161 - "reports.py"
-Cohesion: 0.07
-Nodes (16): override(), HTTPRequestError, Services, OrdersRepository, OrdersSummaryAPI, SummaryRepository, Responsabilidade das classes, failing() (+8 more)
+### Community 161 - "OrdersRepository"
+Cohesion: 0.09
+Nodes (11): Services, OrdersRepository, SummaryRepository, failing(), MockHTTPClient, raw_response(), RequestSignals, signals() (+3 more)
 
 ### Community 163 - "screen_of"
-Cohesion: 0.08
-Nodes (8): ConversionScreenModel, MetaConversionUseCase, screen_of(), TestMetaConversionUseCaseNote, TestMetaConversionUseCaseNotice, TestMetaConversionUseCaseRows, TestMetaConversionUseCaseSend, TestMetaConversionUseCaseShopDay
-
-### Community 164 - "maria_cacau/backend/utils/__init__.py"
-Cohesion: 0.04
-Nodes (15): build_user_data(), _hash(), normalize_zip(), split_city_state(), state_from_zip(), normalize_phone(), strip_accents(), sha() (+7 more)
+Cohesion: 0.13
+Nodes (4): screen_of(), TestMetaConversionUseCaseNote, TestMetaConversionUseCaseNotice, TestMetaConversionUseCaseRows
 
 ### Community 165 - "ParsingTests"
 Cohesion: 0.18
 Nodes (7): scenario_text(), block(), page(), ParsingTests, call(), call(), call()
 
-### Community 167 - "MockDataSource"
-Cohesion: 0.09
-Nodes (9): MockDataSource, TestOrdersRepositoryNumber, TestOrdersRepositoryPeriod, _use(), _row(), _service(), TestOrdersMapper, TestOrdersServiceByNumber (+1 more)
+### Community 168 - "MetaConversionView"
+Cohesion: 0.16
+Nodes (3): ConversionNoticeModel, ConversionScreenModel, MetaConversionView
 
-### Community 170 - "maria_cacau/features/home/sub_features/delivery/domain/use_case.py"
-Cohesion: 0.05
-Nodes (27): DeliveriesAPI, PaymentsPendentAPI, DeliveriesMapper, PaymentsMapper, CarrierRowModel, DeliveriesSummary, DeliveryCount, DeliveryModel (+19 more)
+### Community 170 - "reports.py"
+Cohesion: 0.06
+Nodes (26): format_brl(), DeliveriesMapper, PaymentsMapper, CarrierRowModel, DeliveriesSummary, DeliveryCount, DeliveryModel, DeliveryStatsModel (+18 more)
 
 ### Community 173 - "test_real_meta.py"
-Cohesion: 0.21
-Nodes (5): TestRealMeta, token_reads(), MetaSendRefusedError, install(), _refuse()
+Cohesion: 0.25
+Nodes (3): TestRealMeta, MetaSendRefusedError, _refuse()
 
 ### Community 178 - "test_real_network.py"
-Cohesion: 0.09
-Nodes (9): prepared(), sent(), transport(), TestRealNetworkInstalled, TestRealNetworkRules, check(), install(), send() (+1 more)
+Cohesion: 0.11
+Nodes (5): prepared(), sent(), transport(), TestRealNetworkInstalled, install()
 
 ### Community 179 - "unit/test_isolation.py"
 Cohesion: 0.05
-Nodes (31): CacheStorage, SecurityStorage, fail_next_connect(), fail_next_read(), reset_faults(), fail_next_meta_post(), fake_meta_post(), _FakeResponse (+23 more)
+Nodes (17): AppSession, MemoryKeyring, _data_files(), _data_source_state(), isolated_state(), _replace_data_files(), _tracked_init(), block_system_keychain() (+9 more)
 
 ### Community 183 - "test_network.py"
-Cohesion: 0.12
-Nodes (10): GatedClient, commands(), hit(), replies(), Replies, TestCall, execute(), TestFlaskRouteExists (+2 more)
+Cohesion: 0.13
+Nodes (9): commands(), hit(), replies(), Replies, TestCall, execute(), TestFlaskRouteExists, TestRequestsAndRequest (+1 more)
 
-### Community 184 - "support/updates.py"
-Cohesion: 0.04
-Nodes (32): AppChannel, AppInfo, DeliveriesId, MetaId, ProductsId, ProductsTab, SidebarId, StatusBarId (+24 more)
-
-### Community 185 - "item/example.json"
-Cohesion: 0.25
-Nodes (7): number, products, products_note, $schema, source, status, tiny_code
-
-### Community 186 - "address"
-Cohesion: 0.25
-Nodes (8): city, complement, neighborhood, number, state, street, zip, address
-
-### Community 187 - "financial"
-Cohesion: 0.25
-Nodes (8): financial, amount_pendent, discount, pay_on_pickup, payments, shipping, subtotal, total
+### Community 184 - "tests/conftest.py"
+Cohesion: 0.08
+Nodes (16): yesterday_evening(), TestUpdatesSettings, pytest_collection_modifyitems(), connect_fault(), meta_events(), meta_fault(), sheet_fault(), dialog_guard() (+8 more)
 
 ### Community 188 - "addon.py"
-Cohesion: 0.23
-Nodes (8): answer(), control(), grid(), jwt_is_signed_by_the_fake_account(), log(), read_range(), Simulation, trim()
+Cohesion: 0.22
+Nodes (9): a1_to_rowcol(), answer(), control(), grid(), jwt_is_signed_by_the_fake_account(), log(), read_range(), Simulation (+1 more)
 
 ### Community 189 - "SaveDialog"
 Cohesion: 0.06
 Nodes (9): save_text_file(), TestDeliveriesReport, TestProductsReport, SaveDialog, TestSaveTextFile, _Setup, TestReportControllerMixinClearAndError, TestReportControllerMixinCopy (+1 more)
 
-### Community 190 - "check_real_folder"
-Cohesion: 0.22
-Nodes (4): TestRealFolder, check_real_folder(), real_data_dir(), real_dir_of()
-
-### Community 191 - "customer"
-Cohesion: 0.33
-Nodes (6): customer, cpf, email, name, phone, relationship
-
-### Community 192 - "delivery"
-Cohesion: 0.33
-Nodes (6): delivery, date, factory_notes, motoboy_info, receiver_name, type
-
-### Community 193 - "receiver"
-Cohesion: 0.33
-Nodes (6): date, type, receiver, event, gender, name
-
-### Community 194 - "PaymentsRepository"
-Cohesion: 0.17
-Nodes (3): PaymentsRepository, get_payments_pendent(), PaymentsService
-
-### Community 197 - "customization"
-Cohesion: 0.40
-Nodes (5): customization, box_art, box_name, label_name, label_theme
-
-### Community 198 - "item/schema.json"
-Cohesion: 0.40
-Nodes (4): description, $ref, $schema, title
-
-### Community 199 - "list/example.json"
-Cohesion: 0.50
-Nodes (3): orders, $schema, total
+### Community 190 - "Path"
+Cohesion: 0.15
+Nodes (4): TestInstallLocks, TestRealFolder, check_real_folder(), install_locks()
 
 ### Community 200 - "mask_value"
 Cohesion: 0.11
 Nodes (10): TestMaskRaw, TestMaskValue, TestSecretNames, TestWholeBody, hides_whole_body(), is_secret_name(), mask_body(), mask_mapping() (+2 more)
 
-### Community 201 - "meta"
-Cohesion: 0.67
-Nodes (3): meta, sent_at, status
-
-### Community 202 - "pathlib"
-Cohesion: 0.02
-Nodes (53): accept(), AcceptError, run_origin(), dictionary(), read_json(), references(), render(), shape() (+45 more)
-
-### Community 203 - "UpdatesRepository"
-Cohesion: 0.12
-Nodes (4): UpdatesRepository, TestUpdatesRepositoryDownloadAndClear, TestUpdatesRepositoryLastCheck, TestUpdatesRepositoryReadReady
+### Community 202 - "job"
+Cohesion: 0.04
+Nodes (20): accept(), AcceptError, run_origin(), render(), shape(), github_fetch(), write(), decide() (+12 more)
 
 ### Community 204 - "FileStorage"
-Cohesion: 0.04
-Nodes (19): default_cipher(), FileCipher, PlainCipher, StorageEvent, FileStorage, ExplodingCipher, FixedOutputCipher, ReversingCipher (+11 more)
+Cohesion: 0.08
+Nodes (6): FileStorage, TestFileStorageCleanAll, TestFileStorageDefaultCipherOnWindows, TestFileStorageDelete, TestFileStorageEncryptedFormat, TestFileStorageSaveRetrieve
 
 ### Community 205 - "steps/deliveries.py"
 Cohesion: 0.06
@@ -914,60 +782,44 @@ Nodes (6): App, reads_value(), install(), kill_app(), timed(), until()
 Cohesion: 0.09
 Nodes (15): bundle(), data_uri(), fill(), image_names(), reading_order(), report(), script_json(), style() (+7 more)
 
-### Community 208 - "Backend"
-Cohesion: 0.29
-Nodes (6): Auth — `/auth`, Backend, Erros, Orders — `/orders`, Rotas disponíveis, Sheet — `/sheet`
-
 ### Community 209 - "refuse_output"
 Cohesion: 0.18
 Nodes (6): real_dir(), TestOutputGuardOutside, TestOutputGuardRealFolder, TestOutputGuardRepository, enclosing_repository(), refuse_output()
 
-### Community 210 - "re"
-Cohesion: 0.10
-Nodes (11): choice(), _compile(), score(), register(), Pattern, PhraseError, Type, UnknownPhrase (+3 more)
+### Community 210 - "phrases.py"
+Cohesion: 0.11
+Nodes (10): choice(), _compile(), score(), register(), Pattern, PhraseError, Type, UnknownPhrase (+2 more)
 
-### Community 212 - "_discard"
+### Community 212 - "Simulation"
 Cohesion: 0.06
-Nodes (7): _discard(), _resolve_data_dir(), _resolve_environment(), Simulation, TestEnvironmentDataDir, TestEnvironmentDiscard, TestEnvironmentResolve
+Nodes (5): _resolve_environment(), Simulation, TestEnvironmentDataDir, TestEnvironmentDiscard, TestEnvironmentResolve
 
 ### Community 213 - "pipeline"
 Cohesion: 0.10
 Nodes (19): jobs, pipeline, name, on, pull_request, permissions, actions, contents (+11 more)
 
 ### Community 214 - "Overlay"
-Cohesion: 0.13
-Nodes (5): snapshot(), base(), TestOverlay, _check(), Overlay
+Cohesion: 0.19
+Nodes (4): base(), TestOverlay, _check(), Overlay
 
-### Community 222 - ".wait_until"
-Cohesion: 0.17
-Nodes (3): failed_twice(), TestUpdatesFailures, _installer_payload()
-
-### Community 223 - ".execute"
-Cohesion: 0.10
-Nodes (9): InstallUpdateUseCase, _download(), _fake_subprocess(), _Popen, _RepositoryStub, TestInstallUpdateUseCaseFile, TestInstallUpdateUseCaseLaunch, TestInstallUpdateUseCaseMarker (+1 more)
-
-### Community 224 - "ProductRowModel"
-Cohesion: 0.13
-Nodes (8): ProductRowModel, ProductsSummaryModel, _build_report(), _products_lines(), _to_sorted_counts(), TestDayModel, TestProductRowModel, TestProductsSummaryModel
+### Community 222 - ".reopen_app"
+Cohesion: 0.12
+Nodes (3): failed_twice(), TestUpdatesDownload, TestUpdatesFailures
 
 ### Community 226 - "engine/overlay.py"
 Cohesion: 0.11
 Nodes (9): caption_bar(), compose(), font(), mark_click(), Recorder, resize(), scaled_center(), to_palette() (+1 more)
 
 ### Community 228 - "meta_conversion/domain/use_case.py"
-Cohesion: 0.07
-Nodes (19): ConversionOrderModel, ConversionRowModel, ConversionState, MetaStatus, NoticeLevel, _build_screen(), _data_row(), _data_rows() (+11 more)
+Cohesion: 0.14
+Nodes (14): ConversionOrderModel, ConversionRowModel, ConversionState, MetaStatus, NoticeLevel, _build_screen(), _data_row(), _data_rows() (+6 more)
 
 ### Community 230 - "UpdatesController"
-Cohesion: 0.06
-Nodes (10): InstallNotAppliedError, UpdateOfferModel, UpdatesController, UpdatesHandler, TimerSpy, _controller(), _Footer, popups() (+2 more)
-
-### Community 231 - "TestViaCepRepositoryTransport"
-Cohesion: 0.11
-Nodes (5): ViaCepRepository, _AdapterSpy, real_response(), TestViaCepRepositoryTransport, TestViaCepRepositoryUnavailable
+Cohesion: 0.08
+Nodes (8): InstallNotAppliedError, UpdatesController, TimerSpy, _controller(), _Footer, popups(), TestUpdatesControllerInstallNotApplied, _Window
 
 ### Community 232 - "_read_app_info"
-Cohesion: 0.28
+Cohesion: 0.23
 Nodes (4): _read_app_info(), _raw(), TestReadAppInfo, _use_file()
 
 ### Community 233 - "app-tests/steps/__init__.py"
@@ -975,52 +827,44 @@ Cohesion: 0.09
 Nodes (20): cards(), open_products(), query(), set_period(), status(), table_rows(), total_geral(), abrir() (+12 more)
 
 ### Community 234 - "TestSecurityStorageIndexedKeychainUnavailable"
-Cohesion: 0.14
+Cohesion: 0.16
 Nodes (3): TestSecurityStorageIndexedKeychainUnavailable, TestSecurityStorageWithoutKeychain, fail()
 
-### Community 235 - "_service"
-Cohesion: 0.15
-Nodes (4): PaymentsMapper, _service(), TestPaymentsMapper, TestPaymentsServicePendent
-
-### Community 237 - "docs_site/page.py"
-Cohesion: 0.08
-Nodes (9): pairs(), register(), _error(), TestErrorMessage, TestLoad, ErrorMessage, load_errors(), inline() (+1 more)
+### Community 237 - "load_errors"
+Cohesion: 0.14
+Nodes (5): _error(), TestErrorMessage, TestLoad, ErrorMessage, load_errors()
 
 ### Community 281 - "test_handlers.py"
-Cohesion: 0.14
-Nodes (21): Ctx, deliveries_report(), dictionary(), products_report(), run(), test_a_day_is_left_out_only_when_the_sheet_has_orders_on_it(), test_a_sum_without_a_period_in_the_scenario_is_refused(), test_a_text_in_the_status_bar_is_a_segment_or_a_part_of_one_not_a_piece_of_a_word() (+13 more)
+Cohesion: 0.12
+Nodes (23): deliveries(), Ctx, deliveries_report(), dictionary(), products_report(), run(), test_a_day_is_left_out_only_when_the_sheet_has_orders_on_it(), test_a_sum_without_a_period_in_the_scenario_is_refused() (+15 more)
 
 ### Community 282 - "Calls"
 Cohesion: 0.14
 Nodes (7): Calls, calls(), frames(), TestAnswerFileCommand, TestClipboardAndCompare, TestRecordCommand, TestRecordInRealMode
 
-### Community 283 - "OrderModel"
-Cohesion: 0.13
-Nodes (6): OrdersSummaryMapper, OrderModel, SpySummaryRepository, _payload(), TestOrdersSummaryMapper, TestOrderModel
+### Community 283 - "ProductRowModel"
+Cohesion: 0.17
+Nodes (5): OrdersSummaryMapper, ProductRowModel, _payload(), TestOrdersSummaryMapper, TestProductRowModel
 
-### Community 284 - "recheck.yml"
+### Community 284 - "recheck"
 Cohesion: 0.12
 Nodes (15): jobs, recheck, name, on, pull_request, permissions, actions, contents (+7 more)
 
-### Community 285 - "frozen_datetime"
-Cohesion: 0.12
-Nodes (10): frozen_datetime(), _session(), test_a_request_nobody_answered_fails_the_run(), test_an_account_the_app_cannot_load_does_not_replace_the_key_the_simulation_verifies_with(), test_the_app_is_sent_through_the_proxy_for_http_too(), test_the_committed_sheet_is_the_one_of_the_test_environment(), test_what_the_app_finds_on_disk_is_what_the_world_seeded(), _world() (+2 more)
-
-### Community 286 - "maria_cacau/backend/data_source/_google_sheets.py"
-Cohesion: 0.06
-Nodes (14): _create_client(), track_api_usage(), request(), AppEnvironment, ClientFactorySpies, no_prewarm(), spies(), TestCreateClient (+6 more)
+### Community 286 - "test_real_sheets.py"
+Cohesion: 0.14
+Nodes (6): FakeHttp, RealModeRefusedError, SheetWriteRefusedError, install(), request(), _refuse_write()
 
 ### Community 287 - "Path"
 Cohesion: 0.09
 Nodes (4): TestCacheStorageCleanAll, TestCacheStorageDelete, TestCacheStorageRoot, TestCacheStorageSaveRetrieve
 
-### Community 288 - "LogSpy"
-Cohesion: 0.14
-Nodes (6): LogSpy, spy_log(), _controller(), log(), TestDeliveryControllerQueryLog, _View
+### Community 288 - "delivery/presentation/test_controller.py"
+Cohesion: 0.21
+Nodes (4): _controller(), log(), TestDeliveryControllerQueryLog, _View
 
-### Community 289 - "MemoryKeyring"
-Cohesion: 0.10
-Nodes (5): MemoryKeyring, block_system_keychain(), refuse_system(), SystemKeychainBlocked, TestUnitIsolationKeychain
+### Community 290 - "system.py"
+Cohesion: 0.15
+Nodes (6): TestHelp, Browser, browser(), clipboard(), open_dialog(), save_dialog()
 
 ### Community 291 - "settings/presentation/test_controller.py"
 Cohesion: 0.11
@@ -1031,128 +875,92 @@ Cohesion: 0.17
 Nodes (11): Antes e depois, Comandos, Dados reais, só para leitura, driver, Estrutura, Evidência: GIF, janelas de arquivo e antes e depois, Exemplo, GIF (+3 more)
 
 ### Community 293 - "SheetsRepository"
-Cohesion: 0.06
-Nodes (13): RemoveSheetAPI, SelectSheetAPI, _extract_sheet_id(), SheetsRepository, seed_sheets(), backend(), _saved(), TestSheetsRepositoryActiveAtOpening (+5 more)
+Cohesion: 0.04
+Nodes (22): SelectSheetAPI, _extract_sheet_id(), SheetsRepository, SheetModel, SheetsUseCase, SheetsViewModel, seed_sheets(), _saved() (+14 more)
 
 ### Community 294 - "ValidateTests"
 Cohesion: 0.23
 Nodes (3): run(), ValidateTests, write_run()
 
 ### Community 296 - "ReleaseSource"
-Cohesion: 0.11
-Nodes (3): release_source(), ReleaseSource, _Response
+Cohesion: 0.07
+Nodes (3): TestUpdatesOpen, ReleaseSource, _Response
 
-### Community 297 - "PageReader"
-Cohesion: 0.12
-Nodes (11): Content, _dress(), _icon(), _list(), _one_line(), PageReader, _split(), Step (+3 more)
+### Community 297 - "._section"
+Cohesion: 0.14
+Nodes (5): Content, _one_line(), _split(), Step, macro()
 
 ### Community 298 - "policies"
 Cohesion: 0.20
 Nodes (9): policies, actions/*, Kings-Platform/*, Maria-Cacau/*, rules, self-repository, unpinned-uses, disable (+1 more)
 
 ### Community 299 - "UpdatesScreen"
-Cohesion: 0.16
-Nodes (5): download_ready(), TestUpdatesInstall, busy_query(), Installer, QueryGate
+Cohesion: 0.10
+Nodes (5): UpdatesId, download_ready(), TestUpdatesInstall, UpdatesScreen, Installer
 
-### Community 302 - "BackendError"
-Cohesion: 0.09
-Nodes (10): BackendError, generic_mapper(), translate(), handle_backend_error(), handle_data_source_error(), handle_unexpected_error(), TestBackendErrorBody, TestGenericMapper (+2 more)
-
-### Community 304 - "test_scope_premerge.py"
+### Community 304 - "judge"
 Cohesion: 0.19
-Nodes (5): judge(), Clock, JudgeTests, run(), WaitTests
+Nodes (7): fetch(), judge(), PremergeError, wait(), JudgeTests, run(), WaitTests
 
 ### Community 305 - "opening.py"
-Cohesion: 0.06
-Nodes (16): status(), date_mask(), mask(), barra(), botao(), pedidos_em_dias(), _pieces(), abrir() (+8 more)
+Cohesion: 0.10
+Nodes (12): status(), abrir(), autenticada(), certificado_ilegivel(), _configured(), erro_vazio(), janela_usavel(), padrao() (+4 more)
 
 ### Community 306 - "test_helpers.py"
 Cohesion: 0.06
-Nodes (12): _decimal(), format_brl(), format_datetime(), format_relative_datetime(), format_size_progress(), machine_zone(), TestFormatBrl, TestFormatDatetime (+4 more)
+Nodes (11): _decimal(), format_datetime(), format_relative_datetime(), format_size_progress(), machine_zone(), TestFormatBrl, TestFormatDatetime, TestFormatInt (+3 more)
 
-### Community 329 - "sheet/test_main.py"
-Cohesion: 0.12
-Nodes (8): sheet_ids(), main(), _run(), sheets(), TestCertificate, TestEnvironment, TestFillAndCheck, TestTable
+### Community 330 - "AppCoordinator"
+Cohesion: 0.07
+Nodes (10): AppCoordinator, MainWindow, find_main_window(), main_window(), CallCounter, launched(), run(), TestAppCoordinatorLaunch (+2 more)
 
-### Community 330 - "app.py"
-Cohesion: 0.14
-Nodes (7): MainWindow, AppSession, find_main_window(), main_window(), open_app_with(), reopen_app(), restore_standard_state()
-
-### Community 331 - "test_access.py"
-Cohesion: 0.21
-Nodes (4): empty_keychain(), encoded(), TestConnect, TestCredentials
-
-### Community 333 - "DSDialog"
-Cohesion: 0.10
-Nodes (6): DSDialog, DSDialogIcon, DSDialogModel, AuthController, AuthView, AuthViewModel
-
-### Community 335 - "Summary"
-Cohesion: 0.40
-Nodes (4): Arquitetura, Fluxo de erro, Fluxo principal, Summary
-
-### Community 336 - "address/response/example.json"
-Cohesion: 0.15
-Nodes (12): area_code, city, complement, ibge_code, neighborhood, region, $schema, state (+4 more)
-
-### Community 337 - "sheet/test_route.py"
-Cohesion: 0.27
-Nodes (3): remove_sheet(), select_sheet(), SheetService
-
-### Community 338 - "generator.py"
-Cohesion: 0.24
-Nodes (3): differences(), fill(), _tab()
-
-### Community 339 - "App"
-Cohesion: 0.08
-Nodes (3): App, Element, toy()
+### Community 333 - "AuthController"
+Cohesion: 0.11
+Nodes (4): AuthUseCase, AuthController, AuthView, AuthViewModel
 
 ### Community 342 - "notion.py"
 Cohesion: 0.19
 Nodes (11): api_call(), call(), explain(), normalize(), order_key(), plain(), read_all(), scenario_from_page() (+3 more)
 
-### Community 343 - "Errors"
-Cohesion: 0.11
-Nodes (10): load(), build(), TestLoadNews, build(), Errors, load_news(), Novelty, Version (+2 more)
+### Community 343 - "PageReader"
+Cohesion: 0.13
+Nodes (10): load(), build(), TestLoadNews, build(), load_news(), Novelty, Version, _version() (+2 more)
 
 ### Community 344 - "ErrorModel"
 Cohesion: 0.05
-Nodes (14): AppError, certificado_limpo(), certificado_ok(), http_error(), planilha_conectada(), planilha_ok(), unexpected_error(), ErrorModel (+6 more)
+Nodes (16): AppError, certificado_limpo(), certificado_ok(), http_error(), planilha_conectada(), planilha_ok(), unexpected_error(), ErrorModel (+8 more)
 
 ### Community 345 - "RunWithFakeAppTests"
 Cohesion: 0.16
 Nodes (3): covered(), RunWithFakeAppTests, problems()
 
-### Community 346 - "fake_app_info"
-Cohesion: 0.15
-Nodes (4): fake_app_info(), h(), TestUpdatesViewModelEnabled, TestUpdatesViewModelPendingInstall
-
-### Community 347 - "BackendServer"
-Cohesion: 0.13
-Nodes (3): delete_sheet(), TestBackendServerUsageLog, UsageService
-
 ### Community 348 - "reading.py"
 Cohesion: 0.15
 Nodes (10): compact(), crop(), find_words(), has_badge(), ocr_rows(), ocr_words(), pixels(), read_label_count_pairs() (+2 more)
 
-### Community 349 - "types"
-Cohesion: 0.16
-Nodes (4): launched(), test_app_name_is_the_one_the_installer_knows(), test_other_platforms_create_no_mutex(), test_windows_creates_the_mutex_the_installer_waits_on()
+### Community 349 - "test_main.py"
+Cohesion: 0.15
+Nodes (5): main(), launched(), test_app_name_is_the_one_the_installer_knows(), test_other_platforms_create_no_mutex(), test_windows_creates_the_mutex_the_installer_waits_on()
 
 ### Community 350 - "site.js"
 Cohesion: 0.16
 Nodes (20): element(), filter, filterErrors(), findPages(), header, IGNORED, mark(), matches() (+12 more)
 
 ### Community 351 - "TestDataModeSelection"
-Cohesion: 0.21
-Nodes (4): TestDataMode, TestDataModeSelection, environment(), violations()
+Cohesion: 0.11
+Nodes (7): TestDataMode, TestDataModeSelection, environment(), prepare_data(), real_data_dir(), real_dir_of(), violations()
 
 ### Community 352 - "regression"
 Cohesion: 0.09
 Nodes (21): jobs, regression, name, on, pull_request, permissions, checks, contents (+13 more)
 
-### Community 353 - "broken_links"
+### Community 353 - "docs_site/__main__.py"
 Cohesion: 0.07
-Nodes (17): folders(), TestBrokenLinks, TestUnfinished, app(), _errors(), _site(), TestGoneCodes, TestMissingHelp (+9 more)
+Nodes (16): folders(), TestBrokenLinks, TestUnfinished, broken_links(), _codes(), gone_codes(), _Links, missing_help() (+8 more)
+
+### Community 354 - "HTTPMethod"
+Cohesion: 0.07
+Nodes (7): HTTPMethod, ConnectAuthAPI, ConnectMetaAPI, DisconnectAuthAPI, DisconnectMetaAPI, RemoveSheetAPI, open_app_with()
 
 ### Community 355 - "gitflow-sync.yml"
 Cohesion: 0.18
@@ -1162,29 +970,25 @@ Nodes (10): secrets, uses, jobs, gitflow-sync, name, on, push, permissions (+2 m
 Cohesion: 0.17
 Nodes (5): read(), TestBlocks, TestErrors, TestLook, TestSections
 
-### Community 359 - "Planilha de teste"
-Cohesion: 0.40
-Nodes (4): Conta e chave, Criar outra planilha, Planilha de teste, Refazer a conta de teste
-
 ### Community 361 - "regression/test_phrases.py"
 Cohesion: 0.13
 Nodes (6): Ctx, dictionary(), run_given(), test_a_given_that_states_data_is_checked_against_the_fake_sheet(), test_a_line_is_matched_whole_so_extra_text_is_an_unknown_phrase(), test_singular_plural_and_lists_of_any_length_are_the_same_phrase_with_other_values()
 
-### Community 362 - "pytest"
-Cohesion: 0.05
-Nodes (30): FakeLaunch, FakeProcess, launch(), install(), temp_root(), TestOpenSession, TestSessionState, TestRealLifecycle (+22 more)
+### Community 362 - "driver/session.py"
+Cohesion: 0.04
+Nodes (36): install_tools(), FakeProcess, launch(), temp_root(), TestOpenSession, TestSessionState, TestRealLifecycle, call_in_thread() (+28 more)
 
 ### Community 363 - "wiki-sync"
 Cohesion: 0.12
 Nodes (15): jobs, wiki-sync, name, on, pull_request, permissions, contents, types (+7 more)
 
 ### Community 364 - "accept"
-Cohesion: 0.27
-Nodes (3): accept(), AcceptJobTests, run_dir()
+Cohesion: 0.22
+Nodes (4): accept(), AcceptJobTests, opener(), run_dir()
 
-### Community 365 - "unexpected_error"
-Cohesion: 0.07
-Nodes (11): NoCachedCredentialsError, DeliveryViewData, AppError, certificado_limpo(), certificado_ok(), http_error(), planilha_conectada(), planilha_ok() (+3 more)
+### Community 365 - "Maria-Cacau-Contagem/maria_cacau/core/error/errors.py"
+Cohesion: 0.18
+Nodes (5): AppError, certificado_limpo(), certificado_ok(), planilha_conectada(), planilha_ok()
 
 ### Community 367 - "with"
 Cohesion: 0.17
@@ -1202,13 +1006,17 @@ Nodes (9): concurrency, cancel-in-progress, group, env, PYTHONUTF8, REFERENCES_D
 Cohesion: 0.20
 Nodes (10): steps, GH_TOKEN, HEAD_REF, IDS, RUN_DIR, RUN_ID, env, id (+2 more)
 
-### Community 374 - "maria_cacau/features/auth/data/repository.py"
-Cohesion: 0.07
-Nodes (10): AuthUseCase, install_backend(), write_bytes(), backend(), backend(), backend(), TestAuthUseCaseClear, TestAuthUseCaseConfigure (+2 more)
+### Community 373 - "FileCipher"
+Cohesion: 0.08
+Nodes (8): default_cipher(), DPAPICipher, FileCipher, PlainCipher, TestDefaultCipher, TestDPAPICipher, TestFileCipher, TestPlainCipher
 
-### Community 375 - "test_validate_verdict.py"
-Cohesion: 0.09
-Nodes (10): compare_files(), diff_image(), mask_array(), metrics(), ComposeTests, red_pixels(), needs(), ResultTests (+2 more)
+### Community 374 - "AuthUseCase"
+Cohesion: 0.10
+Nodes (8): AuthUseCase, write_bytes(), backend(), TestAuthUseCaseClear, TestAuthUseCaseConfigure, TestAuthUseCaseConfigureOverExisting, TestAuthUseCaseConfigureRestoresSheet, TestAuthUseCaseMeta
+
+### Community 375 - "environment.py"
+Cohesion: 0.05
+Nodes (22): _discard(), _resolve_data_dir(), compare_files(), diff_image(), mask_array(), metrics(), ComposeTests, red_pixels() (+14 more)
 
 ### Community 377 - "shared/test_report.py"
 Cohesion: 0.14
@@ -1223,16 +1031,12 @@ Cohesion: 0.29
 Nodes (7): run-id, on, workflow_dispatch, description, required, type, inputs
 
 ### Community 382 - "Path"
-Cohesion: 0.19
-Nodes (9): quoted(), TestRealIsolation, canary_path(), home_path(), prepare_directories(), _quote(), _same(), sandbox_profile() (+1 more)
+Cohesion: 0.09
+Nodes (13): TestIsolationSandbox, quoted(), TestRealIsolation, canary_path(), prepare_directories(), _quote(), real_homes(), _same() (+5 more)
 
 ### Community 384 - "Frases que o teste entende"
 Cohesion: 0.33
 Nodes (5): Dado (o ponto de partida), Então (o que a tela mostra), Frases que o teste entende, Quando (o que a pessoa faz), Tipos de valor
-
-### Community 385 - "access.py"
-Cohesion: 0.15
-Nodes (6): connect(), credentials(), _from_keychain(), open_sheet(), SheetAccessError, _write_certificate()
 
 ### Community 386 - "ids"
 Cohesion: 0.40
@@ -1246,25 +1050,21 @@ Nodes (3): check(), markdown(), promises()
 Cohesion: 0.28
 Nodes (4): NotionError, read(), denied(), ScenariosTests
 
-### Community 395 - "_config"
-Cohesion: 0.29
-Nodes (3): clean_config(), clean_config(), _config()
-
-### Community 396 - "Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/payments/service.py"
-Cohesion: 0.15
-Nodes (5): _cast_numeric(), PaymentsRepository, _to_dataframe(), PaymentsMapper, PaymentsService
+### Community 396 - "payments/service.py"
+Cohesion: 0.10
+Nodes (6): _cast_numeric(), PaymentsRepository, _to_dataframe(), get_payments_pendent(), PaymentsMapper, PaymentsService
 
 ### Community 397 - "resolution.py"
 Cohesion: 0.57
 Nodes (4): DEVMODE, main(), modes(), size()
 
-### Community 398 - "ReleaseModel"
-Cohesion: 0.09
-Nodes (4): ReleaseModel, InstallUseCaseSpy, UseCaseSpy, _download_zip()
+### Community 398 - "UseCaseSpy"
+Cohesion: 0.08
+Nodes (5): UpdatesSignals, DeferredExecutor, frozen_now(), InstallUseCaseSpy, UseCaseSpy
 
 ### Community 399 - "DayModel"
-Cohesion: 0.26
-Nodes (6): DayModel, _make_day_band(), _make_day_group(), _make_group_header(), _make_group_table(), _make_order_group()
+Cohesion: 0.20
+Nodes (7): DayModel, _make_day_band(), _make_day_group(), _make_group_header(), _make_group_table(), _make_order_group(), TestDayModel
 
 ### Community 400 - "write"
 Cohesion: 0.29
@@ -1274,21 +1074,25 @@ Nodes (3): frame(), TestWrite, write()
 Cohesion: 0.19
 Nodes (4): _controller(), log(), TestSummaryControllerQueryLog, _View
 
-### Community 403 - "SummaryStatsModel"
-Cohesion: 0.33
+### Community 403 - "maria_cacau/features/home/sub_features/summary/domain/models.py"
+Cohesion: 0.27
 Nodes (3): format_int(), SummaryStatsModel, TestSummaryStatsModel
 
-### Community 404 - "compare"
-Cohesion: 0.42
-Nodes (3): save(), TestCompare, compare()
+### Community 404 - "winapp.py"
+Cohesion: 0.17
+Nodes (4): save(), TestCompare, compare(), _open()
 
-### Community 414 - "wait"
-Cohesion: 0.33
-Nodes (4): fetch(), PremergeError, wait(), opener()
+### Community 410 - "maria_cacau/features/home/sub_features/delivery/presentation/controller.py"
+Cohesion: 0.07
+Nodes (9): FeatureEvents, DeliverySignals, DeliveryController, FeatureEvents, SummarySignals, SummaryController, ReportControllerMixin, _ReportResult (+1 more)
 
-### Community 415 - "original"
-Cohesion: 0.29
-Nodes (3): gated(), original(), answer()
+### Community 413 - "World"
+Cohesion: 0.15
+Nodes (4): World, one_line_scenario(), SnapAndClaimTests, toy()
+
+### Community 415 - "main"
+Cohesion: 0.12
+Nodes (12): gated(), files(), answers(), original(), TestFileAnswers, Answered, FileAnswers, answer() (+4 more)
 
 ### Community 417 - "Delivery"
 Cohesion: 0.40
@@ -1296,23 +1100,23 @@ Nodes (4): Arquitetura, Delivery, Fluxo de erro, Fluxo principal
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `maria-cacau`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3459 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **184 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2698 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **165 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `DSDialog` connect `DSDialog` to `DeliveryView`, `.log`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+- **Why does `DriverError` connect `DriverError` to `write`, `Command`, `winapp.py`, `main`, `start`, `main`, `driver`, `DriverWindow`, `test_network.py`, `Path`, `Driver`, `refuse_output`, `test_actions.py`, `Recorder`, `success`, `driver/session.py`, `build_environment`, `test_driver_evidence.py`, `driver/cli.py`, `Path`, `MonkeyPatch`, `NetworkCommands`?**
+  _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **Are the 41 inferred relationships involving `DriverError` (e.g. with `TestDriverPress` and `Calls`) actually correct?**
   _`DriverError` has 41 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `maria-cacau` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Maria-Cacau-Contagem/maria_cacau/backend/data_source/errors/_errors.py` be split into smaller, more focused modules?**
+- **Should `data_source/errors/_errors.py` be split into smaller, more focused modules?**
   _Cohesion score 0.09615384615384616 - nodes in this community are weakly interconnected._
-- **Why does `_SheetsSection` connect `_SheetsSection` to `screens/updates.py`, `SettingsScreen`, `settings/domain/test_use_case.py`, `SettingsView`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
-- **Are the 15 inferred relationships involving `UpdatesScreen` (e.g. with `download_ready()` and `failed_twice()`) actually correct?**
-  _`UpdatesScreen` has 15 INFERRED edges - model-reasoned connections that need verification._
-- **Should `Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/summary/domain/models.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.04855769230769231 - nodes in this community are weakly interconnected._
+- **Why does `main()` connect `test_main.py` to `LogSpy`, `AppCoordinator`, `AppCoordinator`, `AuthController`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+- **Are the 29 inferred relationships involving `BackendSpy` (e.g. with `backend()` and `TestAuthRepositoryClear`) actually correct?**
+  _`BackendSpy` has 29 INFERRED edges - model-reasoned connections that need verification._
+- **Should `Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/delivery/domain/models.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.05323653962492438 - nodes in this community are weakly interconnected._

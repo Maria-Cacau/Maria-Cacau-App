@@ -1,8 +1,12 @@
 """Diálogos exibidos entre a escolha de atualizar e o fechamento do app."""
 
-from mc_designsystem.components import (DSDialog, DSDialogAction,
-                                        DSDialogActionRole, DSDialogModel,
-                                        DSProgressBar)
+from mc_designsystem.components import (
+    DSDialog,
+    DSDialogAction,
+    DSDialogActionRole,
+    DSDialogModel,
+    DSProgressBar,
+)
 from PyQt6.QtWidgets import QWidget
 
 from maria_cacau import __app_name__

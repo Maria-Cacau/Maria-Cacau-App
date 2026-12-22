@@ -77,7 +77,7 @@ como Meta, Google OAuth e Google Sheets e derruba qualquer outro host. Nada sai 
 simulador (`SIMULATION.meta_events()`). `netmock/requirements.txt` fixa o `mitmproxy` e é instalado só quando o primeiro cenário pede.
 
 `netmock/sheet.json` é a planilha falsa do ambiente de teste; o teste unitário `tests/unit/regression/test_netmock_sheet.py` falha se ela
-ficar diferente de `maria_cacau.testing.data`. As datas de 1º pagamento dos pedidos da Meta (91xxx) são deslocadas para hoje a cada
+ficar diferente de `maria_cacau_backend.testing.data`. As datas de 1º pagamento dos pedidos da Meta (91xxx) são deslocadas para hoje a cada
 início, então a janela de 7 dias vale em qualquer dia. `steps/world.py` lê essa mesma planilha para conferir cada `Dado` e para calcular o que a tela deve mostrar. Pedidos de Produtos e Entregas têm datas fixas de dez/2026 e jan/2027 e as
 consultas informam a data, então não dependem de "hoje".
 

@@ -8,9 +8,14 @@ Fora deste arquivo: o filtro de pendência (backend) e o erro HTTP (repositório
 """
 
 from maria_cacau.features.home.sub_features.delivery.data.mapper import (
-    DeliveriesMapper, PaymentsMapper)
+    DeliveriesMapper,
+    PaymentsMapper,
+)
 from maria_cacau.features.home.sub_features.delivery.domain.models import (
-    DeliveriesSummary, DeliveryCount, PendentRowModel)
+    DeliveriesSummary,
+    DeliveryCount,
+    PendentRowModel,
+)
 from tests.mocks.reports import json_response
 
 

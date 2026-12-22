@@ -11,8 +11,13 @@ from mc_designsystem.components import DSAreaInput, DSDateInput, DSTextInput
 from PyQt6.QtCore import QPoint, Qt, QTimer
 from PyQt6.QtGui import QImage, QKeySequence, QPainter
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import (QApplication, QLineEdit, QPlainTextEdit,
-                             QScrollArea, QWidget)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QLineEdit,
+    QPlainTextEdit,
+    QScrollArea,
+    QWidget,
+)
 
 from . import locate
 from .describe import describe, read_value

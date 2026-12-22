@@ -33,9 +33,18 @@ from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
 from maria_cacau.core.storage._file import FileStorage
 from tests.mocks.driver import DriverWindow, RequestSignals
 from tests.mocks.network import RecordingClient
-from tools.driver import (cli, data_mode, isolation, lifecycle, locate,
-                          output_guard, real_meta, real_network, runner,
-                          session)
+from tools.driver import (
+    cli,
+    data_mode,
+    isolation,
+    lifecycle,
+    locate,
+    output_guard,
+    real_meta,
+    real_network,
+    runner,
+    session,
+)
 from tools.driver.actions import Driver
 from tools.driver.network import NetworkCommands
 from tools.driver.protocol import Command, DriverError
@@ -134,9 +143,10 @@ class TestInstallLocks:
         try:
             assert patches.missing() == []
             assert FileStorage.save.__name__ == "file_save"
-            from maria_cacau.backend.data_source import _google_sheets
-            from maria_cacau.backend.features.orders.subfeatures.conversion.meta import \
-                MetaRepository
+            from maria_cacau_backend.data_source import _google_sheets
+            from maria_cacau_backend.features.orders.subfeatures.conversion.meta import (
+                MetaRepository,
+            )
             assert _google_sheets._SCOPES == ["https://www.googleapis.com/auth/spreadsheets.readonly"]
             assert MetaRepository.send_event.__name__ == "_refuse"
         finally:

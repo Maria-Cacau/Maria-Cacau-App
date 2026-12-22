@@ -19,8 +19,7 @@ import pytest
 from PyQt6.QtNetwork import QLocalSocket
 
 from tools.driver import client, session
-from tools.driver.protocol import (Command, DriverError, decode, failure,
-                                   success)
+from tools.driver.protocol import Command, DriverError, decode, failure, success
 from tools.driver.server import DriverServer
 
 

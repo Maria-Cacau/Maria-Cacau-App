@@ -43,8 +43,7 @@ def reopen_app(qtbot) -> None:
     from maria_cacau.core.bus import bus
     from maria_cacau.core.session import AppSession, session
     from maria_cacau.features import AppInitUseCase
-    from maria_cacau.features.home.sub_features.settings.domain.signals import \
-        signals
+    from maria_cacau.features.home.sub_features.settings.domain.signals import signals
 
     vars(session).update(vars(AppSession()))
     AppInitUseCase().initialize()
@@ -56,8 +55,7 @@ def open_app_with(qtbot, *, certificate: bool = True, sheet: bool = True) -> Non
     """Abre o app como num processo novo sobre o estado guardado dado: o backend começa sem
     credencial nem planilha e a inicialização de verdade o reconstrói a partir do que há guardado."""
     from maria_cacau.core.environment import DATA_DIR
-    from maria_cacau.core.storage import (CacheStorage, SecurityStorage,
-                                          StorageKey)
+    from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
     from maria_cacau.features.auth.data.apis import DisconnectAuthAPI
     from maria_cacau.features.sheets.data.apis import RemoveSheetAPI
 
@@ -77,8 +75,7 @@ def restore_standard_state(qtbot) -> None:
     """Devolve o app ao estado inicial do ambiente de teste: armazenamento semeado, sessão, backend e
     barra de status reinicializados pelo mesmo caminho de abertura."""
     from maria_cacau.core.environment import DATA_DIR
-    from maria_cacau.core.storage import (CacheStorage, SecurityStorage,
-                                          StorageKey)
+    from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
     from maria_cacau.testing import seed_storage
 
     SecurityStorage().delete(StorageKey.META_ACCESS_TOKEN)

@@ -1,5 +1,5 @@
 """Estado global do app zerado e devolvido: pasta de dados, cofre, índices dos storages, sessão,
-clientes de rede e da planilha e dublês de `maria_cacau.testing`.
+clientes de rede e, no pacote do backend, ambiente, observador, planilha, credencial da Meta e dublês.
 
 Os índices são rastreados na criação (custa nada por teste); varrer o heap com `gc` a cada teste
 custa ~7 ms, o que dobraria o tempo dos testes unitários.
@@ -12,12 +12,18 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from maria_cacau.backend.data_source import data_source
+from maria_cacau_backend import Environment
+from maria_cacau_backend._runtime import runtime
+from maria_cacau_backend.data_source import data_source
+from maria_cacau_backend.features.meta import meta_session
+from maria_cacau_backend.testing import reset_faults, reset_meta_post
+
 from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.network import _config as network
+from maria_cacau.core.observability import observability
 from maria_cacau.core.session import AppSession, session
 from maria_cacau.core.storage._index import StorageIndex
-from maria_cacau.testing import memory_keyring, reset_faults, reset_meta_post
+from maria_cacau.testing import memory_keyring
 
 _KEPT_FILES = {"logs.log"}
 _DATA_SOURCE_FIELDS = ("_client", "_sheet_id", "_vm")
@@ -67,6 +73,8 @@ def isolated_state() -> Iterator[None]:
     saved_override = network._override_client
     saved_active = network._active_client
     saved_source = _data_source_state()
+    saved_meta = meta_session.current()
+    saved_runtime = (runtime.environment, runtime.observer)
 
     _replace_data_files({})
     memory_keyring._store.clear()
@@ -76,6 +84,8 @@ def isolated_state() -> Iterator[None]:
     network._override_client = None
     network._active_client = None
     vars(data_source).update(dict.fromkeys(_DATA_SOURCE_FIELDS))
+    meta_session.clear()
+    runtime.configure(Environment.TEST, observability)
     reset_faults()
     reset_meta_post()
     try:
@@ -84,6 +94,10 @@ def isolated_state() -> Iterator[None]:
         reset_faults()
         reset_meta_post()
         vars(data_source).update(saved_source)
+        meta_session.clear()
+        if saved_meta is not None:
+            meta_session.set(saved_meta)
+        runtime.configure(*saved_runtime)
         network._active_client = saved_active
         network._override_client = saved_override
         _replace_data_files(files)

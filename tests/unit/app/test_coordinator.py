@@ -4,17 +4,20 @@ Cenários:
 - no ambiente de teste, o estado inicial falso é semeado uma vez antes de ligar o backend;
 - em produção, nada é semeado: o app abre com o que o usuário já tem salvo;
 - nos dois casos o backend é ligado à rede local e a janela é mostrada;
+- o backend recebe o ambiente do app e o log dele;
 - a inicialização é agendada uma vez, sem espera, e só depois de a janela aparecer.
 
 Fora deste arquivo: a abertura da janela de verdade (testes de tela) e a inicialização (`AppInitUseCase`).
 """
 
 import pytest
+from maria_cacau_backend import Environment
 
 from maria_cacau import testing
 from maria_cacau.app import coordinator as coordinator_module
 from maria_cacau.app.coordinator import AppCoordinator
 from maria_cacau.core.environment import AppEnvironment
+from maria_cacau.core.observability import observability
 
 
 class WindowSpy:
@@ -87,6 +90,21 @@ class TestAppCoordinatorLaunch:
         assert seed.calls == []
         assert len(configure.calls) == 1
         assert window.shown == 1
+
+    @pytest.mark.parametrize("environment", list(AppEnvironment))
+    def test_backend_gets_the_app_environment_and_log(
+        self, launched, monkeypatch: pytest.MonkeyPatch, environment: AppEnvironment,
+    ) -> None:
+        """Ambiente errado faria um teste falar com o Google, ou a loja ver dado falso."""
+        # Given
+        server = CallCounter()
+        monkeypatch.setattr(coordinator_module, "BackendServer", server)
+
+        # When
+        launched(environment)
+
+        # Then
+        assert server.calls == [((Environment(environment), observability), {})]
 
     def test_initialization_is_scheduled_after_the_window_is_shown(
         self, launched, monkeypatch: pytest.MonkeyPatch,

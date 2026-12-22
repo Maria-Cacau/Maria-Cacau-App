@@ -109,11 +109,12 @@ keyring.set_keyring(WinVaultKeyring())
 ```
 
 O design system vem do pacote `mc-designsystem` (PyPI, versão fixa no `pyproject.toml`), que carrega
-dados próprios (ícone do dialog em `mc_designsystem/assets`). Por isso `include-package-data` na
-chamada da action precisa listar os dois pacotes, separados por espaço:
+dados próprios (ícone do dialog em `mc_designsystem/assets`), e o back vem do `maria-cacau-backend`, com os
+`schema.json` das respostas. Por isso `include-package-data` na chamada da action precisa listar os três
+pacotes, separados por espaço:
 
 ```yaml
-include-package-data: tzdata mc_designsystem
+include-package-data: tzdata mc_designsystem maria_cacau_backend
 ```
 
 Ao adicionar uma dependência que lê dados do próprio pacote ou descobre plugins dinamicamente,

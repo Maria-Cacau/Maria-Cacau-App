@@ -12,8 +12,12 @@ Fora deste arquivo: a soma dos produtos (caso de uso) e o desenho das telas.
 import pytest
 
 from maria_cacau.features.home.sub_features.summary.domain.models import (
-    DayModel, OrderModel, ProductRowModel, ProductsSummaryModel,
-    SummaryStatsModel)
+    DayModel,
+    OrderModel,
+    ProductRowModel,
+    ProductsSummaryModel,
+    SummaryStatsModel,
+)
 
 
 class TestProductRowModel:

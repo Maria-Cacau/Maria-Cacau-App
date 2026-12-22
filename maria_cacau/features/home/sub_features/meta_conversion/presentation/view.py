@@ -1,19 +1,37 @@
 """View da feature Meta Conversion: busca de um pedido, situação do envio e botão de envio."""
 
-from mc_designsystem.components import (DSButton, DSButtonState, DSButtonType,
-                                        DSContainer, DSDetailList, DSDetailRow,
-                                        DSEmptyState, DSImage, DSInputGroup,
-                                        DSLabel, DSNotice, DSScrollArea,
-                                        DSSectionHeader, DSTextInput)
+from typing import override
+
+from mc_designsystem.components import (
+    DSButton,
+    DSButtonState,
+    DSButtonType,
+    DSContainer,
+    DSDetailList,
+    DSDetailRow,
+    DSEmptyState,
+    DSImage,
+    DSInputGroup,
+    DSLabel,
+    DSNotice,
+    DSScrollArea,
+    DSSectionHeader,
+    DSTextInput,
+)
 from mc_designsystem.tokens import LAYOUT, DSIcon, DSLabelStyle, DSStatusType
 from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtGui import QShowEvent
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from maria_cacau.assets import strings
 from maria_cacau.core.ids import MetaId
 
-from ..domain.models import (ConversionNoticeModel, ConversionRowModel,
-                             ConversionScreenModel, NoticeLevel)
+from ..domain.models import (
+    ConversionNoticeModel,
+    ConversionRowModel,
+    ConversionScreenModel,
+    NoticeLevel,
+)
 
 _ROW_SPACING = 4
 _LABEL_WIDTH = 180
@@ -27,6 +45,7 @@ _STATUS = {
 
 
 class MetaConversionView(QWidget):
+    opened           = pyqtSignal()
     search_requested = pyqtSignal()
     send_requested   = pyqtSignal()
 
@@ -35,6 +54,13 @@ class MetaConversionView(QWidget):
         self._setup_ui()
 
     ## MARK: - Life Cycle
+
+    @override
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        # `spontaneous` é o sistema devolvendo a janela (minimizada, por exemplo), não a entrada na área.
+        if not event.spontaneous():
+            self.opened.emit()
 
     def _setup_ui(self) -> None:
         self._setup_components()

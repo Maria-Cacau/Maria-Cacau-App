@@ -2,10 +2,19 @@
 
 from datetime import datetime
 
-from mc_designsystem.components import (DSButton, DSButtonState, DSButtonType,
-                                        DSButtonWidth, DSContainer,
-                                        DSDetailList, DSDetailRow, DSImage,
-                                        DSLabel, DSNotice, DSSectionHeader)
+from mc_designsystem.components import (
+    DSButton,
+    DSButtonState,
+    DSButtonType,
+    DSButtonWidth,
+    DSContainer,
+    DSDetailList,
+    DSDetailRow,
+    DSImage,
+    DSLabel,
+    DSNotice,
+    DSSectionHeader,
+)
 from mc_designsystem.tokens import LAYOUT, DSIcon, DSLabelStyle, DSStatusType
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget

@@ -7,8 +7,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from . import (compare, data_mode, evidence_cli, lifecycle, output_guard,
-               session)
+from . import compare, data_mode, evidence_cli, lifecycle, output_guard, session
 from .client import call
 from .element import Element
 from .protocol import Command, DriverError

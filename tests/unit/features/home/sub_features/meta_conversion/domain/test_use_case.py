@@ -14,6 +14,10 @@ Cenários de `get_order`:
 Cenários de `send`:
 - envia o número e devolve a data do dia da loja em dd/mm/aa; se o envio falha, o erro passa.
 
+Cenários de `connect`:
+- entrar de novo na área e enviar não repetem o `PUT /meta`; quem envia sem ter conectado conecta antes;
+- falha ou credencial ausente deixam a sessão sem Meta, e a próxima tentativa envia.
+
 Fora deste arquivo: a regra do estado em si (models), o corpo da resposta (mapper) e a tela.
 """
 
@@ -21,14 +25,22 @@ from datetime import UTC, datetime
 
 import pytest
 
-from maria_cacau.features.home.sub_features.meta_conversion.domain import \
-    use_case as use_case_module
-from maria_cacau.features.home.sub_features.meta_conversion.domain.models import \
-    NoticeLevel
-from maria_cacau.features.home.sub_features.meta_conversion.domain.use_case import \
-    MetaConversionUseCase
+from maria_cacau.core import session
+from maria_cacau.core.error import ErrorModel
+from maria_cacau.core.network import HTTPMethod
+from maria_cacau.features.home.sub_features.meta_conversion.domain import (
+    use_case as use_case_module,
+)
+from maria_cacau.features.home.sub_features.meta_conversion.domain.models import (
+    NoticeLevel,
+)
+from maria_cacau.features.home.sub_features.meta_conversion.domain.use_case import (
+    MetaConversionUseCase,
+)
+from maria_cacau.testing import seed_meta_credentials
 from tests.mocks.clock import frozen_datetime
 from tests.mocks.orders import conversion_order
+from tests.mocks.settings import BackendSpy, install_backend
 
 NOON = datetime(2026, 12, 13, 15, 0, tzinfo=UTC)
 
@@ -280,3 +292,59 @@ class TestMetaConversionUseCaseSend:
         # When / Then
         with pytest.raises(RuntimeError):
             use_case.send("91001,0")
+
+
+class TestMetaConversionUseCaseConnect:
+    @pytest.fixture
+    def backend(self) -> BackendSpy:
+        return install_backend()
+
+    def test_credentials_go_once_per_session(self, backend: BackendSpy) -> None:
+        """Entrar duas vezes na área e enviar um pedido: um `PUT /meta` só."""
+        # Given
+        seed_meta_credentials()
+        use_case = MetaConversionUseCase()
+
+        # When
+        use_case.connect()
+        MetaConversionUseCase().connect()
+        use_case.send("91001,0")
+
+        # Then
+        assert backend.calls() == [(HTTPMethod.PUT, "/meta"), (HTTPMethod.PUT, "/orders/91001%2C0/conversion")]
+
+    def test_sending_without_connection_connects_first(self, backend: BackendSpy) -> None:
+        """O certificado pode mudar com a tela da Meta já aberta."""
+        # Given
+        seed_meta_credentials()
+
+        # When
+        MetaConversionUseCase().send("91001,0")
+
+        # Then
+        assert backend.calls()[0] == (HTTPMethod.PUT, "/meta")
+
+    def test_failure_is_tried_again_on_the_next_entry(self, backend: BackendSpy) -> None:
+        # Given
+        seed_meta_credentials()
+        use_case = MetaConversionUseCase()
+        backend.answer(422, {"code": "DS04", "user_message": "u", "dev_message": "d"})
+        with pytest.raises(ErrorModel):
+            use_case.connect()
+        assert session.is_meta_connected is False
+        backend.answer(200)
+
+        # When
+        use_case.connect()
+
+        # Then
+        assert session.is_meta_connected is True
+        assert backend.calls() == [(HTTPMethod.PUT, "/meta")] * 2
+
+    def test_missing_credentials_leave_the_session_without_meta(self, backend: BackendSpy) -> None:
+        # When
+        MetaConversionUseCase().connect()
+
+        # Then
+        assert session.is_meta_connected is False
+        assert backend.requests == []

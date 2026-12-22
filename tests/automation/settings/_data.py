@@ -1,6 +1,7 @@
 """Dados comuns dos testes de Configurações."""
 
-from maria_cacau.testing.data import SHEET_ID, SHEET_NAME
+from maria_cacau_backend.testing.data import SHEET_ID, SHEET_NAME
+
 from tests.support.screens.settings import SheetRow
 
 OTHER_ID = "outra-planilha"

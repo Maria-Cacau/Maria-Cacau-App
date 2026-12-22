@@ -12,10 +12,17 @@ Cenários:
 """
 
 import pytest
-from mc_designsystem.components import (DSDialog, DSDialogAction,
-                                        DSDialogActionRole, DSDialogModel,
-                                        DSLabel, DSNavGroup, DSNavItem,
-                                        DSSidebar, DSTextInput)
+from mc_designsystem.components import (
+    DSDialog,
+    DSDialogAction,
+    DSDialogActionRole,
+    DSDialogModel,
+    DSLabel,
+    DSNavGroup,
+    DSNavItem,
+    DSSidebar,
+    DSTextInput,
+)
 from PyQt6.QtWidgets import QWidget
 
 from tests.mocks.driver import DriverWindow
