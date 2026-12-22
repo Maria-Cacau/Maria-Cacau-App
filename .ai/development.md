@@ -107,6 +107,9 @@ o import funciona como antes. Com `test_event_code`, todo envio vai para a área
 planilha grava `Teste` — **o arquivo distribuído para uso real não leva esse campo**. O arquivo tem o
 token de produção e a chave do Google: nunca versionar.
 
+O back não lê o chaveiro: na primeira entrada na área da Meta o app envia a credencial guardada num `PUT /meta`, uma vez
+por sessão. Trocar ou limpar o certificado a tira do back (`DELETE /meta`).
+
 Envio: item **Meta** da sidebar (grupo Integrações): digitar o número do pedido, **Buscar** e enviar.
 
 ### Escopo de leitura e escrita

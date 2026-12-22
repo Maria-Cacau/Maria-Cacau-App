@@ -4,7 +4,8 @@ Cenários:
 - cada chave tem o texto literal esperado, e nenhuma chave nova entra sem passar por aqui;
 - dado de cofre gravado à mão sob o nome literal (cofre com índice, arquivo com índice, arquivo sem
   índice) é lido pelo `SecurityStorage` por meio da chave do enum;
-- dado de cache gravado à mão em `<nome>.json` é lido pelo `CacheStorage` por meio da chave do enum.
+- dado de cache gravado à mão em `<nome>.json` é lido pelo `CacheStorage` por meio da chave do enum;
+- um consumidor real (`AuthRepository`) envia ao backend a credencial da Meta gravada à mão.
 
 Fora deste arquivo: o comportamento de cada storage (arquivos próprios).
 """
@@ -15,7 +16,9 @@ import pytest
 
 from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
+from maria_cacau.features.auth.data import AuthRepository
 from maria_cacau.testing import memory_keyring
+from tests.mocks.settings import install_backend
 
 _SERVICE = "maria-cacau"
 
@@ -134,3 +137,20 @@ class TestStorageKeyLegacyCache:
 
         # Then
         assert json.loads((DATA_DIR / f"{literal}.json").read_text(encoding="utf-8")) == {"novo": 1}
+
+
+class TestStorageKeyLegacyConsumer:
+    def test_meta_credentials_written_by_the_previous_version_reach_the_backend(self) -> None:
+        """Token no cofre e ajustes em `meta-settings.json`, ambos com o nome literal, bastam."""
+        # Given
+        memory_keyring.set_password(_SERVICE, "meta-access-token", "token-antigo")
+        _write_index({"meta-access-token": "keychain"})
+        settings = {"dataset_id": "123", "test_event_code": "TEST1"}
+        (DATA_DIR / "meta-settings.json").write_text(json.dumps(settings), encoding="utf-8")
+        backend = install_backend()
+
+        # When
+        AuthRepository().connect_meta()
+
+        # Then
+        assert [r.body for r in backend.requests] == [{"access_token": "token-antigo", "settings": settings}]

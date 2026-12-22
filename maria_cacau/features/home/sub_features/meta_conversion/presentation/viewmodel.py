@@ -12,11 +12,22 @@ class MetaConversionViewModel:
         self.use_case = MetaConversionUseCase()
         self.tasks = BackgroundTasks()
 
+    def connect(self) -> None:
+        self.tasks.submit(self._connect)
+
     def search(self, number: str) -> None:
         self.tasks.submit(lambda: self._search(number))
 
     def send(self, number: str) -> None:
         self.tasks.submit(lambda: self._send(number))
+
+    def _connect(self) -> None:
+        try:
+            self.use_case.connect()
+        except ErrorModel as e:
+            signals.connect_failed.emit(e)
+        except Exception as e:
+            signals.connect_failed.emit(unexpected_error(e))
 
     def _search(self, number: str) -> None:
         try:
