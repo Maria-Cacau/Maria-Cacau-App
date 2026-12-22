@@ -13,14 +13,16 @@ from pytestqt.qtbot import QtBot
 from pytestqt.wait_signal import SignalBlocker
 
 from maria_cacau.core.ids import MetaId
+from maria_cacau.core.session import session
+from maria_cacau.features.auth.data.apis import DisconnectMetaAPI
 from maria_cacau.features.home.sub_features.meta_conversion.domain.signals import \
     signals
 from maria_cacau.features.home.sub_features.meta_conversion.presentation.view import \
     MetaConversionView
 from maria_cacau.features.home.sub_features.sidebar.domain.models import \
     SidebarItem
-from maria_cacau.testing import (clear_meta_credentials, reset_meta_post,
-                                 seed_meta_credentials)
+from maria_cacau.testing import clear_meta_credentials, seed_meta_credentials
+from maria_cacau_backend.testing import reset_meta_post
 
 from ._screen import Screen
 
@@ -55,7 +57,10 @@ class MetaScreen(Screen):
         seed_meta_credentials()
 
     def remove_credentials(self) -> None:
+        """Sem credencial no app nem no backend, como depois de limpar o certificado."""
         clear_meta_credentials()
+        DisconnectMetaAPI().call()
+        session.is_meta_connected = False
 
     ## Ações
 

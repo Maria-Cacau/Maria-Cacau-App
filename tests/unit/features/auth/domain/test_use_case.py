@@ -5,7 +5,9 @@ Cenários:
   com certificado já salvo e sessão autenticada (certificado e sessão intactos);
 - configurar devolve a planilha em uso guardada: o certificado é enviado com o id dela e a sessão
   passa a tê-la; sem planilha guardada, ou removida, a sessão segue sem planilha em uso;
-- limpar com certificado desautentica a sessão; limpar sem certificado não mexe nela.
+- limpar com certificado desautentica a sessão; limpar sem certificado não mexe nela;
+- certificado trocado ou limpo com a Meta já enviada: a credencial antiga sai do backend; troca que falha, ou Meta
+  nunca enviada, não chama `DELETE /meta`.
 
 Fora deste arquivo: o que é lido, enviado e guardado (repository).
 """
@@ -15,6 +17,7 @@ from pathlib import Path
 import pytest
 
 from maria_cacau.core import session
+from maria_cacau.core.network import HTTPMethod
 from maria_cacau.features.auth.domain.errors import InvalidCertificateFileError
 from maria_cacau.features.auth.domain.use_case import AuthUseCase
 from tests.mocks.settings import (BackendSpy, install_backend, seed_sheets,
@@ -138,3 +141,44 @@ class TestAuthUseCaseClear:
         # Then
         assert removed is False
         assert session.is_authenticated is True
+
+
+class TestAuthUseCaseMeta:
+    @pytest.mark.parametrize("action", ["configure", "clear"])
+    def test_changed_certificate_takes_the_old_credentials_out_of_the_backend(
+        self, tmp_path: Path, backend: BackendSpy, action: str,
+    ) -> None:
+        """Sem isso, o envio seguinte usaria a conta da Meta do certificado anterior."""
+        # Given
+        use_case = AuthUseCase()
+        use_case.configure(write_json(tmp_path, "antigo.json", service_account()))
+        session.is_meta_connected = True
+
+        # When
+        if action == "configure":
+            use_case.configure(write_json(tmp_path, "novo.json", service_account()))
+        else:
+            use_case.clear()
+
+        # Then
+        assert backend.calls()[-1] == (HTTPMethod.DELETE, "/meta")
+        assert session.is_meta_connected is False
+
+    def test_failed_change_keeps_the_connection(self, tmp_path: Path, backend: BackendSpy) -> None:
+        # Given
+        session.is_meta_connected = True
+
+        # When
+        with pytest.raises(InvalidCertificateFileError):
+            AuthUseCase().configure(write_bytes(tmp_path, "c.json", b"nope"))
+
+        # Then
+        assert backend.requests == []
+        assert session.is_meta_connected is True
+
+    def test_never_sent_has_nothing_to_take_out(self, tmp_path: Path, backend: BackendSpy) -> None:
+        # When
+        AuthUseCase().configure(write_json(tmp_path, "c.json", service_account()))
+
+        # Then
+        assert (HTTPMethod.DELETE, "/meta") not in backend.calls()

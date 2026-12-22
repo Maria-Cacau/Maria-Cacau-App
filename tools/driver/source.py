@@ -9,7 +9,7 @@ from .protocol import DriverError
 NEEDED = (
     ("maria_cacau.app", "AppCoordinator"),
     ("maria_cacau.app.window", "MainWindow"),
-    ("maria_cacau.backend._server", "_app"),
+    ("maria_cacau_backend._server", "_app"),
     ("maria_cacau.core.bus", "bus"),
     ("maria_cacau.core.network", "HTTPRequest"),
     ("maria_cacau.core.network", "HTTPResponse"),

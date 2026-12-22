@@ -1,6 +1,6 @@
 """Meta no modo real: nada é enviado e o token, que mora no chaveiro ou na pasta, nem é lido."""
 
-from maria_cacau.backend.features.orders.subfeatures.conversion.meta import \
+from maria_cacau_backend.features.orders.subfeatures.conversion.meta import \
     MetaRepository
 
 from .patching import Patches

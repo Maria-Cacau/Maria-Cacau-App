@@ -4,7 +4,9 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from maria_cacau.assets import strings
+from maria_cacau.core import session
 from maria_cacau.core.helpers import format_brl
+from maria_cacau.features.auth.data import AuthRepository
 
 from ..data import MetaConversionRepository
 from .models import (WINDOW_DAYS, ConversionNoticeModel, ConversionOrderModel,
@@ -19,6 +21,12 @@ _DATE_FORMAT = "%d/%m/%y"
 class MetaConversionUseCase:
     def __init__(self) -> None:
         self.repository = MetaConversionRepository()
+        self._auth      = AuthRepository()
+
+    def connect(self) -> None:
+        """Envia a credencial da Meta ao backend, uma vez por sessão."""
+        if not session.is_meta_connected:
+            session.is_meta_connected = self._auth.connect_meta()
 
     def get_order(self, number: str) -> ConversionScreenModel:
         order = self.repository.get_order(number)
@@ -26,6 +34,7 @@ class MetaConversionUseCase:
 
     def send(self, number: str) -> str:
         """Envia a conversão e devolve a data do envio, já formatada."""
+        self.connect()
         self.repository.send(number)
         return datetime.now(_TIMEZONE).strftime(_DATE_FORMAT)
 

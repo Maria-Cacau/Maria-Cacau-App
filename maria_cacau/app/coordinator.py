@@ -2,11 +2,11 @@ from concurrent.futures import ThreadPoolExecutor
 
 from mc_designsystem.components import DSImage
 from mc_designsystem.tokens import load_fonts
+from maria_cacau_backend import BackendServer, Environment
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import QApplication
 
 from maria_cacau import __icon_mac__, __icon_win__
-from maria_cacau.backend._server import BackendServer
 from maria_cacau.core.bus import bus
 from maria_cacau.core.environment import ENVIRONMENT, AppEnvironment
 from maria_cacau.core.network import LocalClient, configure
@@ -28,7 +28,7 @@ class AppCoordinator:
             from maria_cacau.testing import seed_storage
             seed_storage()
 
-        configure(LocalClient(backend=BackendServer()))
+        configure(LocalClient(BackendServer(Environment(ENVIRONMENT), observability)))
 
         self._window.show()
         QTimer.singleShot(0, self._on_launch)

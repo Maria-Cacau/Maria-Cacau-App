@@ -9,18 +9,19 @@ Cenários:
 - fixture automática: dois testes iguais sujam tudo, e o segundo só passa se a fixture limpou;
 - limite de 5 s aplicado a este teste;
 - falhas programadas da planilha e da Meta: descartadas ao entrar e ao sair;
-- storage (global do repositório e aninhado na rota): dentro do isolamento não há cache, credencial,
-  índice, sessão, clientes de rede nem planilha; ao sair, tudo volta como estava, inclusive o índice;
+- storage: dentro do isolamento não há cache, credencial,
+  índice, sessão, clientes de rede, planilha nem credencial da Meta no backend; ao sair, tudo volta como estava, inclusive o índice;
 - índice criado dentro do bloco é relido da pasta restaurada ao sair.
 """
 
 import socket
-from collections.abc import Callable
 
 import keyring
 import pytest
 
-from maria_cacau.backend.data_source import data_source
+from maria_cacau_backend.data_source import data_source
+from maria_cacau_backend.features.meta import meta_session
+from maria_cacau_backend.features.meta.session import MetaCredentials
 from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.network import _config as network
 from maria_cacau.core.session import session
@@ -28,8 +29,7 @@ from maria_cacau.core.storage import (CacheStorage, SecurityStorage,
                                       StorageKey, StorageLocation)
 from maria_cacau.core.storage._index import StorageIndex
 from maria_cacau.features.auth.data import repository as auth_repository
-from maria_cacau.testing import (fail_next_meta_post, fail_next_read,
-                                 reset_faults, reset_meta_post)
+from maria_cacau_backend.testing import (fail_next_meta_post, fail_next_read, reset_faults, reset_meta_post)
 from maria_cacau.testing._keyring import MemoryKeyring
 from tests.support.isolation import isolated_state
 from tests.support.keychain import SystemKeychainBlocked
@@ -39,12 +39,6 @@ KEY = StorageKey.GOOGLE_CREDENTIALS
 
 def _module_storage() -> SecurityStorage:
     return auth_repository._security
-
-
-def _nested_storage() -> SecurityStorage:
-    from maria_cacau.backend.features.orders.subfeatures.conversion import \
-        route
-    return route._service._meta._security
 
 
 class TestUnitIsolationNetwork:
@@ -80,6 +74,7 @@ def _dirty(secure: SecurityStorage, client: object) -> None:
     data_source._client = client
     data_source._sheet_id = "sheet"
     data_source._vm = client
+    meta_session.set(MetaCredentials("token", "dataset"))
     fail_next_read(RuntimeError("planilha"))
     fail_next_meta_post(RuntimeError("meta"))
 
@@ -89,12 +84,12 @@ def _snapshot(secure: SecurityStorage) -> tuple:
         secure._index.items(), secure.retrieve(KEY),
         CacheStorage(DATA_DIR).retrieve(StorageKey.SHEETS), session.is_authenticated,
         network._override_client, network._active_client,
-        data_source._client, data_source._sheet_id, data_source._vm, data_source.is_ready(),
+        data_source._client, data_source._sheet_id, data_source._vm, data_source.is_ready(), meta_session.current(),
         reset_faults(), reset_meta_post(),
     )
 
 
-CLEAN = ([], None, None, False, None, None, None, None, None, False, 0, 0)
+CLEAN = ([], None, None, False, None, None, None, None, None, False, None, 0, 0)
 
 
 class TestUnitIsolationKeychain:
@@ -136,12 +131,11 @@ class TestUnitIsolationFixture:
         assert marker.args == (5,)
 
 
-@pytest.mark.parametrize("storage", [_module_storage, _nested_storage], ids=["module", "nested"])
 class TestUnitIsolationStorage:
-    def test_state_starts_empty(self, storage: Callable[[], SecurityStorage]) -> None:
+    def test_state_starts_empty(self) -> None:
         """O que foi escrito antes não aparece dentro do isolamento."""
         # Given
-        secure = storage()
+        secure = _module_storage()
         _dirty(secure, object())
 
         # When
@@ -151,10 +145,10 @@ class TestUnitIsolationStorage:
         # Then
         assert found == CLEAN
 
-    def test_state_is_restored_on_exit(self, storage: Callable[[], SecurityStorage]) -> None:
+    def test_state_is_restored_on_exit(self) -> None:
         """Ao sair, volta tudo o que existia, índice incluso; o escrito dentro some e as falhas são descartadas."""
         # Given
-        secure = storage()
+        secure = _module_storage()
         client = object()
         _dirty(secure, client)
 
@@ -166,6 +160,7 @@ class TestUnitIsolationStorage:
             network.override(object())
             network.configure(object())
             data_source._vm = None
+            meta_session.clear()
             fail_next_read(RuntimeError("dentro"))
             fail_next_meta_post(RuntimeError("dentro"))
 
@@ -177,6 +172,7 @@ class TestUnitIsolationStorage:
         assert network._override_client is client
         assert network._active_client is client
         assert (data_source._client, data_source._sheet_id, data_source._vm) == (client, "sheet", client)
+        assert meta_session.current() == MetaCredentials("token", "dataset")
         assert secure.retrieve(StorageKey.META_ACCESS_TOKEN) is None
         assert CacheStorage(DATA_DIR).retrieve(StorageKey.META_SETTINGS) is None
         assert (reset_faults(), reset_meta_post()) == (0, 0)
