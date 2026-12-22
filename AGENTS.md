@@ -1,5 +1,5 @@
 > Este repo é parte de um projeto maior. Contexto do projeto como um todo (outros repos, CBL) fica
-> no `CLAUDE.md` da pasta que contém este repo — se estiver disponível localmente, ler primeiro.
+> no `AGENTS.md` da pasta que contém este repo — se estiver disponível localmente, ler primeiro.
 
 ## Padrões de projeto
 
@@ -14,7 +14,7 @@ Quando o usuário pedir "finalizar a demanda" (ou variações), executar sempre:
    setup, build, packaging; arquitetura e decisão de projeto vão em `Maria-Cacau-Docs`)
 2. Branch, commit, título, corpo e labels do PR seguem a skill `git-flow` do plugin `maria-cacau` (regras em
    `Maria-Cacau-Docs/workflow/git.md`); o PR é aberto por ela, não entregue como texto para copiar
-3. Verificar se há perguntas pertinentes para atualizar no CBL — regra completa no `CLAUDE.md` da pasta que contém
+3. Verificar se há perguntas pertinentes para atualizar no CBL — regra completa no `AGENTS.md` da pasta que contém
    este repo
 
 A ordenação dos imports (ruff) e a atualização do grafo (`graphify update .`) não são manuais — o workflow `code-standardize` roda os dois
