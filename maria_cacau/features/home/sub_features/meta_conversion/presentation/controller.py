@@ -24,9 +24,11 @@ class MetaConversionController:
         self._setup_actions()
 
     def _setup_actions(self) -> None:
+        self.view.opened.connect(self.viewmodel.connect)
         self.view.search_requested.connect(self.on_search)
         self.view.send_requested.connect(self.on_send)
 
+        signals.connect_failed.connect(self.handle_connect_failed)
         signals.order_loaded.connect(self.handle_order_loaded)
         signals.order_failed.connect(self.handle_order_failed)
         signals.sent.connect(self.handle_sent)
@@ -52,6 +54,10 @@ class MetaConversionController:
 
     ## Respostas
 
+    def handle_connect_failed(self, error: ErrorModel) -> None:
+        self._log_error(error)
+        self._show_error(error)
+
     def handle_order_loaded(self, screen: ConversionScreenModel) -> None:
         # O número devolvido pelo backend já vem completo (`26512` → `26512,0`) — é ele que vai no envio.
         self._number = screen.number
@@ -64,10 +70,7 @@ class MetaConversionController:
             self.view.show_not_found(self._searched or "")
             return
         self.view.show_placeholder()
-        DSDialog.message(self.view, DSDialogModel(
-            title=strings.DLG_META_ERRO_TITULO.format(code=error.code),
-            message=error.user_message,
-        ))
+        self._show_error(error)
 
     def handle_sent(self, date: str) -> None:
         self.view.show_sent(date)
@@ -77,6 +80,12 @@ class MetaConversionController:
     def handle_send_failed(self, error: ErrorModel) -> None:
         self._log_error(error)
         self.view.show_send_failed(error.user_message)
+
+    def _show_error(self, error: ErrorModel) -> None:
+        DSDialog.message(self.view, DSDialogModel(
+            title=strings.DLG_META_ERRO_TITULO.format(code=error.code),
+            message=error.user_message,
+        ))
 
     @staticmethod
     def _log_error(error: ErrorModel) -> None:
