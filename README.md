@@ -3,7 +3,7 @@
 [![Version](https://img.shields.io/badge/version-6.0.0-orange)](https://github.com/Maria-Cacau/Maria-Cacau-App/releases/tag/6.0.0)
 ![Windows](https://img.shields.io/badge/Windows-0078D6?logo=windows&logoColor=white)
 ![Python](https://img.shields.io/badge/python-3.13+-blue?logo=python)
-[![Documentation](https://img.shields.io/badge/documentation-ajuda_do_app-8250df)](https://maria-cacau.github.io/Maria-Cacau-App/)
+[![Documentation](https://img.shields.io/badge/GitHub_Pages-documentation-8250df?logo=githubpages&logoColor=white)](https://maria-cacau.github.io/Maria-Cacau-App/)
 [![License](https://img.shields.io/badge/license-CC%20BY--NC%204.0-brightgreen)](./LICENSE)
 
 App da Maria Cacau que lê a planilha de pedidos, mostra quanto produzir e as entregas do dia, e envia
