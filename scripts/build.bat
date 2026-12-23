@@ -24,13 +24,15 @@ REM Instala o pacote e suas dependencias
 call %VENV_NAME%\Scripts\activate.bat
 python -m pip install --upgrade pip
 
-REM Limita o pip as versoes do uv.lock. Na CI, a action python-lock ja fez isso (PIP_CONSTRAINT)
+REM Limita o pip as versoes do uv.lock. Na CI do build, PIP_CONSTRAINT ja vem do uv.lock
 set LOCK_ARGS=
 if "%PIP_CONSTRAINT%"=="" (
     python -m pip install uv==0.14.0
     uv export --locked --all-extras --no-emit-project --no-hashes --quiet --output-file %VENV_NAME%\constraints.txt
     if errorlevel 1 exit /b 1
     set LOCK_ARGS=-c %VENV_NAME%\constraints.txt
+) else (
+    echo PIP_CONSTRAINT ja definido: o uv.lock nao e lido aqui
 )
 python -m pip install -e ".[%EXTRA%]" %LOCK_ARGS%
 if errorlevel 1 exit /b 1

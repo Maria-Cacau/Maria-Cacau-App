@@ -6,8 +6,8 @@ Não é mais necessário gerar o `.exe` localmente.
 
 ## Como funciona
 
-1. O PR de release (workflow `pr-release`, a partir da `develop`) bumpa a versão em `pyproject.toml` e abre o PR
-   `release/X.Y.Z` para a `main`
+1. O PR de release (workflow `pr-release`, a partir da `develop`) bumpa a versão em `pyproject.toml` e no
+   `uv.lock`, e abre o PR `release/X.Y.Z` para a `main`
 2. No PR, o workflow `regression` compila um instalador, roda os cenários no app instalado e para no environment
    `release-evidence`, onde uma pessoa lê a evidência e aprova; as imagens novas são aceitas pelo
    `regression-accept` (`tests/regression/README.md`)

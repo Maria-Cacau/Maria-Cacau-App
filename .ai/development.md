@@ -41,7 +41,7 @@ variável, o comportamento é o de sempre.
 
 ## Rodar os testes
 ```bash
-pip install -e ".[test]"
+scripts/build.sh test   # ou scripts\build.bat test no Windows
 pytest
 QT_QPA_PLATFORM=offscreen pytest   # sem abrir janelas
 ```
