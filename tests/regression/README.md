@@ -2,7 +2,7 @@
 
 Tudo da [regressão de release](https://github.com/Maria-Cacau/Maria-Cacau-Docs/blob/main/ci/regressao.md) está aqui: o motor,
 os testes do motor, as frases e os dados de teste. O cenário em si é só o texto dele no Notion. O `Maria-Cacau-Actions` guarda só o workflow que ordena os jobs
-(`Scenarios -> Build + Installer -> Regression -> Validate -> Approval -> Result`) e roda o `engine/cli.py` deste checkout.
+(`Scenarios -> Regression -> Approval -> Result`) e roda o `engine/cli.py` deste checkout.
 O workflow chamador é o `.github/workflows/regression.yml`; só um PR de uma branch `release/*` para a `main` faz o trabalho.
 
 | Caminho | O que é |
