@@ -52,7 +52,16 @@ fi
 
 # Instala o pacote e suas dependências
 python -m pip install --upgrade pip
-pip install -e ".[$EXTRA]"
+
+# Limita o pip às versões do uv.lock. Na CI do build, PIP_CONSTRAINT já vem do uv.lock
+if [ -z "$PIP_CONSTRAINT" ]; then
+    python -m pip install uv==0.14.0
+    uv export --locked --all-extras --no-emit-project --no-hashes --quiet --output-file "$VENV_NAME/constraints.txt" || exit 1
+    pip install -e ".[$EXTRA]" -c "$VENV_NAME/constraints.txt" || exit 1
+else
+    echo "PIP_CONSTRAINT já definido: o uv.lock não é lido aqui"
+    pip install -e ".[$EXTRA]" || exit 1
+fi
 
 # Registra a pasta de hooks do projeto
 git config core.hooksPath .githooks
