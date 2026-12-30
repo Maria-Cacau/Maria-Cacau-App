@@ -9,7 +9,7 @@
 Detecta macOS ou Windows e:
 1. Instala `direnv` (macOS via Homebrew)
 2. Cria o venv (`venv/`)
-3. Instala o pacote e dependências via `pip install -e .`
+3. Instala o pacote e dependências via `pip install -e .`, nas versões do `uv.lock`
 4. Libera o direnv com `direnv allow`
 
 Após o setup, abrir um novo terminal na pasta já ativa o venv automaticamente.
@@ -41,7 +41,7 @@ variável, o comportamento é o de sempre.
 
 ## Rodar os testes
 ```bash
-pip install -e ".[test]"
+scripts/build.sh test   # ou scripts\build.bat test no Windows
 pytest
 QT_QPA_PLATFORM=offscreen pytest   # sem abrir janelas
 ```
@@ -62,11 +62,21 @@ mais gerado localmente.
 
 ## Adicionar dependência
 1. Adicionar em `pyproject.toml` no grupo correto
-2. Rodar `pip install -e .` (ou `pip install -e ".[build]"` para deps de build)
+2. Atualizar o `uv.lock`: sem isso, a CI do PR falha
+
+```bash
+uv lock             # inclui a dependência nova e mantém as versões das outras
+uv lock --upgrade   # sobe todas as versões
+```
+
+3. Rodar `scripts/build.sh` de novo (ou `scripts/build.sh build` para as de build)
+
+A CI, o ambiente local e o executável instalam as mesmas versões. O pip continua instalando: o `uv.lock` só limita
+as versões dele.
 
 ## Atualizar versão
 Feito automaticamente pelo workflow `pr-release` ao escolher o tipo de bump (`major`/`minor`/`patch`)
-— não editar `pyproject.toml` manualmente pra isso.
+— não editar `pyproject.toml` nem `uv.lock` manualmente pra isso.
 
 ## Assets
 Imagens ficam em `maria_cacau/assets/images/`. Caminhos são relativos à raiz do projeto (de onde `python -m maria_cacau` é executado).
@@ -107,21 +117,13 @@ o import funciona como antes. Com `test_event_code`, todo envio vai para a área
 planilha grava `Teste` — **o arquivo distribuído para uso real não leva esse campo**. O arquivo tem o
 token de produção e a chave do Google: nunca versionar.
 
+O back não lê o chaveiro: na primeira entrada na área da Meta o app envia a credencial guardada num `PUT /meta`, uma vez
+por sessão. Trocar ou limpar o certificado a tira do back (`DELETE /meta`).
+
 Envio: item **Meta** da sidebar (grupo Integrações): digitar o número do pedido, **Buscar** e enviar.
 
 ### Escopo de leitura e escrita
-O client do Sheets é criado em `backend/data_source/_google_sheets.py`, com escopo de leitura e
-escrita desde 14/09/2026 (era só leitura antes disso):
-
-```python
-_SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
-
-creds = Credentials.from_service_account_info(credentials, scopes=_SCOPES)
-```
-
-Dar permissão à Service Account no compartilhamento da planilha não basta sozinho: o escopo é
+O client do Sheets vive no pacote [`maria-cacau-backend`](https://github.com/Maria-Cacau/MC-Backend), com escopo de leitura e
+escrita. Dar permissão à Service Account no compartilhamento da planilha não basta sozinho: o escopo é
 pedido na autenticação, e é ele que decide o que o client pode fazer — a permissão do
-compartilhamento é a identidade, o escopo é o poder. Escrita disponível via `update_order`, com
-allowlist de colunas (`WRITABLE_COLS`) — arquitetura completa em
-[`Maria-Cacau-Docs/backend/overview.md`](https://github.com/Maria-Cacau/Maria-Cacau-Docs/blob/main/backend/overview.md),
-seção "Escrita — `update_order`".
+compartilhamento é a identidade, o escopo é o poder.

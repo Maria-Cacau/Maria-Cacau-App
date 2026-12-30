@@ -21,8 +21,9 @@ from datetime import date
 
 import pytest
 
-from maria_cacau.features.home.sub_features.meta_conversion.domain.models import \
-    ConversionState
+from maria_cacau.features.home.sub_features.meta_conversion.domain.models import (
+    ConversionState,
+)
 from tests.mocks.clock import days_ago
 from tests.mocks.orders import conversion_order
 

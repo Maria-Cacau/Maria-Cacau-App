@@ -15,7 +15,8 @@ def sums(root: pathlib.Path) -> int:
     """Writes SHA256SUMS for every file of the evidence dir; returns the number of files."""
     files = sorted(p for p in root.rglob('*') if p.is_file() and p.name != 'SHA256SUMS')
     lines = ''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(root).as_posix()}\n' for p in files)
-    (root / 'SHA256SUMS').write_text(lines, encoding='utf-8')
+    # newline='\n': on Windows the default would write CRLF, and `sha256sum -c` on Linux reads the CR as part of the file name.
+    (root / 'SHA256SUMS').write_text(lines, encoding='utf-8', newline='\n')
     return len(files)
 
 
@@ -93,4 +94,15 @@ def report(root: pathlib.Path, templates: pathlib.Path = TEMPLATES) -> pathlib.P
         (root / f'{result["id"]}.html').write_text(page, encoding='utf-8')
     out = root / 'index.html'
     out.write_text(fill(templates / 'index.html', results=script_json(results), **look), encoding='utf-8')
+    return out
+
+
+def bundle(root: pathlib.Path, templates: pathlib.Path = TEMPLATES) -> pathlib.Path:
+    """The whole report in one file, next to the evidence dir: GitHub opens an artifact in the browser only when it is
+    a single file. It carries the pages `report` wrote, so it stays out of the evidence dir and of its checksums."""
+    results = json.loads((root / 'results.json').read_text(encoding='utf-8'))
+    names = ['index.html', *(f'{result["id"]}.html' for result in results['results'])]
+    pages = {name: (root / name).read_text(encoding='utf-8') for name in names}
+    out = root.parent / f'evidencias-{results["version"]}.html'
+    out.write_text(fill(templates / 'bundle.html', pages=script_json(pages)), encoding='utf-8')
     return out

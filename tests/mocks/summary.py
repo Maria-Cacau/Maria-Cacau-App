@@ -1,7 +1,12 @@
 """Dublê do resumo de produtos: um resultado de consulta com o número de pedidos que o teste pedir."""
 
 from maria_cacau.features.home.sub_features.summary.domain.models import (
-    DayModel, OrderModel, ProductRowModel, ProductsSummaryModel, SummaryStatsModel)
+    DayModel,
+    OrderModel,
+    ProductRowModel,
+    ProductsSummaryModel,
+    SummaryStatsModel,
+)
 
 
 def summary_model(orders: int, days: int = 2, report: str = "Relatório de teste") -> ProductsSummaryModel:

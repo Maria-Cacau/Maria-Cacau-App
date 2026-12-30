@@ -5,7 +5,7 @@ Cenários:
 - dado de cofre gravado à mão sob o nome literal (cofre com índice, arquivo com índice, arquivo sem
   índice) é lido pelo `SecurityStorage` por meio da chave do enum;
 - dado de cache gravado à mão em `<nome>.json` é lido pelo `CacheStorage` por meio da chave do enum;
-- um consumidor real (`MetaRepository`) enxerga a credencial da Meta gravada à mão.
+- um consumidor real (`AuthRepository`) envia ao backend a credencial da Meta gravada à mão.
 
 Fora deste arquivo: o comportamento de cada storage (arquivos próprios).
 """
@@ -14,11 +14,11 @@ import json
 
 import pytest
 
-from maria_cacau.backend.features.orders.subfeatures.conversion.meta.repository import \
-    MetaRepository
 from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
+from maria_cacau.features.auth.data import AuthRepository
 from maria_cacau.testing import memory_keyring
+from tests.mocks.settings import install_backend
 
 _SERVICE = "maria-cacau"
 
@@ -140,18 +140,17 @@ class TestStorageKeyLegacyCache:
 
 
 class TestStorageKeyLegacyConsumer:
-    def test_meta_repository_reads_credentials_written_by_the_previous_version(self) -> None:
+    def test_meta_credentials_written_by_the_previous_version_reach_the_backend(self) -> None:
         """Token no cofre e ajustes em `meta-settings.json`, ambos com o nome literal, bastam."""
         # Given
         memory_keyring.set_password(_SERVICE, "meta-access-token", "token-antigo")
         _write_index({"meta-access-token": "keychain"})
-        (DATA_DIR / "meta-settings.json").write_text(
-            json.dumps({"dataset_id": "123", "test_event_code": "TEST1"}), encoding="utf-8",
-        )
+        settings = {"dataset_id": "123", "test_event_code": "TEST1"}
+        (DATA_DIR / "meta-settings.json").write_text(json.dumps(settings), encoding="utf-8")
+        backend = install_backend()
 
         # When
-        repository = MetaRepository()
+        AuthRepository().connect_meta()
 
         # Then
-        repository.ensure_configured()
-        assert repository.is_test_mode() is True
+        assert [r.body for r in backend.requests] == [{"access_token": "token-antigo", "settings": settings}]

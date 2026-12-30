@@ -10,8 +10,9 @@ Cenários:
 
 import pytest
 
-from maria_cacau.features.home.sub_features.meta_conversion.data.mapper import \
-    OrderMapper
+from maria_cacau.features.home.sub_features.meta_conversion.data.mapper import (
+    OrderMapper,
+)
 from tests.mocks.meta import http_response
 
 

@@ -17,13 +17,17 @@ from maria_cacau.core import session
 from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
 from maria_cacau.features.home.sub_features.settings.domain.models import (
-    CertificateModel, CertificateRowModel, LinkCheck, LinkCheckModel,
-    SheetRowModel)
-from maria_cacau.features.home.sub_features.settings.domain.use_case import \
-    SettingsUseCase
+    CertificateModel,
+    CertificateRowModel,
+    LinkCheck,
+    LinkCheckModel,
+    SheetRowModel,
+)
+from maria_cacau.features.home.sub_features.settings.domain.use_case import (
+    SettingsUseCase,
+)
 from maria_cacau.features.sheets.domain.models import SheetModel
-from tests.mocks.settings import (ACCOUNT, SHEET_URL, seed_certificate,
-                                  seed_sheets)
+from tests.mocks.settings import ACCOUNT, SHEET_URL, seed_certificate, seed_sheets
 
 
 def _save_certificate(credentials: dict) -> None:

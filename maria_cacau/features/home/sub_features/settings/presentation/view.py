@@ -2,13 +2,26 @@
 
 from collections.abc import Callable, Sequence
 
-from mc_designsystem.components import (DSButton, DSButtonState, DSButtonType,
-                                        DSButtonWidth, DSCellKind, DSContainer,
-                                        DSDetailList, DSDetailRow,
-                                        DSEmptyState, DSImage, DSLabel,
-                                        DSNotice, DSScrollArea,
-                                        DSSectionHeader, DSTable, DSTableBadge,
-                                        DSTableColumn, DSTextInput)
+from mc_designsystem.components import (
+    DSButton,
+    DSButtonState,
+    DSButtonType,
+    DSButtonWidth,
+    DSCellKind,
+    DSContainer,
+    DSDetailList,
+    DSDetailRow,
+    DSEmptyState,
+    DSImage,
+    DSLabel,
+    DSNotice,
+    DSScrollArea,
+    DSSectionHeader,
+    DSTable,
+    DSTableBadge,
+    DSTableColumn,
+    DSTextInput,
+)
 from mc_designsystem.helpers import ds_part_name
 from mc_designsystem.tokens import LAYOUT, DSIcon, DSLabelStyle, DSStatusType
 from PyQt6.QtCore import Qt, pyqtSignal
@@ -18,8 +31,12 @@ from maria_cacau import __app_name__, __company__, __copyright__
 from maria_cacau.assets import strings
 from maria_cacau.core.ids import SettingsId
 
-from ..domain.models import (CertificateModel, CertificateRowModel,
-                             SettingsScreenModel, SheetRowModel)
+from ..domain.models import (
+    CertificateModel,
+    CertificateRowModel,
+    SettingsScreenModel,
+    SheetRowModel,
+)
 
 _LABEL_WIDTH = 160
 _ROW_SPACING = 4

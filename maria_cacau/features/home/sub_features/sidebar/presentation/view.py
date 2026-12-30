@@ -1,5 +1,4 @@
-from mc_designsystem.components import (DSAvatarProfile, DSImage, DSNavItem,
-                                        DSSidebar)
+from mc_designsystem.components import DSAvatarProfile, DSImage, DSNavItem, DSSidebar
 
 from maria_cacau.assets import strings
 from maria_cacau.core.ids import SidebarId

@@ -5,8 +5,14 @@ from collections.abc import Callable, Iterator
 from datetime import datetime
 
 import pytest
-from mc_designsystem.components import (DSButton, DSDetailList, DSDialog,
-                                        DSLabel, DSNotice, DSProgressBar)
+from mc_designsystem.components import (
+    DSButton,
+    DSDetailList,
+    DSDialog,
+    DSLabel,
+    DSNotice,
+    DSProgressBar,
+)
 from PyQt6.QtCore import QCoreApplication, QEvent, Qt
 from PyQt6.QtWidgets import QApplication, QWidget
 from pytestqt.qtbot import QtBot
@@ -16,24 +22,16 @@ from maria_cacau.core.app_info import AppInfo
 from maria_cacau.core.bus import bus
 from maria_cacau.core.environment import DATA_DIR
 from maria_cacau.core.ids import UpdatesId
-from maria_cacau.features.home.sub_features.sidebar.domain.models import \
-    SidebarItem
+from maria_cacau.features.home.sub_features.sidebar.domain.models import SidebarItem
 from maria_cacau.features.updates.data import UpdatesRepository
-from maria_cacau.features.updates.domain.models import (UpdateState,
-                                                        UpdateStatusModel)
+from maria_cacau.features.updates.domain.models import UpdateState, UpdateStatusModel
 from maria_cacau.features.updates.domain.signals import signals
-from maria_cacau.features.updates.domain.use_cases import \
-    _updates as use_case_module
-from maria_cacau.features.updates.presentation import \
-    controller as controller_module
-from maria_cacau.features.updates.presentation import \
-    viewmodel as viewmodel_module
-from maria_cacau.features.updates.presentation.section_view import \
-    UpdatesSectionView
-from maria_cacau.features.updates.presentation.viewmodel import \
-    UpdatesViewModel
-from maria_cacau.features.updates.presentation.viewmodel import \
-    updates as viewmodel
+from maria_cacau.features.updates.domain.use_cases import _updates as use_case_module
+from maria_cacau.features.updates.presentation import controller as controller_module
+from maria_cacau.features.updates.presentation import viewmodel as viewmodel_module
+from maria_cacau.features.updates.presentation.section_view import UpdatesSectionView
+from maria_cacau.features.updates.presentation.viewmodel import UpdatesViewModel
+from maria_cacau.features.updates.presentation.viewmodel import updates as viewmodel
 from tests.support.updates import PRODUCTION
 
 from ._screen import Screen

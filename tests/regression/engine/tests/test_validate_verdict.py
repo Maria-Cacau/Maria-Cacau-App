@@ -3,6 +3,7 @@ import pathlib
 import re
 import tempfile
 import unittest
+from unittest import mock
 
 import compare
 import evidence
@@ -250,6 +251,26 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(sorted(line.split('  ')[1] for line in (root / 'SHA256SUMS').read_text().splitlines()), ['a.txt', 'sub/b.txt'])
             self.assertEqual(evidence.sums(root), 2)
 
+    def test_sums_end_every_line_with_a_line_feed_and_use_forward_slashes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / 'sub').mkdir()
+            (root / 'sub' / 'b.txt').write_text('b')
+            written = []
+            original = pathlib.Path.write_text
+
+            def spy(path, data, *args, **kwargs):
+                written.append(kwargs)
+                return original(path, data, *args, **kwargs)
+
+            with mock.patch.object(pathlib.Path, 'write_text', spy):
+                evidence.sums(root)
+            raw = (root / 'SHA256SUMS').read_bytes()
+            self.assertNotIn(b'\r', raw)
+            self.assertTrue(raw.endswith(b'  sub/b.txt\n'))
+            # Linux text mode never makes a CR, so the spy is what fails there if newline='\n' is dropped.
+            self.assertEqual(written[-1].get('newline'), '\n')
+
     def evidence_dir(self, root, **data):
         folder = root / 'A'
         folder.mkdir()
@@ -291,6 +312,18 @@ class EvidenceTests(unittest.TestCase):
             (root / 'results.json').write_text(json.dumps({**results(), 'results': rows, **data}))
             index = self.embedded(evidence.report(root), 'results')
             return index, {i: self.embedded(root / f'{i}.html', 'results') for i, _, _ in scenarios}
+
+    def test_the_bundle_carries_every_page_in_one_file_outside_the_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp) / 'evidence'
+            root.mkdir()
+            self.evidence_dir(root, missing=[{'id': 'T-9', 'title': 'x</script>'}])
+            evidence.report(root)
+            before = evidence.sums(root)
+            out = evidence.bundle(root)
+            self.assertEqual(out, root.parent / 'evidencias-6.0.0.html')
+            self.assertEqual(self.embedded(out, 'pages'), {name: (root / name).read_text(encoding='utf-8') for name in ('index.html', 'A.html')})
+            self.assertEqual(evidence.sums(root), before)
 
     def test_the_report_lists_failed_scenarios_first_then_the_screens_in_order(self):
         index, _ = self.reported(('1', 'Nova', True), ('2', 'Meta', True), ('3', 'Produtos', True), ('4', 'Meta', False), ('5', 'Produtos', True))

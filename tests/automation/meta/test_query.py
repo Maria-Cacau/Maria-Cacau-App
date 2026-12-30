@@ -18,9 +18,18 @@ import requests
 from maria_cacau.assets import strings
 from tests.support.screens.meta import MetaScreen
 
-from ._data import (NUMBER_COMPLETE, NUMBER_EMAIL_ONLY, NUMBER_EXPIRED,
-                    NUMBER_LAST_DAY, NUMBER_NO_CONTACT, NUMBER_NO_PAYMENT_DATE,
-                    NUMBER_PHONE_ONLY, NUMBER_SENT, SENT_AT, payment_label)
+from ._data import (
+    NUMBER_COMPLETE,
+    NUMBER_EMAIL_ONLY,
+    NUMBER_EXPIRED,
+    NUMBER_LAST_DAY,
+    NUMBER_NO_CONTACT,
+    NUMBER_NO_PAYMENT_DATE,
+    NUMBER_PHONE_ONLY,
+    NUMBER_SENT,
+    SENT_AT,
+    payment_label,
+)
 
 _MISSING_NUMBER = "99999,0"
 

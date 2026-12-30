@@ -2,8 +2,12 @@
 
 from collections.abc import Callable
 
-from mc_designsystem.components import (DSDialog, DSDialogAction,
-                                        DSDialogActionRole, DSDialogModel)
+from mc_designsystem.components import (
+    DSDialog,
+    DSDialogAction,
+    DSDialogActionRole,
+    DSDialogModel,
+)
 from mc_designsystem.tokens import DSStatusType
 from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import QApplication

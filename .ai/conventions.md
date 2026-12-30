@@ -36,7 +36,7 @@ VERSION=$(python -c "import maria_cacau; print(maria_cacau.__version__)")
 ## Dependências
 - Dependências de runtime → `[project] dependencies` no `pyproject.toml`
 - Dependências de build (Nuitka) → `[project.optional-dependencies] build`
-- Dependências de dev (isort, pillow) → `[project.optional-dependencies] dev`
+- Dependências de dev (ruff, pillow) → `[project.optional-dependencies] dev`
 - Dependências de teste (pytest, pytest-qt, etc.) → `[project.optional-dependencies] test`
 - `requirements.txt` não existe — foi substituído pelo `pyproject.toml`
 

@@ -18,8 +18,9 @@ from maria_cacau.core.error import ErrorModel
 from maria_cacau.core.network import HTTPMethod
 from maria_cacau.core.network import _config as network
 from maria_cacau.core.services import Services
-from maria_cacau.features.home.sub_features.meta_conversion.data import \
-    MetaConversionRepository
+from maria_cacau.features.home.sub_features.meta_conversion.data import (
+    MetaConversionRepository,
+)
 from tests.mocks.meta import ClientStub, http_response
 
 ORDER_BODY = {

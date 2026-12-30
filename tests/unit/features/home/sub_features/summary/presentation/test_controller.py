@@ -15,12 +15,13 @@ import pytest
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
-from maria_cacau.features.home.sub_features.summary.presentation import \
-    controller as controller_module
-from maria_cacau.features.home.sub_features.summary.presentation.controller import \
-    SummaryController
-from maria_cacau.features.home.sub_features.summary.presentation.view import \
-    SummaryView
+from maria_cacau.features.home.sub_features.summary.presentation import (
+    controller as controller_module,
+)
+from maria_cacau.features.home.sub_features.summary.presentation.controller import (
+    SummaryController,
+)
+from maria_cacau.features.home.sub_features.summary.presentation.view import SummaryView
 from tests.mocks.observability import LogSpy, spy_log
 from tests.mocks.summary import summary_model
 from tests.support.system import SaveDialog

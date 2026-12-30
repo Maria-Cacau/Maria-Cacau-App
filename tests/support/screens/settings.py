@@ -5,8 +5,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 
 import pytest
-from mc_designsystem.components import (DSDetailList, DSStatusBar, DSTable,
-                                        DSTextInput)
+from mc_designsystem.components import DSDetailList, DSStatusBar, DSTable, DSTextInput
 from mc_designsystem.helpers import DSIdentifierPart, ds_part_name
 from PyQt6.QtCore import QCoreApplication, QEvent, Qt
 from PyQt6.QtWidgets import QLabel, QWidget
@@ -15,12 +14,11 @@ from pytestqt.qtbot import QtBot
 from maria_cacau.assets import strings
 from maria_cacau.core.ids import SettingsId, StatusBarId
 from maria_cacau.features.auth.domain.signals import signals as auth_signals
-from maria_cacau.features.home.sub_features.settings.domain.signals import \
-    signals
-from maria_cacau.features.home.sub_features.settings.presentation.view import \
-    SettingsView
-from maria_cacau.features.home.sub_features.sidebar.domain.models import \
-    SidebarItem
+from maria_cacau.features.home.sub_features.settings.domain.signals import signals
+from maria_cacau.features.home.sub_features.settings.presentation.view import (
+    SettingsView,
+)
+from maria_cacau.features.home.sub_features.sidebar.domain.models import SidebarItem
 
 from ..app import open_app_with, reopen_app, restore_standard_state
 from ._screen import Screen

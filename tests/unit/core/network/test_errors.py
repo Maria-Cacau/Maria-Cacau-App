@@ -7,8 +7,12 @@ Cenários:
 Fora deste arquivo: quando cada erro é levantado (`test_api.py`, `test_config.py`).
 """
 
-from maria_cacau.core.network import (HTTPRequestError, HTTPResponse,
-                                      HTTPResponseError, NetworkError)
+from maria_cacau.core.network import (
+    HTTPRequestError,
+    HTTPResponse,
+    HTTPResponseError,
+    NetworkError,
+)
 from maria_cacau.core.network._errors import NetworkNotConfiguredError
 
 

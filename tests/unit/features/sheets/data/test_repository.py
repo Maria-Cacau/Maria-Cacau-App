@@ -27,8 +27,7 @@ from maria_cacau.core.network import HTTPMethod, HTTPRequestError
 from maria_cacau.core.storage import CacheStorage, StorageKey
 from maria_cacau.features.sheets.data.repository import SheetsRepository
 from maria_cacau.features.sheets.domain.models import SheetModel
-from tests.mocks.settings import (SHEET_URL, BackendSpy, install_backend,
-                                  seed_sheets)
+from tests.mocks.settings import SHEET_URL, BackendSpy, install_backend, seed_sheets
 
 _cache = CacheStorage(DATA_DIR)
 

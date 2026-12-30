@@ -17,8 +17,7 @@ from maria_cacau.core import session
 from maria_cacau.core.network import HTTPRequestError
 from maria_cacau.features.sheets.domain.models import SheetModel
 from maria_cacau.features.sheets.domain.use_case import SheetsUseCase
-from tests.mocks.settings import (SHEET_URL, BackendSpy, install_backend,
-                                  seed_sheets)
+from tests.mocks.settings import SHEET_URL, BackendSpy, install_backend, seed_sheets
 
 
 @pytest.fixture

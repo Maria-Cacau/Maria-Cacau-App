@@ -8,8 +8,7 @@ from PyQt6.QtWidgets import QWidget
 from pytestqt.qtbot import QtBot
 
 from maria_cacau.core.ids import SidebarId
-from maria_cacau.features.home.sub_features.sidebar.domain.models import \
-    SidebarItem
+from maria_cacau.features.home.sub_features.sidebar.domain.models import SidebarItem
 
 T = TypeVar("T", bound=QWidget)
 

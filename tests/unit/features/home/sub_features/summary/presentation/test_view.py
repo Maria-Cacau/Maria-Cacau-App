@@ -15,10 +15,10 @@ import pytest
 from pytestqt.qtbot import QtBot
 
 from maria_cacau.core.ids import ProductsTab
-from maria_cacau.features.home.sub_features.summary.presentation import \
-    view as view_module
-from maria_cacau.features.home.sub_features.summary.presentation.view import \
-    SummaryView
+from maria_cacau.features.home.sub_features.summary.presentation import (
+    view as view_module,
+)
+from maria_cacau.features.home.sub_features.summary.presentation.view import SummaryView
 from tests.mocks.summary import summary_model
 
 _DAYS = 2

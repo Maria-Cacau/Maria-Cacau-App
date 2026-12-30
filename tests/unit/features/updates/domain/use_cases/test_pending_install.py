@@ -18,13 +18,10 @@ from types import SimpleNamespace
 import pytest
 
 from maria_cacau.core.environment import DATA_DIR
-from maria_cacau.features.updates.constants import (INSTALL_GRACE,
-                                                    INSTALL_PENDING_NAME)
+from maria_cacau.features.updates.constants import INSTALL_GRACE, INSTALL_PENDING_NAME
 from maria_cacau.features.updates.domain.models import ReleaseModel
-from maria_cacau.features.updates.domain.use_cases import (InstallOutcome,
-                                                           PendingInstall)
-from maria_cacau.features.updates.domain.use_cases import \
-    _pending_install as module
+from maria_cacau.features.updates.domain.use_cases import InstallOutcome, PendingInstall
+from maria_cacau.features.updates.domain.use_cases import _pending_install as module
 from tests.mocks.updates import fake_app_info
 
 _RELEASE = ReleaseModel('6.10.0', 'https://x/a', 'a' * 64, 200)

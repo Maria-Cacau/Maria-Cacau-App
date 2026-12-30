@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   pr-release:
-    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/pr-release.yml@v2
+    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/pr-release.yml@v3
     with:
       branch: develop
       bump: ${{ inputs.bump }}

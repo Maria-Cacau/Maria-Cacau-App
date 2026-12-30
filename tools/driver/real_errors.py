@@ -1,6 +1,6 @@
 """Erros que o backend devolve quando o modo de dados reais recusa uma escrita."""
 
-from maria_cacau.backend.errors import BackendError
+from maria_cacau_backend.errors import BackendError
 
 
 class RealModeRefusedError(BackendError):

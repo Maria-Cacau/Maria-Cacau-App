@@ -4,7 +4,7 @@
   scenarios   Scenarios job: scope, pre-merge wait, Notion read, every line matched against the phrases
   resolution  sets the display size (Windows)
   run         Regression job: installs and drives the app (Windows)
-  validate    Validate job, part 1: results.json, index.html and one page per scenario, SHA256SUMS, job summary
+  validate    Validate job, part 1: results.json, index.html and one page per scenario, the report in one file, SHA256SUMS, job summary
   verdict     Validate job, part 2: red when the evidence is not good
   result      Result job
   phrases     writes PHRASES.md, the list of phrases the tests understand, from the dictionary of the app (a test keeps it current)
@@ -48,6 +48,7 @@ def validate_job(env: dict) -> int:
     summary = validate.validate_all(layout.read_json(root / 'scenarios' / 'scenarios.json'), layout.read_json(root / 'scenarios' / 'coverage.json'),
                                     root / 'regression', tests, root / 'evidence', env.get('VERSION', ''), env)
     evidence.report(root / 'evidence')
+    print(f'Report in one file: {evidence.bundle(root / "evidence")}')
     print(f'SHA256SUMS: {evidence.sums(root / "evidence")} files')
     text = evidence.summary(summary)
     print(text)

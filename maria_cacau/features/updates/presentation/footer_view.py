@@ -2,11 +2,23 @@
 
 from dataclasses import replace
 
-from mc_designsystem.components import (DSButton, DSButtonType, DSButtonWidth,
-                                        DSIconLabel, DSImage, DSLabel,
-                                        DSProgressBar)
-from mc_designsystem.tokens import (LAYOUT, DSIcon, DSIconSize, DSLabelStyle,
-                                    DSPalette, DSStatusType)
+from mc_designsystem.components import (
+    DSButton,
+    DSButtonType,
+    DSButtonWidth,
+    DSIconLabel,
+    DSImage,
+    DSLabel,
+    DSProgressBar,
+)
+from mc_designsystem.tokens import (
+    LAYOUT,
+    DSIcon,
+    DSIconSize,
+    DSLabelStyle,
+    DSPalette,
+    DSStatusType,
+)
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QWidget
 

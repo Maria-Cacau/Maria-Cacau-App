@@ -15,10 +15,12 @@ Fora deste arquivo: quando o estado muda (viewmodel).
 import pytest
 
 from maria_cacau.assets import strings
-from maria_cacau.features.updates.domain.models import (ReleaseModel,
-                                                        UpdateState,
-                                                        UpdateStatusModel,
-                                                        parse_version)
+from maria_cacau.features.updates.domain.models import (
+    ReleaseModel,
+    UpdateState,
+    UpdateStatusModel,
+    parse_version,
+)
 
 _RELEASE = ReleaseModel('6.10.0', 'https://x', 'a' * 64, 200)
 

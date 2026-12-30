@@ -24,10 +24,14 @@ from maria_cacau.features.updates.data.data_source import UpdatesDataSource
 from maria_cacau.features.updates.domain.errors import UpdateError
 from maria_cacau.features.updates.domain.models import UpdateState
 from maria_cacau.features.updates.domain.use_cases import UpdatesUseCase
-from maria_cacau.features.updates.domain.use_cases import \
-    _updates as use_case_module
-from tests.mocks.updates import (ASSET_URL, FakeServer, fake_app_info,
-                                 frozen_now, release_for)
+from maria_cacau.features.updates.domain.use_cases import _updates as use_case_module
+from tests.mocks.updates import (
+    ASSET_URL,
+    FakeServer,
+    fake_app_info,
+    frozen_now,
+    release_for,
+)
 
 _PAYLOAD = b'zip-bytes-' * 30
 
