@@ -503,7 +503,7 @@ requires-dist = [
     { name = "keyring" },
     { name = "maria-cacau-backend", specifier = "==1.0.0" },
     { name = "markdown", marker = "extra == 'test'" },
-    { name = "mc-designsystem", url = "https://github.com/Maria-Cacau/MC-DesignSystem/releases/download/3.0.0-dev.10/mc_designsystem-3.0.0.dev10-py3-none-any.whl" },
+    { name = "mc-designsystem", url = "https://github.com/Maria-Cacau/MC-DesignSystem/releases/download/3.0.0-dev.11/mc_designsystem-3.0.0.dev11-py3-none-any.whl" },
     { name = "nuitka", marker = "extra == 'build'" },
     { name = "pillow", marker = "extra == 'dev'" },
     { name = "pillow", marker = "extra == 'test'" },
@@ -645,13 +645,13 @@ wheels = [
 
 [[package]]
 name = "mc-designsystem"
-version = "3.0.0.dev10"
-source = { url = "https://github.com/Maria-Cacau/MC-DesignSystem/releases/download/3.0.0-dev.10/mc_designsystem-3.0.0.dev10-py3-none-any.whl" }
+version = "3.0.0.dev11"
+source = { url = "https://github.com/Maria-Cacau/MC-DesignSystem/releases/download/3.0.0-dev.11/mc_designsystem-3.0.0.dev11-py3-none-any.whl" }
 dependencies = [
     { name = "pyqt6" },
 ]
 wheels = [
-    { url = "https://github.com/Maria-Cacau/MC-DesignSystem/releases/download/3.0.0-dev.10/mc_designsystem-3.0.0.dev10-py3-none-any.whl", hash = "sha256:7471543c95af94f289e084d5e7ed353bccd5acbc5bd94ac8f510f30ab76fe98f" },
+    { url = "https://github.com/Maria-Cacau/MC-DesignSystem/releases/download/3.0.0-dev.11/mc_designsystem-3.0.0.dev11-py3-none-any.whl", hash = "sha256:548db0e843b188de86531bb7fc7f126f77a6f35a042eb79ab51869efcd9187aa" },
 ]
 
 [package.metadata]
