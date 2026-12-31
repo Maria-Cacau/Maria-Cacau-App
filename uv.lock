@@ -503,7 +503,7 @@ requires-dist = [
     { name = "keyring" },
     { name = "maria-cacau-backend", specifier = "==1.0.0" },
     { name = "markdown", marker = "extra == 'test'" },
-    { name = "mc-designsystem", url = "https://github.com/Maria-Cacau/MC-DesignSystem/releases/download/3.0.0-dev.11/mc_designsystem-3.0.0.dev11-py3-none-any.whl" },
+    { name = "mc-designsystem", specifier = "==3.0.0" },
     { name = "nuitka", marker = "extra == 'build'" },
     { name = "pillow", marker = "extra == 'dev'" },
     { name = "pillow", marker = "extra == 'test'" },
@@ -645,32 +645,15 @@ wheels = [
 
 [[package]]
 name = "mc-designsystem"
-version = "3.0.0.dev11"
-source = { url = "https://github.com/Maria-Cacau/MC-DesignSystem/releases/download/3.0.0-dev.11/mc_designsystem-3.0.0.dev11-py3-none-any.whl" }
+version = "3.0.0"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyqt6" },
 ]
+sdist = { url = "https://files.pythonhosted.org/packages/53/b6/e68b1091ca86168ce6913054edf2435e06aa0c386301514262aa2bff2165/mc_designsystem-3.0.0.tar.gz", hash = "sha256:6a5d1cfff3642a401ee62075d995807ff5603bc4e637cc3e55cdbd5c2ce8f995", size = 1577442, upload-time = "2026-12-31T15:37:08.858Z" }
 wheels = [
-    { url = "https://github.com/Maria-Cacau/MC-DesignSystem/releases/download/3.0.0-dev.11/mc_designsystem-3.0.0.dev11-py3-none-any.whl", hash = "sha256:548db0e843b188de86531bb7fc7f126f77a6f35a042eb79ab51869efcd9187aa" },
+    { url = "https://files.pythonhosted.org/packages/85/ee/f1165733ecbaa4886c2e3d140edc663c497670a5363edecc24e99c3fb674/mc_designsystem-3.0.0-py3-none-any.whl", hash = "sha256:1e597b2a78cf3055dbb811dec6e6682422d122521edde6b0f562f784fe88dd65", size = 216411, upload-time = "2026-12-31T15:37:07.531Z" },
 ]
-
-[package.metadata]
-requires-dist = [
-    { name = "mkdocstrings-python", marker = "extra == 'docs'", specifier = ">=2,<3" },
-    { name = "numpy", marker = "extra == 'docs'" },
-    { name = "numpy", marker = "extra == 'test'" },
-    { name = "pillow", marker = "extra == 'docs'" },
-    { name = "pillow", marker = "extra == 'test'" },
-    { name = "pyqt6" },
-    { name = "pytest", marker = "extra == 'docs'" },
-    { name = "pytest", marker = "extra == 'test'" },
-    { name = "pytest-qt", marker = "extra == 'docs'" },
-    { name = "pytest-qt", marker = "extra == 'test'" },
-    { name = "pytest-regressions", marker = "extra == 'docs'" },
-    { name = "pytest-regressions", marker = "extra == 'test'" },
-    { name = "zensical", marker = "extra == 'docs'", specifier = "==0.1.6" },
-]
-provides-extras = ["docs", "test"]
 
 [[package]]
 name = "more-itertools"
