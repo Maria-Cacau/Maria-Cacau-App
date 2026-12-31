@@ -5,8 +5,7 @@ from dataclasses import dataclass
 from datetime import date
 
 import pytest
-from mc_designsystem.components import DSBadge, DSDateInput, DSLabel, DSTable, DSTabs
-from mc_designsystem.helpers import DSIdentifierPart, ds_part_name
+from mc_designsystem.components import DSDateInput, DSTable, DSTableSection, DSTabs
 from PyQt6.QtCore import Qt
 from pytestqt.qtbot import QtBot
 
@@ -69,43 +68,34 @@ class ProductsScreen(ReportScreen):
     @property
     def day_groups(self) -> list[DayGroup]:
         groups = []
-        for table in self._visible_groups(ProductsId.DAY):
-            name = table.objectName()
-            text = self._part(table, DSLabel, name, DSIdentifierPart.SUBTITLE).text()
-            summary = _DAY_SUMMARY.fullmatch(text)
-            assert summary, f"Resumo do dia fora do formato esperado: {text!r}"
+        for section in self._visible_sections(ProductsId.DAY):
+            summary = _DAY_SUMMARY.fullmatch(section.subtitle)
+            assert summary, f"Resumo do dia fora do formato esperado: {section.subtitle!r}"
             groups.append(DayGroup(
-                date=self._part(table, DSLabel, name, DSIdentifierPart.TITLE).text(),
+                date=section.title,
                 orders=int(summary.group(1)),
                 items=int(summary.group(2).replace(".", "")),
-                quantities=_group_quantities(table),
+                quantities=_section_quantities(section),
             ))
         return groups
 
     @property
     def order_groups(self) -> list[OrderGroup]:
-        groups = []
-        for table in self._visible_groups(ProductsId.ORDER):
-            name = table.objectName()
-            groups.append(OrderGroup(
-                number=self._part(table, DSLabel, name, DSIdentifierPart.TITLE).text().removeprefix("#"),
-                delivery=self._part(table, DSBadge, name, DSIdentifierPart.SUBTITLE).text,
-                phone=self._part(table, DSLabel, name, DSIdentifierPart.TRAILING).text(),
-                quantities=_group_quantities(table),
-            ))
-        return groups
-
-    def _visible_groups(self, prefix: ProductsId) -> list[DSTable]:
         return [
-            table for table in self._window.findChildren(DSTable)
-            if table.objectName().startswith(f"{prefix}.") and table.isVisible()
+            OrderGroup(
+                number=section.title.removeprefix("#"),
+                delivery=section.subtitle.text,
+                phone=section.trailing,
+                quantities=_section_quantities(section),
+            )
+            for section in self._visible_sections(ProductsId.ORDER)
         ]
 
-    @staticmethod
-    def _part(table: DSTable, widget_type: type, group: str, part: DSIdentifierPart):
-        matches = table.findChildren(widget_type, ds_part_name(group, part))
-        assert len(matches) == 1, f"Esperada 1 parte {part.value} em {group}"
-        return matches[0]
+    def _visible_sections(self, identifier: ProductsId) -> list[DSTableSection]:
+        table = self.find(DSTable, identifier)
+        if not table.isVisible():
+            return []
+        return [section for section in table.sections if isinstance(section, DSTableSection)]
 
     @property
     def orders_count(self) -> str:
@@ -133,9 +123,8 @@ class ProductsScreen(ReportScreen):
         return self.find(DSTable, ProductsId.TABLE).to_text().split("\n")
 
 
-def _group_quantities(table: DSTable) -> dict[str, int]:
-    lines = table.to_text().split("\n")[1:]
-    return {name: _quantity(cell) for cell, name in (line.split("\t") for line in lines)}
+def _section_quantities(section: DSTableSection) -> dict[str, int]:
+    return {name: _quantity(quantity) for quantity, name in section.rows}
 
 
 @pytest.fixture

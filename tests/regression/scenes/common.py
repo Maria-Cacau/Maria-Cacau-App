@@ -157,7 +157,9 @@ def press_in_dialog(app, button: str) -> None:
 
 # ── Produtos: tabs, groups, copy and save ──────────────────────────────────────────────────────────────────
 
-_DAY_SUMMARY = re.compile(r'(\d+) pedido\(s\) · ([\d.]+) itens')
+_DAY_HEADER = re.compile(r'(\d{2}/\d{2}/\d{4}) · (\d+) pedido\(s\) · ([\d.]+) itens')
+_DAY_BAND = re.compile(r'\d{2}/\d{2}/\d{4} · \d+ pedido\(s\)')
+_ORDER_HEADER = re.compile(r'#(\S+) · (.+?)(?: · (.+))?')
 
 
 def open_tab(app, name: str, marker: str) -> None:
@@ -166,28 +168,26 @@ def open_tab(app, name: str, marker: str) -> None:
         raise RuntimeError(f'the {name} tab did not show its groups')
 
 
+def _group_cells(app, table: str) -> list[str]:
+    """Texts of a grouped table, top to bottom: the header of a group is one cell, its rows are quantity then product."""
+    return [text for e in app.find(f'{table}.table').descendants(control_type='DataItem') if (text := e.window_text())]
+
+
 def day_groups(app) -> dict[str, tuple[int, int]]:
-    """Date -> (orders, items), from the title and subtitle of each day of the Por Dia tab."""
-    found = {}
-    for title in app.elements('products.day.'):
-        auto_id = title.element_info.automation_id
-        if auto_id.endswith('.title'):
-            subtitle = app.text_of(auto_id.removesuffix('.title') + '.subtitle')
-            orders, items = _DAY_SUMMARY.fullmatch(subtitle).groups()
-            found[title.window_text()] = (int(orders), int(items.replace('.', '')))
-    return found
+    """Date -> (orders, items), from the header of each day of the Por Dia tab."""
+    headers = filter(None, map(_DAY_HEADER.fullmatch, _group_cells(app, 'products.day')))
+    return {date: (int(orders), int(items.replace('.', ''))) for date, orders, items in (h.groups() for h in headers)}
 
 
 def order_groups(app) -> dict[str, dict]:
     """Order number -> {delivery, phone, units} for each order of the Por Pedido tab."""
-    found = {}
-    for title in app.elements('products.order.'):
-        auto_id = title.element_info.automation_id
-        if auto_id.endswith('.title'):
-            group = auto_id.removesuffix('.title')
-            cells = [e.window_text() for e in app.find(f'{group}.table').descendants(control_type='DataItem')]
-            found[title.window_text().removeprefix('#')] = {
-                'delivery': next(t.window_text() for t in app.find(f'{group}.subtitle').descendants() if t.window_text()),
-                'phone': app.text_of(f'{group}.trailing'),
-                'units': {name: int(qty) for qty, name in zip(cells[0::2], cells[1::2])}}
+    found, units = {}, {}
+    cells = iter(_group_cells(app, 'products.order'))
+    for cell in cells:
+        if header := _ORDER_HEADER.fullmatch(cell):
+            number, delivery, phone = header.groups()
+            units = {}
+            found[number] = {'delivery': delivery, 'phone': phone or '', 'units': units}
+        elif not _DAY_BAND.fullmatch(cell):
+            units[next(cells)] = int(cell.replace('.', ''))
     return found

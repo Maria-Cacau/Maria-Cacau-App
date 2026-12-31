@@ -10,7 +10,7 @@ description = "Ferramenta de consultas operacionais Maria Cacau"
 authors = [{name = "Gui Reis", email = "gui.sreis25@gmail.com"}]
 dependencies = [
     "maria-cacau-backend==1.0.0",
-    "mc-designsystem==2.1.6",
+    "mc-designsystem==3.0.0",
     "PyQt6",
     "keyring",
     "requests",
