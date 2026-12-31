@@ -1,6 +1,7 @@
 # Maria Cacau — App
 
 [![Version](https://img.shields.io/badge/version-6.0.0-orange)](https://github.com/Maria-Cacau/Maria-Cacau-App/releases/tag/6.0.0)
+[![CI](https://img.shields.io/github/actions/workflow/status/Maria-Cacau/Maria-Cacau-App/app-distribution.yml?branch=main&event=push&label=CI)](https://github.com/Maria-Cacau/Maria-Cacau-App/actions/workflows/app-distribution.yml?query=branch%3Amain)
 ![Windows](https://img.shields.io/badge/Windows-0078D6?logo=windows&logoColor=white)
 ![Python](https://img.shields.io/badge/python-3.13+-blue?logo=python)
 [![Documentation](https://img.shields.io/badge/GitHub_Pages-documentation-8250df?logo=githubpages&logoColor=white)](https://maria-cacau.github.io/Maria-Cacau-App/)
