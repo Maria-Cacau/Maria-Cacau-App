@@ -1,7 +1,7 @@
 # Graph Report - Maria-Cacau-App  (2026-12-31)
 
 ## Corpus Check
-- 494 files · ~158,543 words
+- 494 files · ~158,542 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: (none) 7, .toml 2, .css 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c96ba323`
+- Built from commit: `85035ef1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
