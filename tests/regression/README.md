@@ -1,8 +1,8 @@
 # Regressão da release
 
-Tudo da [regressão de release](https://github.com/Maria-Cacau/Maria-Cacau-Actions#regressão-do-app-release) está aqui: o motor,
+Tudo da [regressão de release](https://github.com/Maria-Cacau/Maria-Cacau-Docs/blob/main/ci/regressao.md) está aqui: o motor,
 os testes do motor, as frases e os dados de teste. O cenário em si é só o texto dele no Notion. O `Maria-Cacau-Actions` guarda só o workflow que ordena os jobs
-(`Scenarios -> Build + Installer -> Regression -> Validate -> Approval -> Result`) e roda o `engine/cli.py` deste checkout.
+(`Scenarios -> Regression -> Approval -> Result`) e roda o `engine/cli.py` deste checkout.
 O workflow chamador é o `.github/workflows/regression.yml`; só um PR de uma branch `release/*` para a `main` faz o trabalho.
 
 | Caminho | O que é |
@@ -62,7 +62,8 @@ app: o motor chama a função de `d.states`. O app reabre quando o cenário pede
 rodou num mundo simulado, ou quando o reset falha.
 
 **Evidência:** o artefato `evidencias-<versão>` traz `index.html` e os `<id>.html` (abrem com duplo clique), `results.json`, os GIFs,
-as imagens, o `installer.json` e `SHA256SUMS`. O push do bot do `regression-accept` dispara o PR de novo.
+as imagens, o `installer.json` e `SHA256SUMS`. O motor também grava, fora dessa pasta, o `evidencias-<versão>.html`: o relatório
+inteiro num arquivo só, para o GitHub abrir no navegador quando o workflow o envia sem zip. O push do bot do `regression-accept` dispara o PR de novo.
 
 > [!NOTE]
 > As imagens de `references/` precisam vir de uma execução do CI com a build atual: a janela mudou (Ajuda dentro de
@@ -76,7 +77,7 @@ como Meta, Google OAuth e Google Sheets e derruba qualquer outro host. Nada sai 
 simulador (`SIMULATION.meta_events()`). `netmock/requirements.txt` fixa o `mitmproxy` e é instalado só quando o primeiro cenário pede.
 
 `netmock/sheet.json` é a planilha falsa do ambiente de teste; o teste unitário `tests/unit/regression/test_netmock_sheet.py` falha se ela
-ficar diferente de `maria_cacau.testing.data`. As datas de 1º pagamento dos pedidos da Meta (91xxx) são deslocadas para hoje a cada
+ficar diferente de `maria_cacau_backend.testing.data`. As datas de 1º pagamento dos pedidos da Meta (91xxx) são deslocadas para hoje a cada
 início, então a janela de 7 dias vale em qualquer dia. `steps/world.py` lê essa mesma planilha para conferir cada `Dado` e para calcular o que a tela deve mostrar. Pedidos de Produtos e Entregas têm datas fixas de dez/2026 e jan/2027 e as
 consultas informam a data, então não dependem de "hoje".
 

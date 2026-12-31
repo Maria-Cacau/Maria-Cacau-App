@@ -2,18 +2,39 @@
 
 import re
 
-from mc_designsystem.components import (DSAreaInput, DSBadge, DSBarChart,
-                                        DSButton, DSCheckbox, DSDateInput,
-                                        DSDetailList, DSDialog, DSEmptyState,
-                                        DSNotice, DSSectionHeader,
-                                        DSSelectInput, DSSidebar, DSStatCard,
-                                        DSStatusBar, DSTable, DSTabs,
-                                        DSTextInput)
+from mc_designsystem.components import (
+    DSAreaInput,
+    DSBadge,
+    DSBarChart,
+    DSButton,
+    DSCheckbox,
+    DSDateInput,
+    DSDetailList,
+    DSDialog,
+    DSEmptyState,
+    DSNotice,
+    DSSectionHeader,
+    DSSelectInput,
+    DSSidebar,
+    DSStatCard,
+    DSStatusBar,
+    DSTable,
+    DSTabs,
+    DSTextInput,
+)
 from mc_designsystem.helpers import DSIdentifierPart
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (QAbstractButton, QAbstractItemView,
-                             QAbstractSpinBox, QComboBox, QLabel, QLineEdit,
-                             QMenuBar, QScrollBar, QWidget)
+from PyQt6.QtWidgets import (
+    QAbstractButton,
+    QAbstractItemView,
+    QAbstractSpinBox,
+    QComboBox,
+    QLabel,
+    QLineEdit,
+    QMenuBar,
+    QScrollBar,
+    QWidget,
+)
 
 from .element import Element, short
 from .locate import identifier_of, part_text, tab_identifiers

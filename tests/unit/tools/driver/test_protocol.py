@@ -8,8 +8,15 @@ Cenários:
 
 import pytest
 
-from tools.driver.protocol import (Command, DriverError, decode, encode,
-                                   failure, request, success)
+from tools.driver.protocol import (
+    Command,
+    DriverError,
+    decode,
+    encode,
+    failure,
+    request,
+    success,
+)
 
 
 class TestProtocol:

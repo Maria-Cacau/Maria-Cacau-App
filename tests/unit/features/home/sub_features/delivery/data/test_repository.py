@@ -16,10 +16,16 @@ import pytest
 from maria_cacau.core.error import ErrorModel
 from maria_cacau.core.network import HTTPRequestError, override
 from maria_cacau.core.services import Services
-from maria_cacau.features.home.sub_features.delivery.data.repository import \
-    OrdersRepository
-from tests.mocks.reports import (MockHTTPClient, RequestSignals, failing,
-                                 json_response, raw_response)
+from maria_cacau.features.home.sub_features.delivery.data.repository import (
+    OrdersRepository,
+)
+from tests.mocks.reports import (
+    MockHTTPClient,
+    RequestSignals,
+    failing,
+    json_response,
+    raw_response,
+)
 
 DELIVERIES_BODY = {"unique": 1, "total": 4, "deliveries": [{"type": "Motoboy", "count": 4}]}
 PAYMENTS_BODY = {"total": 1, "orders": [{

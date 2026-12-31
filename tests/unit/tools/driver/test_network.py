@@ -17,8 +17,12 @@ from flask import Flask
 from PyQt6.QtCore import QTimer
 
 from maria_cacau.core.network import HTTPRequest, HTTPResponse
-from tests.mocks.network import (FailingClient, GatedClient, RecordingClient,
-                                 json_response)
+from tests.mocks.network import (
+    FailingClient,
+    GatedClient,
+    RecordingClient,
+    json_response,
+)
 from tools.driver.network import NetworkCommands, flask_route_exists
 from tools.driver.protocol import DriverError
 from tools.driver.traffic import Traffic

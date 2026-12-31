@@ -12,9 +12,12 @@ Fora deste arquivo: leitura da planilha, a resposta HTTP e os rótulos dos model
 """
 
 from maria_cacau.features.home.sub_features.summary.domain.models import (
-    OrderModel, ProductRowModel)
-from maria_cacau.features.home.sub_features.summary.domain.use_case import \
-    SummaryUseCase
+    OrderModel,
+    ProductRowModel,
+)
+from maria_cacau.features.home.sub_features.summary.domain.use_case import (
+    SummaryUseCase,
+)
 from tests.mocks.reports import SpySummaryRepository
 
 DIVIDER = "\n\n" + "-" * 55

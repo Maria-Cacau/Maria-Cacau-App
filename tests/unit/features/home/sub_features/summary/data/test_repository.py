@@ -16,10 +16,16 @@ import pytest
 from maria_cacau.core.error import ErrorModel
 from maria_cacau.core.network import HTTPRequestError, override
 from maria_cacau.core.services import Services
-from maria_cacau.features.home.sub_features.summary.data.repository import \
-    SummaryRepository
-from tests.mocks.reports import (MockHTTPClient, RequestSignals, failing,
-                                 json_response, raw_response)
+from maria_cacau.features.home.sub_features.summary.data.repository import (
+    SummaryRepository,
+)
+from tests.mocks.reports import (
+    MockHTTPClient,
+    RequestSignals,
+    failing,
+    json_response,
+    raw_response,
+)
 
 
 @pytest.fixture

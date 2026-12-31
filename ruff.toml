@@ -61,11 +61,6 @@ max-statements = 50
 # ViewModels rodam no ThreadPoolExecutor: todo erro precisa virar signal de erro para a UI.
 "**/viewmodel.py" = ["BLE001"]
 # Exceções do código que já existia, uma por arquivo, com o motivo.
-"maria_cacau/backend/data_source/_normalizer.py" = ["RET504"]  # a variável nomeia o resultado
-"maria_cacau/backend/data_source/_utils.py" = ["UP042", "B905"]  # str+Enum mantém o str() atual; zip de colunas
-"maria_cacau/backend/data_source/_viewmodel.py" = ["B905"]  # zip de colunas: strict mudaria o comportamento
-"maria_cacau/backend/utils/dates.py" = ["UP042"]  # str+Enum mantém o str() atual
-"maria_cacau/backend/features/orders/shared/mapper.py" = ["PLW2901"]  # item reatribuído de propósito no laço
 "maria_cacau/core/error/models.py" = ["N818"]  # nome público ErrorModel, usado no app todo
 "maria_cacau/core/network/_config.py" = ["PLW0603"]  # cliente HTTP único do processo
 "maria_cacau/core/network/_observability.py" = ["UP047"]  # TypeVar mantido até subir o piso de versão

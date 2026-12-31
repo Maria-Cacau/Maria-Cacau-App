@@ -3,10 +3,14 @@
 from collections.abc import Callable, Iterator
 
 import pytest
-
-from maria_cacau.testing import (fail_next_connect, fail_next_meta_post,
-                                 fail_next_read, received_meta_events,
-                                 reset_faults, reset_meta_post)
+from maria_cacau_backend.testing import (
+    fail_next_connect,
+    fail_next_meta_post,
+    fail_next_read,
+    received_meta_events,
+    reset_faults,
+    reset_meta_post,
+)
 
 
 @pytest.fixture

@@ -23,6 +23,12 @@ Cenários de `pre_login`, `read_credentials`, `read_credentials_file_name` e `cl
 - limpar remove certificado, nome do arquivo e dados da Meta, mantém as planilhas e avisa o backend
   só quando havia certificado.
 
+Cenários de `connect_meta` e `disconnect_meta`:
+- credencial guardada, inclusive com dataset numérico: vai num `PUT /meta`, com o dataset em texto;
+- sem token ou sem dataset: nenhuma chamada, e a resposta diz que não há credencial;
+- recusa do backend chega como o erro dele;
+- desconectar chama `DELETE /meta` e mantém o que está guardado no app.
+
 Fora deste arquivo: o storage por trás (core/storage) e a sessão (use cases).
 """
 
@@ -38,10 +44,18 @@ from maria_cacau.core.network import HTTPMethod
 from maria_cacau.core.storage import CacheStorage, SecurityStorage, StorageKey
 from maria_cacau.features.auth.data.repository import AuthRepository
 from maria_cacau.features.auth.domain.errors import (
-    InvalidCertificateFileError, InvalidMetaCredentialsError,
-    NoCachedCredentialsError)
-from tests.mocks.settings import (ACCOUNT, BackendSpy, install_backend,
-                                  service_account, write_bytes, write_json)
+    InvalidCertificateFileError,
+    InvalidMetaCredentialsError,
+    NoCachedCredentialsError,
+)
+from tests.mocks.settings import (
+    ACCOUNT,
+    BackendSpy,
+    install_backend,
+    service_account,
+    write_bytes,
+    write_json,
+)
 
 _USER_MESSAGE_INVALID = "Dados inválidos. Confirme se o arquivo está correto e tente novamente."
 
@@ -508,3 +522,68 @@ class TestAuthRepositoryClear:
         assert removed is False
         assert _saved_meta() == (None, None)
         assert backend.requests == []
+
+
+def _save_meta(token: str | None, settings: dict | None) -> None:
+    if token is not None:
+        SecurityStorage().save(token, StorageKey.META_ACCESS_TOKEN)
+    if settings is not None:
+        CacheStorage(DATA_DIR).save(settings, StorageKey.META_SETTINGS)
+
+
+class TestAuthRepositoryMeta:
+    @pytest.mark.parametrize(("settings", "sent"), [
+        ({"dataset_id": "ds", "test_event_code": "TEST1"}, {"dataset_id": "ds", "test_event_code": "TEST1"}),
+        ({"dataset_id": 123, "test_event_code": None}, {"dataset_id": "123", "test_event_code": None}),
+        ({"dataset_id": "ds"}, {"dataset_id": "ds", "test_event_code": None}),
+    ])
+    def test_connect_sends_the_saved_credentials(self, backend: BackendSpy, settings: dict, sent: dict) -> None:
+        """O backend só aceita dataset em texto; o arquivo do certificado também aceita número."""
+        # Given
+        _save_meta("tok", settings)
+
+        # When
+        connected = AuthRepository().connect_meta()
+
+        # Then
+        assert connected is True
+        assert [(r.method, r.path, r.body) for r in backend.requests] == [
+            (HTTPMethod.PUT, "/meta", {"access_token": "tok", "settings": sent}),
+        ]
+
+    @pytest.mark.parametrize(("token", "settings"), [
+        (None, None), (None, {"dataset_id": "ds"}), ("tok", None), ("tok", {"dataset_id": ""}),
+    ])
+    def test_connect_without_credentials_does_not_call_the_backend(
+        self, backend: BackendSpy, token: str | None, settings: dict | None,
+    ) -> None:
+        # Given
+        _save_meta(token, settings)
+
+        # When
+        connected = AuthRepository().connect_meta()
+
+        # Then
+        assert connected is False
+        assert backend.requests == []
+
+    def test_connect_refused_raises_the_backend_error(self, backend: BackendSpy) -> None:
+        # Given
+        _save_meta("tok", {"dataset_id": "ds"})
+        backend.answer(422, {"code": "DS04", "user_message": "u", "dev_message": "d"})
+
+        # When / Then
+        with pytest.raises(ErrorModel) as error:
+            AuthRepository().connect_meta()
+        assert error.value.code == "DS04"
+
+    def test_disconnect_keeps_the_saved_credentials(self, backend: BackendSpy) -> None:
+        # Given
+        _save_meta("tok", {"dataset_id": "ds"})
+
+        # When
+        AuthRepository().disconnect_meta()
+
+        # Then
+        assert backend.calls() == [(HTTPMethod.DELETE, "/meta")]
+        assert _saved_meta() == ("tok", {"dataset_id": "ds"})

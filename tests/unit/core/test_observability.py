@@ -16,8 +16,7 @@ from pathlib import Path
 import pytest
 
 from maria_cacau.core.environment import DATA_DIR
-from maria_cacau.core.observability import (AppEvent, _Observability,
-                                            observability)
+from maria_cacau.core.observability import AppEvent, _Observability, observability
 
 
 class Event(Enum):

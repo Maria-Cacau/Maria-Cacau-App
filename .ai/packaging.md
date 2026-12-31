@@ -6,8 +6,8 @@ Não é mais necessário gerar o `.exe` localmente.
 
 ## Como funciona
 
-1. O PR de release (workflow `pr-release`, a partir da `develop`) bumpa a versão em `pyproject.toml` e abre o PR
-   `release/X.Y.Z` para a `main`
+1. O PR de release (workflow `pr-release`, a partir da `develop`) bumpa a versão em `pyproject.toml` e no
+   `uv.lock`, e abre o PR `release/X.Y.Z` para a `main`
 2. No PR, o workflow `regression` compila um instalador, roda os cenários no app instalado e para no environment
    `release-evidence`, onde uma pessoa lê a evidência e aprova; as imagens novas são aceitas pelo
    `regression-accept` (`tests/regression/README.md`)
@@ -109,11 +109,12 @@ keyring.set_keyring(WinVaultKeyring())
 ```
 
 O design system vem do pacote `mc-designsystem` (PyPI, versão fixa no `pyproject.toml`), que carrega
-dados próprios (ícone do dialog em `mc_designsystem/assets`). Por isso `include-package-data` na
-chamada da action precisa listar os dois pacotes, separados por espaço:
+dados próprios (ícone do dialog em `mc_designsystem/assets`), e o back vem do `maria-cacau-backend`, com os
+`schema.json` das respostas. Por isso `include-package-data` na chamada da action precisa listar os três
+pacotes, separados por espaço:
 
 ```yaml
-include-package-data: tzdata mc_designsystem
+include-package-data: tzdata mc_designsystem maria_cacau_backend
 ```
 
 Ao adicionar uma dependência que lê dados do próprio pacote ou descobre plugins dinamicamente,

@@ -17,8 +17,12 @@ from pathlib import Path
 import keyring
 import pytest
 
-from maria_cacau.core.storage import (CacheStorage, SecurityStorage,
-                                      StorageKey, StorageLocation)
+from maria_cacau.core.storage import (
+    CacheStorage,
+    SecurityStorage,
+    StorageKey,
+    StorageLocation,
+)
 from maria_cacau.core.storage._index import StorageIndex
 from maria_cacau.core.storage._keychain import KeychainStorage
 from tests.support.snapshot import snapshot

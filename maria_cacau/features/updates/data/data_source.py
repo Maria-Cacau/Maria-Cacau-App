@@ -12,8 +12,12 @@ import requests
 
 from maria_cacau.core.environment import DATA_DIR
 
-from ..constants import (DOWNLOAD_CHUNK_SIZE, DOWNLOAD_TIMEOUT,
-                         MANIFEST_TIMEOUT, MANIFEST_URL)
+from ..constants import (
+    DOWNLOAD_CHUNK_SIZE,
+    DOWNLOAD_TIMEOUT,
+    MANIFEST_TIMEOUT,
+    MANIFEST_URL,
+)
 from ..domain.errors import UpdateCancelledError, UpdateVerificationError
 from ..domain.models import ReleaseModel
 

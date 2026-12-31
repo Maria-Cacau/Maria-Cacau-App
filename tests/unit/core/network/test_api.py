@@ -15,8 +15,14 @@ from dataclasses import dataclass
 
 import pytest
 
-from maria_cacau.core.network import (API, HTTPMethod, HTTPResponseError,
-                                      _config, configure, override)
+from maria_cacau.core.network import (
+    API,
+    HTTPMethod,
+    HTTPResponseError,
+    _config,
+    configure,
+    override,
+)
 from maria_cacau.core.network._errors import NetworkNotConfiguredError
 from tests.mocks.network import RecordingClient, json_response
 

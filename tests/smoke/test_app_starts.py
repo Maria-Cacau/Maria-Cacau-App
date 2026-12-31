@@ -7,8 +7,9 @@ Cenários:
 
 from datetime import date
 
+from maria_cacau_backend.testing.data import SHEET_NAME
+
 from maria_cacau.core.session import session
-from maria_cacau.testing.data import SHEET_NAME
 from tests.support.screens.products import ProductsScreen
 
 

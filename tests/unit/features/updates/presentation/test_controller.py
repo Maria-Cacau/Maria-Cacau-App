@@ -10,10 +10,8 @@ Fora deste arquivo: quando o erro é emitido (viewmodel) e o diálogo real (test
 import pytest
 
 from maria_cacau.features.updates.domain.errors import InstallNotAppliedError
-from maria_cacau.features.updates.presentation import \
-    controller as controller_module
-from maria_cacau.features.updates.presentation.controller import \
-    UpdatesController
+from maria_cacau.features.updates.presentation import controller as controller_module
+from maria_cacau.features.updates.presentation.controller import UpdatesController
 from tests.mocks.updates import TimerSpy
 
 

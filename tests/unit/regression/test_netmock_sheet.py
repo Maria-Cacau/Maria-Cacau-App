@@ -1,15 +1,14 @@
 """A planilha falsa que a regressão do app instalado serve em `tests/regression/netmock/sheet.json` é a do ambiente de teste.
 
 Cenário:
-- a planilha guardada, com as datas de 1º pagamento dos pedidos da Meta deslocadas para hoje, é igual à de `maria_cacau.testing.data`.
+- a planilha guardada, com as datas de 1º pagamento dos pedidos da Meta deslocadas para hoje, é igual à de `maria_cacau_backend.testing.data`.
 """
 
 import importlib.util
 from pathlib import Path
 
 import pytest
-
-from maria_cacau.testing.data import HEADER, rows
+from maria_cacau_backend.testing.data import HEADER, rows
 
 _SESSION = Path(__file__).parents[2] / "regression" / "netmock" / "session.py"
 
