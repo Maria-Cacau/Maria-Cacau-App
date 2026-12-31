@@ -1,5 +1,6 @@
 """Entry point da aplicação. Execute com: python -m maria_cacau"""
 
+import os
 import sys
 
 from PyQt6.QtWidgets import QApplication
@@ -17,6 +18,12 @@ def main():
         ctypes.windll.kernel32.CreateMutexW(None, False, f'{__app_name__}Mutex')
 
     app = QApplication(sys.argv)
+
+    probe_folder = os.environ.get('MC_DS_PROBE')
+    if probe_folder:
+        from maria_cacau.ds_probe import run_ds_probe
+
+        sys.exit(run_ds_probe(app, probe_folder))
 
     exception_hook.install()
     coordinator = AppCoordinator(app)
